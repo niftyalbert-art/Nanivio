@@ -1,0 +1,31 @@
+/* Premium call experience: visual-only layer; Agora and Langpretation behavior remain in React. */
+.nv-call-page {
+  --call-paper:#f0efeb; --call-muted:#b5b4b0; --call-gold:#e2bb62; --call-panel:#191c20;
+  color:var(--call-paper)!important;
+  background:
+    radial-gradient(ellipse at 50% -10%,rgba(226,187,98,.10),transparent 34rem),
+    #111213!important;
+}
+.nv-call-page [class*="bg-[#111814]"] { background:#111213!important; }
+.nv-call-page [class*="bg-[#17191c]"] { background:#191c20!important; }
+.nv-call-page [class*="border-white/"] { border-color:rgba(240,239,235,.17)!important; }
+.nv-call-page [class*="text-white/"] { color:rgba(240,239,235,.82)!important; }
+.nv-call-page button {
+  transition:background-color .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+.nv-call-page button:focus-visible { outline:2px solid var(--call-gold)!important; outline-offset:3px; }
+.nv-call-page button:not([class*="bg-rose"]):not([class*="bg-red"]):not([class*="bg-emerald"]):not([class*="bg-[#eee4d2]"]) {
+  border-color:rgba(226,187,98,.24);
+}
+.nv-call-page [class*="bg-[#eee4d2]"] {
+  color:#1c1a14!important; background:linear-gradient(135deg,#f0dfbd,#d7b66c)!important;
+  border:1px solid #f0d99e!important; box-shadow:0 5px 18px rgba(226,187,98,.12);
+}
+.nv-call-page dialog {
+  color:#f0efeb!important; background:#191c20!important; border:1px solid rgba(226,187,98,.28)!important;
+}
+.nv-call-page dialog button { min-height:44px; border-radius:11px; }
+.nv-call-page ::selection { background:rgba(226,187,98,.35); color:#fff; }
+@media(prefers-reduced-motion:reduce) {
+ .nv-call-page *, .nv-call-page *::before { animation:none!important; transition:none!important; }
+}
