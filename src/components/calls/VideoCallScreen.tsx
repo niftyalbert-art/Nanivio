@@ -411,7 +411,7 @@ export const VideoCallScreen: React.FC<VideoCallScreenProps> = ({ onEndCall }) =
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#111814] text-white flex items-center justify-center p-0 overflow-hidden font-sans select-none animate-in fade-in duration-200">
+    <div className="nv-call-page fixed inset-0 z-50 bg-[#111814] text-white flex items-center justify-center p-0 overflow-hidden font-sans select-none animate-in fade-in duration-200">
       <dialog ref={translationConsentDialog} id="call-translation-consent"
         aria-labelledby="call-translation-consent-title"
         className="m-auto w-[min(90vw,420px)] rounded-2xl border border-white/20 bg-[#17191c] p-6 text-white shadow-2xl backdrop:bg-black/70"

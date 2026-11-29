@@ -96,10 +96,17 @@ export const NanivioAuthScreen: React.FC<NanivioAuthScreenProps> = ({ onSuccess 
     } catch { return undefined; }
   };
   const verificationPanel = (email: string, phone: string, callingCode: string, country: string) => (
-    <EmailVerification
+    <div className="auth-verification-stack">
+      <div className="auth-whatsapp-channel" aria-label="WhatsApp phone verification is coming soon">
+        <span>Phone verification</span>
+        <span className="auth-whatsapp-mark">WhatsApp</span>
+        <span className="auth-channel-status">Coming soon</span>
+      </div>
+      <EmailVerification
       key={`${activeTab}:${email}:${phone}:${callingCode}:${country}`}
       email={email} phone={phone} callingCode={callingCode} country={country}
       verified={!!proofFor(email, phone, callingCode, country)} onVerified={setEmailProof} />
+    </div>
   );
 
   const validateSignupContact = (
@@ -509,6 +516,11 @@ const handleAdminSignIn = async (e: React.FormEvent) => {
 
         <div className="auth-wordmark pt-1 flex justify-center">
           <NanivioLogo size="lg" className="auth-official-logo" />
+        </div>
+        <div className="auth-welcome-copy">
+          <h1>One app. Conversations without borders.</h1>
+          <p>Connect, call and chat naturally with people around the world.</p>
+          <span>Powered by Nanivio Langpretation</span>
         </div>
       </div>
 
