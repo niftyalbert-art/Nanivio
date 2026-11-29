@@ -32,6 +32,7 @@ import { waitForCallTranslation } from '../../services/callTranslationReadiness'
 import { subscriptionHasCapability } from '../../lib/malviCapabilities';
 import { InCallMalvi } from './InCallMalvi';
 import { CallAllowanceNotice } from './CallAllowanceNotice';
+import './nanivio-call-review.css';
 
 interface VideoCallScreenProps {
   onEndCall: () => void;
