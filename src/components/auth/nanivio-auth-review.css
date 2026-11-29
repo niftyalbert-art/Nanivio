@@ -75,3 +75,53 @@
  .nanivio-auth.auth-luxury .auth-panel {padding:1.1rem!important;border-radius:16px!important}
  .nanivio-auth.auth-luxury .auth-panel .grid.grid-cols-2 {grid-template-columns:minmax(0,1fr)}
 }
+
+/* Full-screen Nanivio identity pass: replace the repeated chat-history card with
+   a distinctive static global-connection hero. Existing auth forms stay intact. */
+.nanivio-auth.auth-luxury .auth-brand {gap:1.25rem!important}
+.nanivio-auth.auth-luxury .auth-visual {
+  min-height:390px!important;position:relative!important;isolation:isolate!important;
+  justify-content:flex-end!important;padding:2rem!important;overflow:hidden!important;
+  border:1px solid rgba(94,127,190,.25)!important;border-radius:30px!important;
+  background:
+    radial-gradient(ellipse at 52% 46%,rgba(116,147,232,.28),transparent 34%),
+    radial-gradient(ellipse at 82% 18%,rgba(156,133,226,.22),transparent 28%),
+    linear-gradient(145deg,#101d3a 0%,#172b50 48%,#202342 100%)!important;
+  box-shadow:0 28px 70px rgba(26,43,79,.18)!important;
+}
+.nanivio-auth.auth-luxury .auth-visual::before {
+  content:"";position:absolute;z-index:-1;left:50%;top:45%;width:min(26vw,270px);height:min(26vw,270px);
+  min-width:210px;min-height:210px;transform:translate(-50%,-50%);border-radius:50%;
+  border:1px solid rgba(177,202,255,.55);
+  box-shadow:0 0 0 18px rgba(143,174,238,.055),0 0 0 38px rgba(143,174,238,.045),0 0 70px rgba(125,156,235,.2),
+    inset 0 0 45px rgba(119,159,237,.17);
+  background:
+    radial-gradient(ellipse at 35% 35%,rgba(163,190,255,.32),transparent 38%),
+    radial-gradient(ellipse at 68% 67%,rgba(159,135,233,.22),transparent 40%);
+}
+.nanivio-auth.auth-luxury .auth-visual::after {
+  content:"";position:absolute;z-index:-1;left:50%;top:45%;width:min(39vw,430px);height:150px;
+  transform:translate(-50%,-50%) rotate(-18deg);border:1px solid rgba(179,201,255,.42);
+  border-radius:50%;box-shadow:0 0 0 1px rgba(179,201,255,.06);
+}
+.nanivio-auth.auth-luxury .auth-conversation-preview {display:none!important}
+.nanivio-auth.auth-luxury .auth-visual-topline {position:relative;z-index:2}
+.nanivio-auth.auth-luxury .auth-visual-kicker,.nanivio-auth.auth-luxury .auth-visual-index {color:#c5d5f6!important}
+.nanivio-auth.auth-luxury .auth-visual-footer {position:relative;z-index:2;border-color:rgba(220,230,255,.2)!important;color:#e3eaf9!important}
+.nanivio-auth.auth-luxury .auth-footer-mark {color:#fff!important}
+.nanivio-auth.auth-luxury .auth-welcome-copy h1 {max-width:620px!important}
+.nanivio-auth.auth-luxury .auth-welcome-copy p {max-width:530px!important}
+.nanivio-auth.auth-luxury .auth-panel {box-shadow:0 26px 75px rgba(31,49,82,.13)!important}
+.nanivio-auth.auth-luxury .auth-panel-heading {padding-bottom:1.1rem;border-bottom:1px solid #edf0f5}
+.nanivio-auth.auth-luxury .auth-panel button[type=submit],.nanivio-auth.auth-luxury #btn-submit-signin {
+  background:linear-gradient(110deg,#315fbd,#536bd0)!important;
+}
+@media(max-width:900px) {
+ .nanivio-auth.auth-luxury .auth-visual {min-height:330px!important}
+ .nanivio-auth.auth-luxury .auth-visual::before {width:220px;height:220px}
+}
+@media(max-width:560px) {
+ .nanivio-auth.auth-luxury .auth-visual {min-height:280px!important;padding:1.1rem!important;border-radius:22px!important}
+ .nanivio-auth.auth-luxury .auth-visual::before {width:185px;height:185px;min-width:185px;min-height:185px}
+ .nanivio-auth.auth-luxury .auth-visual::after {width:290px;height:110px}
+}
