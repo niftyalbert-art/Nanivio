@@ -5,7 +5,8 @@ export function productionStatus(){
     paystack: Boolean(process.env.PAYSTACK_SECRET_KEY),
     agora: Boolean(process.env.AGORA_APP_ID && process.env.AGORA_APP_CERTIFICATE),
     getstream: Boolean(process.env.STREAM_API_KEY && process.env.STREAM_API_SECRET),
-    azureTranslator: Boolean(process.env.AZURE_TRANSLATOR_KEY),
+    // These checks report credential configuration only, not live provider health.
+    azureTranslator: Boolean(process.env.AZURE_TRANSLATOR_KEY && process.env.AZURE_TRANSLATOR_REGION),
     azureSpeech: Boolean(process.env.AZURE_SPEECH_KEY && process.env.AZURE_SPEECH_REGION),
     khaya: Boolean(process.env.KHAYA_API_KEY && process.env.KHAYA_ASR_URL && process.env.KHAYA_TRANSLATION_URL && process.env.KHAYA_TTS_URL),
     sunbird: Boolean(process.env.SUNBIRD_API_KEY),
