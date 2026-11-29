@@ -663,3 +663,44 @@
   .auth-luxury .auth-welcome-copy { margin: 0 auto .25rem; }
   .auth-luxury .auth-welcome-copy p { font-size: .8rem; }
 }
+
+
+/* Shared communication-surface polish. Existing call/chat actions and data flow remain intact. */
+.nv-chat-page {
+  color: #eef2f8;
+  background: linear-gradient(145deg, rgba(25, 34, 49, .98), rgba(16, 22, 33, .99));
+  border: 1px solid rgba(156, 183, 214, .12);
+  border-radius: 1.2rem;
+  overflow: hidden;
+}
+.nv-chat-page input,
+.nv-chat-page textarea {
+  transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+.nv-chat-page input:focus-visible,
+.nv-chat-page textarea:focus-visible,
+.nv-chat-page button:focus-visible {
+  outline: 2px solid #7bd7ec;
+  outline-offset: 2px;
+}
+.nv-chat-page button { transition: background-color .18s ease, border-color .18s ease, transform .18s ease; }
+.nv-chat-page button:active { transform: scale(.985); }
+.nv-call-page {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(58, 121, 154, .13), transparent 42%),
+    #101720 !important;
+}
+.nv-call-page [role="status"] {
+  backdrop-filter: blur(14px);
+}
+.nv-call-page button:focus-visible,
+.nv-call-page select:focus-visible {
+  outline: 2px solid #8be0ed;
+  outline-offset: 3px;
+}
+.nv-call-page #call-action-langpretation {
+  filter: drop-shadow(0 0 14px rgba(89, 220, 171, .22));
+}
+@media (max-width: 767px) {
+  .nv-chat-page { border-radius: .85rem; }
+}
