@@ -602,3 +602,64 @@
   .nanivio-auth.auth-luxury .auth-panel { padding: 1.1rem !important; }
   .auth-luxury .auth-account-type { grid-template-columns: 1fr; gap: .4rem; }
 }
+
+
+/* Friendly global-communication welcome and clear verification-channel status. */
+.auth-luxury .auth-welcome-copy {
+  width: min(100%, 35rem);
+  margin: .15rem auto .35rem;
+  text-align: center;
+}
+.auth-luxury .auth-welcome-copy h1 {
+  margin: 0;
+  color: #f7f8fc;
+  font: 750 clamp(1.45rem, 4.8vw, 2.05rem)/1.15 'Manrope', sans-serif;
+  letter-spacing: -.045em;
+}
+.auth-luxury .auth-welcome-copy p {
+  margin: .45rem 0 .35rem;
+  color: #c0c6d4;
+  font-size: .88rem;
+  line-height: 1.55;
+}
+.auth-luxury .auth-welcome-copy > span {
+  display: inline-flex;
+  align-items: center;
+  padding: .28rem .7rem;
+  border: 1px solid rgba(114, 205, 233, .2);
+  border-radius: 999px;
+  background: rgba(83, 155, 190, .08);
+  color: #8dd9ec;
+  font-size: .68rem;
+  font-weight: 650;
+  letter-spacing: .02em;
+}
+.auth-luxury .auth-verification-stack { display: grid; gap: .5rem; }
+.auth-luxury .auth-whatsapp-channel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .45rem;
+  padding: .55rem .7rem;
+  border: 1px solid rgba(157, 169, 192, .16);
+  border-radius: .7rem;
+  background: rgba(18, 23, 33, .7);
+  color: #c5cad5;
+  font-size: .72rem;
+}
+.auth-luxury .auth-whatsapp-mark {
+  color: #9aa3b4;
+  opacity: .72;
+  filter: blur(.25px);
+  font-weight: 750;
+  letter-spacing: .025em;
+}
+.auth-luxury .auth-channel-status {
+  color: #9ca6b8;
+  font-size: .64rem;
+}
+@media (max-width: 767px) {
+  .auth-luxury .auth-welcome-copy { margin: 0 auto .25rem; }
+  .auth-luxury .auth-welcome-copy p { font-size: .8rem; }
+}
