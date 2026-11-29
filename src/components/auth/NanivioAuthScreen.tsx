@@ -518,18 +518,29 @@ const handleAdminSignIn = async (e: React.FormEvent) => {
         <div className="auth-wordmark pt-1 flex justify-center">
           <NanivioLogo size="lg" className="auth-official-logo" />
         </div>
-        <div className="auth-visual" aria-hidden="true">
-          <div className="auth-visual-orbit auth-visual-orbit-one" />
-          <div className="auth-visual-orbit auth-visual-orbit-two" />
-          <div className="auth-visual-globe"><Globe size={54} strokeWidth={1.25} /></div>
-          <div className="auth-language-float auth-language-float-en"><span>EN</span><strong>English</strong><i>●</i></div>
-          <div className="auth-language-float auth-language-float-ar"><span>ع</span><strong>العربية</strong><i>●</i></div>
-          <div className="auth-visual-caption"><span className="auth-visual-pulse" /> LANGPRETATION CONNECTED</div>
+        <div className="auth-visual" aria-label="A preview of a multilingual conversation">
+          <div className="auth-visual-topline">
+            <span className="auth-visual-kicker">GLOBAL COMMUNICATION</span>
+            <span className="auth-visual-index">01 / 03</span>
+          </div>
+          <div className="auth-conversation-preview">
+            <div className="auth-preview-person">
+              <span className="auth-preview-avatar">A</span>
+              <span><strong>Alex Morgan</strong><small>Speaking English</small></span>
+            </div>
+            <div className="auth-preview-message auth-preview-message-out">It's great to connect with you.</div>
+            <div className="auth-preview-language">LANGPRETATION</div>
+            <div className="auth-preview-message auth-preview-message-in" dir="rtl">سعيد بالتواصل معك.</div>
+            <div className="auth-preview-person auth-preview-recipient">
+              <span className="auth-preview-avatar auth-preview-avatar-alt">م</span>
+              <span><strong>مريم</strong><small>Speaking Arabic</small></span>
+            </div>
+          </div>
+          <div className="auth-visual-footer"><span>Conversations without borders.</span><span className="auth-footer-mark">N.</span></div>
         </div>
         <div className="auth-welcome-copy">
           <h1>One app. Conversations without borders.</h1>
           <p>Connect, call and chat naturally with people around the world.</p>
-          <span>Powered by Nanivio Langpretation</span>
         </div>
       </div>
 
