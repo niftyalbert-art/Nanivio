@@ -42,3 +42,7 @@
 @media(max-width:767px) {.chat-app-shell .nv-chat-workspace{padding:.45rem;gap:.5rem;min-height:0}.chat-app-shell .nv-chat-workspace > div:first-child:not(.chat-thread-surface),.chat-app-shell .chat-thread-surface{border-left:0!important;border-right:0!important;box-shadow:none}.chat-app-shell .nv-chat-workspace .chat-composer{padding-inline:.55rem}.chat-app-shell .nv-chat-toolbar{min-height:56px}}
 @media(max-width:360px) {.chat-app-shell .nv-chat-toolbar{gap:.2rem;padding-inline:.35rem}.chat-app-shell .nv-chat-toolbar button{padding-inline:.4rem;font-size:.68rem}}
 @media(prefers-reduced-motion:reduce) {.chat-app-shell .nv-chat-workspace *{transition-duration:.01ms!important}}
+
+/* Static premium finish: keep controls visually steady. */
+.chat-app-shell *, .chat-app-shell *::before, .chat-app-shell *::after {animation:none!important;transition:none!important}
+.chat-app-shell .nv-chat-workspace button:hover {transform:none!important}
