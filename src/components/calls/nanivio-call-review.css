@@ -26,3 +26,34 @@
 /* Static premium finish: no decorative motion or hover lift. */
 .nv-call-page *, .nv-call-page *::before, .nv-call-page *::after {animation:none!important;transition:none!important}
 .nv-call-page .nv-orb:hover {transform:none!important;box-shadow:0 8px 22px rgba(0,0,0,.24)!important}
+
+/* Full call-room art direction: a focused video stage, quiet chrome and
+   unmistakable Langpretation controls. Functional call tree is unchanged. */
+.nv-call-page {background:radial-gradient(ellipse at 50% 12%,#1b3156 0%,#101a31 42%,#0b1222 100%)!important;color:#f4f6fc!important}
+.nv-call-page > div.relative.w-full {background:#101a2e!important}
+.nv-call-page > div.relative.w-full > div.absolute.top-0 {
+  min-height:76px!important;padding:1rem clamp(1rem,3vw,2.5rem)!important;
+  background:linear-gradient(180deg,rgba(7,14,27,.96),rgba(7,14,27,.72),transparent)!important
+}
+.nv-call-page .nv-orb {width:54px!important;height:54px!important;border-radius:17px!important;background:#263b61!important;border:1px solid rgba(177,199,241,.24)!important;box-shadow:0 8px 22px rgba(0,0,0,.24)!important}
+.nv-call-page .nv-orb-violet {background:#6657b8!important;border-color:rgba(198,187,255,.38)!important}
+.nv-call-page .nv-orb-end {background:#d94c62!important;border-color:rgba(255,255,255,.2)!important}
+.nv-call-page [id=call-action-langpretation] {width:58px!important;height:58px!important;border-radius:18px!important;background:linear-gradient(145deg,#286b76,#4e55a5)!important;border:1px solid rgba(149,225,231,.55)!important;box-shadow:0 8px 24px rgba(64,160,190,.18)!important}
+.nv-call-page .absolute.bottom-2\.5.inset-x-0 > div {
+  max-width:590px!important;gap:clamp(.6rem,2vw,1.25rem)!important;padding:1rem 1.25rem!important;
+  border:1px solid rgba(181,201,239,.18)!important;border-radius:24px!important;
+  background:rgba(15,27,49,.94)!important;box-shadow:0 20px 55px rgba(0,0,0,.4)!important
+}
+.nv-call-page .relative.z-30.px-2.sm\:px-4.py-1 {padding:.8rem clamp(.75rem,3vw,2rem)!important;background:#111d34!important;border-color:rgba(181,201,239,.14)!important}
+.nv-call-page .relative.z-30.px-2.sm\:px-4.py-1 > div {padding:1rem 1.15rem!important;border-radius:16px!important;background:#1a2a49!important;border-color:rgba(157,184,232,.2)!important}
+.nv-call-page [role=status] {border-color:rgba(160,188,235,.2)!important}
+.nv-call-page .absolute.inset-y-0.right-0 {background:rgba(14,26,47,.98)!important}
+.nv-call-page dialog {background:#182947!important;border-color:rgba(164,191,239,.28)!important}
+.nv-call-page button {animation:none!important;transition:none!important}
+.nv-call-page button:hover {transform:none!important}
+.nv-call-page *, .nv-call-page *::before,.nv-call-page *::after {animation:none!important;transition:none!important}
+@media(max-width:640px) {
+ .nv-call-page .nv-orb {width:46px!important;height:46px!important}
+ .nv-call-page [id=call-action-langpretation] {width:50px!important;height:50px!important}
+ .nv-call-page .absolute.bottom-2\.5.inset-x-0 > div {padding:.7rem .45rem!important;gap:.35rem!important}
+}
