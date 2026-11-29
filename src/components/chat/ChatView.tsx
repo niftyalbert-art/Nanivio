@@ -1,4 +1,5 @@
 import { TranslationUnavailableNotice } from './TranslationUnavailableNotice';
+import './nanivio-chat-review.css';
 import { chatSendFeedback } from '../../lib/chatSendFeedback';
 import React, { useState, useRef, useEffect } from 'react';
 import {
