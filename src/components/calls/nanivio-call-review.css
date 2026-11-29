@@ -29,3 +29,29 @@
 @media(prefers-reduced-motion:reduce) {
  .nv-call-page *, .nv-call-page *::before { animation:none!important; transition:none!important; }
 }
+
+
+
+/* Immersive call canvas with a crisp blue-violet Langpretation focus. */
+.nv-call-page {
+ --call-paper:#f5f8ff;--call-muted:#aebbd5;--call-gold:#7b8cff;--call-panel:#17233f;
+ color:var(--call-paper)!important;
+ background:
+  radial-gradient(ellipse at 50% -12%,rgba(94,119,255,.27),transparent 34rem),
+  radial-gradient(ellipse at 100% 100%,rgba(134,87,232,.16),transparent 28rem),
+  #0d1730!important
+}
+.nv-call-page [class*="bg-[#111814]"] {background:#0d1730!important}
+.nv-call-page [class*="bg-[#17191c]"] {background:#17233f!important}
+.nv-call-page [class*="border-white/"] {border-color:rgba(190,207,255,.2)!important}
+.nv-call-page [class*="text-white/"] {color:rgba(238,244,255,.86)!important}
+.nv-call-page button {transition:background-color .2s ease,border-color .2s ease,transform .2s ease,box-shadow .2s ease}
+.nv-call-page button:focus-visible {outline:2px solid #91a2ff!important;outline-offset:3px}
+.nv-call-page button:not([class*="bg-rose"]):not([class*="bg-red"]):not([class*="bg-emerald"]):not([class*="bg-[#eee4d2]"]) {border-color:rgba(143,161,255,.3)}
+.nv-call-page [class*="bg-[#eee4d2]"] {
+ color:#fff!important;background:linear-gradient(115deg,#397fe8,#6557e8 65%,#8a69ed)!important;
+ border:1px solid rgba(255,255,255,.2)!important;box-shadow:0 8px 24px rgba(83,105,238,.3)
+}
+.nv-call-page dialog {color:#f5f8ff!important;background:#17233f!important;border:1px solid rgba(143,161,255,.3)!important}
+.nv-call-page dialog button {min-height:44px;border-radius:13px}
+.nv-call-page ::selection {background:rgba(116,126,255,.4);color:#fff}
