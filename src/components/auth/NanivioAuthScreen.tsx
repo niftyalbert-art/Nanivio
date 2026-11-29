@@ -518,6 +518,14 @@ const handleAdminSignIn = async (e: React.FormEvent) => {
         <div className="auth-wordmark pt-1 flex justify-center">
           <NanivioLogo size="lg" className="auth-official-logo" />
         </div>
+        <div className="auth-visual" aria-hidden="true">
+          <div className="auth-visual-orbit auth-visual-orbit-one" />
+          <div className="auth-visual-orbit auth-visual-orbit-two" />
+          <div className="auth-visual-globe"><Globe size={54} strokeWidth={1.25} /></div>
+          <div className="auth-language-float auth-language-float-en"><span>EN</span><strong>English</strong><i>●</i></div>
+          <div className="auth-language-float auth-language-float-ar"><span>ع</span><strong>العربية</strong><i>●</i></div>
+          <div className="auth-visual-caption"><span className="auth-visual-pulse" /> LANGPRETATION CONNECTED</div>
+        </div>
         <div className="auth-welcome-copy">
           <h1>One app. Conversations without borders.</h1>
           <p>Connect, call and chat naturally with people around the world.</p>
