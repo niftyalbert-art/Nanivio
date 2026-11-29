@@ -46,3 +46,70 @@
 /* Static premium finish: keep controls visually steady. */
 .chat-app-shell *, .chat-app-shell *::before, .chat-app-shell *::after {animation:none!important;transition:none!important}
 .chat-app-shell .nv-chat-workspace button:hover {transform:none!important}
+
+/* Complete chat workspace finish — explicit high-specificity surfaces so the
+   legacy global theme cannot repaint the new layout. No motion or animation. */
+.chat-app-shell .nv-chat-page {display:flex!important;flex-direction:column!important;min-height:0!important;background:transparent!important;color:#263653!important;border:0!important;border-radius:0!important}
+.chat-app-shell .nv-chat-workspace {display:flex!important;gap:1rem!important;padding:clamp(.65rem,1.5vw,1.25rem)!important;background:transparent!important}
+.chat-app-shell .nv-chat-workspace > div:first-child:not(.chat-thread-surface) {
+  width:min(31%,360px)!important;min-width:280px!important;max-width:360px!important;
+  border:1px solid #e1e8f2!important;border-radius:22px!important;background:#fff!important;
+  box-shadow:0 12px 38px rgba(35,57,96,.08)!important;overflow:hidden!important
+}
+.chat-app-shell .nv-chat-workspace .chat-thread-surface {
+  min-width:0!important;border:1px solid #e1e8f2!important;border-radius:22px!important;
+  background:#f7f9fd!important;box-shadow:0 12px 38px rgba(35,57,96,.08)!important
+}
+.chat-app-shell .nv-chat-workspace > div:first-child:not(.chat-thread-surface) > div:first-child {
+  padding:1.15rem!important;background:#fff!important;border-color:#e8edf5!important
+}
+.chat-app-shell .nv-chat-workspace .chat-thread-surface > div:first-child {
+  min-height:76px!important;padding:1rem 1.25rem!important;background:#fff!important;
+  border-color:#e6ebf3!important
+}
+.chat-app-shell .nv-chat-workspace .chat-thread-surface > div:first-child h2 {color:#1d2d49!important;font-size:1rem!important}
+.chat-app-shell .nv-chat-workspace .chat-thread-surface > div:first-child button {
+  border-radius:12px!important;border-color:#e0e7f1!important;background:#f5f7fb!important;color:#50617f!important
+}
+.chat-app-shell .nv-chat-workspace .chat-thread-surface > div:first-child button:hover {background:#eaf0fb!important}
+.chat-app-shell .nv-chat-workspace .chat-thread-surface .chat-composer {
+  padding:1rem 1.1rem max(1rem,env(safe-area-inset-bottom))!important;
+  background:#fff!important;border-top:1px solid #e7ecf4!important
+}
+.chat-app-shell .nv-chat-workspace .chat-thread-surface .chat-composer form > div {
+  min-height:58px!important;padding:.45rem!important;border:1px solid #dfe6f1!important;
+  border-radius:17px!important;background:#f7f9fc!important
+}
+.chat-app-shell .nv-chat-workspace .chat-thread-surface .chat-composer textarea {
+  color:#253653!important;background:transparent!important
+}
+.chat-app-shell .nv-chat-workspace .chat-thread-surface .chat-composer button {border-radius:12px!important}
+.chat-app-shell .nv-chat-workspace .chat-thread-surface .chat-composer #btn-chat-send-msg {
+  width:46px!important;height:46px!important;background:#315fbd!important;color:#fff!important
+}
+.chat-app-shell .nv-chat-workspace .chat-thread-surface .chat-outgoing-bubble {
+  background:#315fbd!important;border-radius:18px 6px 18px 18px!important;box-shadow:0 7px 18px rgba(49,95,189,.14)!important
+}
+.chat-app-shell .nv-chat-workspace .chat-thread-surface .chat-incoming-bubble {
+  background:#fff!important;border:1px solid #e3e9f2!important;border-radius:6px 18px 18px 18px!important
+}
+.chat-app-shell .nv-chat-workspace .chat-thread-surface .chat-incoming-bubble p {color:#263653!important}
+.chat-app-shell .nv-chat-workspace .chat-thread-surface .chat-outgoing-bubble p {color:#fff!important}
+.chat-app-shell .nv-chat-workspace .group.relative.w-full {padding:1rem!important;border-left:3px solid transparent!important}
+.chat-app-shell .nv-chat-workspace .group.relative.w-full:hover {background:#f5f8fd!important}
+.chat-app-shell .nv-chat-workspace .group.relative.w-full[class*=border-amber-400] {background:#eef3fc!important;border-left-color:#536fd0!important}
+.chat-app-shell .nv-chat-workspace .group.relative.w-full h3 {color:#253653!important;font-size:.9rem!important}
+.chat-app-shell .nv-chat-workspace .group.relative.w-full p {color:#77849a!important;font-size:.78rem!important}
+.chat-app-shell .nv-chat-workspace :is(.text-white,.text-slate-200,.text-slate-300) {color:#293a58!important}
+.chat-app-shell .nv-chat-workspace :is(.text-slate-400,.text-slate-500) {color:#7c8aa2!important}
+.chat-app-shell .nv-chat-workspace :is(.bg-slate-950,.bg-slate-900,.bg-slate-800,.bg-slate-700) {background:#f3f6fb!important}
+.chat-app-shell .nv-chat-workspace :is(.border-slate-800,.border-slate-700) {border-color:#e2e8f1!important}
+.chat-app-shell .nv-chat-workspace input,.chat-app-shell .nv-chat-workspace textarea,.chat-app-shell .nv-chat-workspace select {color:#263653!important}
+.chat-app-shell .nv-chat-workspace button {animation:none!important;transition:none!important}
+.chat-app-shell .nv-chat-workspace button:hover {transform:none!important}
+.chat-app-shell .nv-chat-workspace *, .chat-app-shell .nv-chat-workspace *::before,.chat-app-shell .nv-chat-workspace *::after {animation:none!important;transition:none!important}
+@media(max-width:767px) {
+ .chat-app-shell .nv-chat-workspace {padding:.35rem!important;gap:.35rem!important}
+ .chat-app-shell .nv-chat-workspace > div:first-child:not(.chat-thread-surface),.chat-app-shell .nv-chat-workspace .chat-thread-surface {width:100%!important;min-width:0!important;border-radius:14px!important}
+ .chat-app-shell .nv-chat-workspace .chat-thread-surface .chat-composer {padding:.65rem .5rem max(.75rem,env(safe-area-inset-bottom))!important}
+}
