@@ -32,6 +32,7 @@ import { normalizeSignupPhone } from '../../lib/phoneNumber';
 import { APPLE_SIGN_IN_ENABLED, APPLE_SIGN_IN_UNAVAILABLE } from '../../shared/socialAuthPolicy';
 import { EmailVerification, type EmailProof } from './EmailVerification';
 import './nanivio-auth-luxury.css';
+import './nanivio-auth-review.css';
 import { startSocialSignIn, finishSocialSignIn, type SocialProvider } from '../../lib/socialAuthClient';
 
 interface NanivioAuthScreenProps {
