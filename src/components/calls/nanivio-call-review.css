@@ -22,3 +22,7 @@
 .nv-call-page ::selection {background:rgba(120,126,255,.42);color:white}
 @media(max-width:640px) {.nv-call-page .nv-orb{width:46px;height:46px;border-radius:16px!important}.nv-call-page [id=call-action-langpretation]{width:50px;height:50px}.nv-call-page .absolute.bottom-2\.5.inset-x-0 > div{gap:.3rem;padding:.55rem .35rem}}
 @media(prefers-reduced-motion:reduce) {.nv-call-page *,.nv-call-page *::before{animation:none!important;transition:none!important}}
+
+/* Static premium finish: no decorative motion or hover lift. */
+.nv-call-page *, .nv-call-page *::before, .nv-call-page *::after {animation:none!important;transition:none!important}
+.nv-call-page .nv-orb:hover {transform:none!important;box-shadow:0 8px 22px rgba(0,0,0,.24)!important}
