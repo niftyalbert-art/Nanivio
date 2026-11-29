@@ -1,84 +1,77 @@
-/* Nanivio authentication — complete blue / white / lilac visual composition. */
+/* Nanivio authentication: restrained, premium and completely static. */
 .nanivio-auth.auth-luxury {
-  --nv-ink:#17233f; --nv-muted:#71809d; --nv-blue:#397fe8; --nv-violet:#6557e8;
+  --nv-ink:#17243d; --nv-muted:#73809a; --nv-blue:#315fbd; --nv-violet:#6657c8;
   position:relative; isolation:isolate; min-height:100dvh; width:100%;
-  display:grid!important; grid-template-columns:minmax(0,1fr) minmax(410px,520px);
-  align-items:center; justify-items:stretch; gap:clamp(2rem,6vw,6rem);
-  max-width:1320px; margin:0 auto; padding:clamp(2rem,5vw,5rem)!important;
+  display:grid!important; grid-template-columns:minmax(0,1.08fr) minmax(390px,.92fr);
+  align-items:center; justify-items:stretch; gap:clamp(2.5rem,7vw,7rem);
+  max-width:1440px; margin:0 auto; padding:clamp(2rem,5vw,5rem)!important;
   color:var(--nv-ink)!important;
-  background:
-    radial-gradient(ellipse at 10% 12%,rgba(78,155,255,.17),transparent 32rem),
-    radial-gradient(ellipse at 90% 82%,rgba(155,122,255,.17),transparent 30rem),
-    linear-gradient(135deg,#f8fbff 0%,#eef4ff 55%,#f7f4ff 100%)!important;
+  background:linear-gradient(135deg,#f8f9fc 0%,#f1f4fa 56%,#f7f6fb 100%)!important;
   font-family:'DM Sans',sans-serif;
 }
-.nanivio-auth.auth-luxury > .auth-ambient {position:fixed;width:34rem;aspect-ratio:1;border:1px solid rgba(105,130,220,.12);border-radius:50%;pointer-events:none;z-index:-1}
-.nanivio-auth.auth-luxury > .auth-ambient::before,.nanivio-auth.auth-luxury > .auth-ambient::after {content:"";position:absolute;inset:12%;border:1px solid rgba(105,130,220,.10);border-radius:50%}
-.nanivio-auth.auth-luxury > .auth-ambient::after {inset:25%}
-.nanivio-auth.auth-luxury > .auth-ambient-left {left:-22rem;top:8%}
-.nanivio-auth.auth-luxury > .auth-ambient-right {right:-22rem;bottom:-12%}
-.nanivio-auth.auth-luxury > .auth-top-rule {position:fixed;top:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,#56c4ee,#397fe8,#7563ed,#b18cff);z-index:5}
-.nanivio-auth.auth-luxury .auth-brand {grid-column:1;grid-row:1;align-self:center;width:100%;max-width:650px;margin:0!important;display:flex;flex-direction:column;align-items:flex-start;gap:1.1rem;text-align:left;z-index:1}
-.nanivio-auth.auth-luxury .auth-language {order:3;display:inline-flex;align-items:center;min-height:38px;padding:.45rem .8rem;border:1px solid #dfe7f6!important;border-radius:999px;background:rgba(255,255,255,.82)!important;color:#526382!important;box-shadow:0 5px 20px rgba(48,79,139,.05)}
-.nanivio-auth.auth-luxury .auth-language svg {color:#6557e8!important}
+.nanivio-auth.auth-luxury > .auth-ambient,.nanivio-auth.auth-luxury > .auth-top-rule {display:none!important}
+.nanivio-auth.auth-luxury .auth-brand {grid-column:1;grid-row:1;align-self:center;width:100%;max-width:650px;margin:0!important;display:flex;flex-direction:column;align-items:flex-start;gap:1.5rem;text-align:left;z-index:1}
+.nanivio-auth.auth-luxury .auth-language {order:3;display:inline-flex;align-items:center;min-height:38px;padding:.45rem .8rem;border:1px solid #e0e5ed!important;border-radius:9px;background:#fff!important;color:#58657a!important;box-shadow:none!important}
+.nanivio-auth.auth-luxury .auth-language svg {color:#536eaa!important}
 .nanivio-auth.auth-luxury .auth-language-select {color:#263653!important;background:transparent!important;border:0!important}
 .nanivio-auth.auth-luxury .auth-wordmark {order:1;justify-content:flex-start!important;width:100%;padding:0!important}
-.nanivio-auth.auth-luxury .auth-official-logo {filter:drop-shadow(0 10px 24px rgba(74,111,220,.16))}
-.nanivio-auth.auth-luxury .auth-visual {position:relative;order:2;display:flex;align-items:center;justify-content:center;width:min(100%,520px);height:clamp(245px,30vw,360px);margin:.15rem 0 .1rem;border:1px solid rgba(255,255,255,.85);border-radius:34px;background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(239,244,255,.76));box-shadow:0 28px 80px rgba(53,85,153,.12),inset 0 1px #fff;overflow:hidden}
-.nanivio-auth.auth-luxury .auth-visual::before {content:"";position:absolute;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(98,130,255,.16),rgba(146,120,255,.08) 54%,transparent 72%)}
-.nanivio-auth.auth-luxury .auth-visual-orbit {position:absolute;border:1px solid rgba(100,125,230,.22);border-radius:50%;transform:rotate(-24deg)}
-.nanivio-auth.auth-luxury .auth-visual-orbit-one {width:290px;height:165px}
-.nanivio-auth.auth-luxury .auth-visual-orbit-two {width:360px;height:215px;transform:rotate(35deg);border-color:rgba(150,117,230,.18)}
-.nanivio-auth.auth-luxury .auth-visual-globe {position:relative;z-index:2;width:124px;height:124px;border-radius:38px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#4b9df1,#665ee9 70%,#9275f0);box-shadow:0 18px 48px rgba(83,104,226,.32),inset 0 1px rgba(255,255,255,.55)}
-.nanivio-auth.auth-luxury .auth-language-float {position:absolute;z-index:3;display:flex;align-items:center;gap:.6rem;padding:.8rem 1rem;border:1px solid rgba(219,228,246,.95);border-radius:16px;background:rgba(255,255,255,.94);box-shadow:0 14px 35px rgba(55,78,133,.13);color:#263653;font-size:.8rem}
-.nanivio-auth.auth-luxury .auth-language-float span {display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#edf2ff;color:#5b60dc;font-weight:800}
-.nanivio-auth.auth-luxury .auth-language-float i {font-size:.5rem;color:#26b887}
-.nanivio-auth.auth-luxury .auth-language-float-en {top:17%;left:8%}
-.nanivio-auth.auth-luxury .auth-language-float-ar {right:7%;bottom:20%}
-.nanivio-auth.auth-luxury .auth-visual-caption {position:absolute;bottom:17px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.5rem;color:#647392;font:700 .58rem 'Space Mono',monospace;letter-spacing:.13em;white-space:nowrap}
-.nanivio-auth.auth-luxury .auth-visual-pulse {width:7px;height:7px;border-radius:50%;background:#28bf8c;box-shadow:0 0 0 5px rgba(40,191,140,.12)}
+.nanivio-auth.auth-luxury .auth-official-logo {filter:none!important}
+.nanivio-auth.auth-luxury .auth-visual {order:2;position:relative;display:flex;flex-direction:column;justify-content:space-between;width:min(100%,590px);min-height:340px;margin:.25rem 0;border:1px solid #dfe5ef;border-radius:22px;background:#fff;box-shadow:0 18px 45px rgba(30,48,82,.07);overflow:hidden;padding:1.4rem 1.55rem}
+.nanivio-auth.auth-luxury .auth-visual-topline,.nanivio-auth.auth-luxury .auth-visual-footer {display:flex;justify-content:space-between;align-items:center}
+.nanivio-auth.auth-luxury .auth-visual-kicker,.nanivio-auth.auth-luxury .auth-visual-index {font-size:.63rem;font-weight:700;letter-spacing:.14em;color:#7b879b}
+.nanivio-auth.auth-luxury .auth-visual-index {font-variant-numeric:tabular-nums;letter-spacing:.08em}
+.nanivio-auth.auth-luxury .auth-conversation-preview {width:min(100%,390px);margin:1.2rem auto;display:flex;flex-direction:column;gap:.72rem}
+.nanivio-auth.auth-luxury .auth-preview-person {display:flex;align-items:center;gap:.65rem;color:#273650}
+.nanivio-auth.auth-luxury .auth-preview-person > span:last-child {display:flex;flex-direction:column;gap:.12rem}
+.nanivio-auth.auth-luxury .auth-preview-person strong {font-size:.8rem;font-weight:700}
+.nanivio-auth.auth-luxury .auth-preview-person small {font-size:.68rem;color:#8590a3}
+.nanivio-auth.auth-luxury .auth-preview-avatar {display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#eaf0fa;color:#315fbd;font-size:.8rem;font-weight:700}
+.nanivio-auth.auth-luxury .auth-preview-avatar-alt {background:#f0ecfa;color:#6657c8}
+.nanivio-auth.auth-luxury .auth-preview-message {max-width:85%;padding:.85rem 1rem;border-radius:13px;font-size:.83rem;line-height:1.5}
+.nanivio-auth.auth-luxury .auth-preview-message-out {align-self:flex-start;background:#f0f3f8;color:#2c3b54;border-top-left-radius:4px}
+.nanivio-auth.auth-luxury .auth-preview-language {align-self:center;padding:.3rem .55rem;border:1px solid #e6e9f0;border-radius:5px;color:#7c6ab9;font-size:.57rem;font-weight:700;letter-spacing:.15em}
+.nanivio-auth.auth-luxury .auth-preview-message-in {align-self:flex-end;background:#eef0fa;color:#313b64;border-top-right-radius:4px}
+.nanivio-auth.auth-luxury .auth-preview-recipient {align-self:flex-end;flex-direction:row-reverse;text-align:right}
+.nanivio-auth.auth-luxury .auth-visual-footer {border-top:1px solid #edf0f5;padding-top:.9rem;color:#77839a;font-size:.74rem}
+.nanivio-auth.auth-luxury .auth-footer-mark {font-family:'Manrope',sans-serif;font-weight:800;color:#536eaa;font-size:1.05rem}
 .nanivio-auth.auth-luxury .auth-welcome-copy {order:4;max-width:580px;text-align:left;margin:0!important}
-.nanivio-auth.auth-luxury .auth-welcome-copy h1 {max-width:580px;margin:0 0 .8rem;color:#17233f!important;font:750 clamp(2rem,4.5vw,3.65rem)/1.06 'Manrope',sans-serif;letter-spacing:-.065em}
-.nanivio-auth.auth-luxury .auth-welcome-copy p {max-width:500px;margin:0;color:#687795!important;font-size:1.02rem;line-height:1.75}
-.nanivio-auth.auth-luxury .auth-welcome-copy span {display:inline-block;margin-top:1rem;color:#6557e8!important;font:700 .67rem 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase}
-.nanivio-auth.auth-luxury .auth-panel {grid-column:2;grid-row:1;align-self:center;width:100%!important;max-width:520px!important;margin:0!important;padding:clamp(1.35rem,3vw,2.35rem)!important;border:1px solid rgba(208,220,244,.9)!important;border-radius:30px!important;background:rgba(255,255,255,.92)!important;color:#17233f!important;box-shadow:0 30px 90px rgba(43,72,132,.14),0 4px 16px rgba(43,72,132,.05),inset 0 1px #fff!important;backdrop-filter:blur(22px);z-index:2}
-.nanivio-auth.auth-luxury .auth-panel-heading {margin:0 0 1.25rem}
-.nanivio-auth.auth-luxury .auth-panel-heading h1 {color:#17233f!important;font:750 clamp(1.65rem,3vw,2.1rem)/1.12 'Manrope',sans-serif;letter-spacing:-.05em}
-.nanivio-auth.auth-luxury .auth-panel-heading p {color:#71809d!important;font-size:.88rem}
-.nanivio-auth.auth-luxury .auth-account-type label,.nanivio-auth.auth-luxury .auth-panel label {color:#354463!important}
-.nanivio-auth.auth-luxury .auth-panel input:not([type=checkbox]):not([type=radio]),.nanivio-auth.auth-luxury .auth-panel textarea,.nanivio-auth.auth-luxury .auth-panel select,.nanivio-auth.auth-luxury .auth-account-type select {min-height:47px;color:#17233f!important;background:#f7f9ff!important;border:1px solid #dce5f5!important;border-radius:13px!important}
-.nanivio-auth.auth-luxury .auth-panel input::placeholder {color:#9aa7bd!important}
-.nanivio-auth.auth-luxury .auth-panel input:focus,.nanivio-auth.auth-luxury .auth-panel select:focus,.nanivio-auth.auth-luxury .auth-panel textarea:focus {border-color:#7a72f2!important;outline:3px solid rgba(112,105,239,.12)!important}
-.nanivio-auth.auth-luxury .auth-panel button[type=submit],.nanivio-auth.auth-luxury #btn-submit-signin {min-height:50px;color:#fff!important;border:0!important;border-radius:15px!important;background:linear-gradient(105deg,#397fe8,#6557e8 60%,#8a69ed)!important;box-shadow:0 10px 24px rgba(91,103,226,.24)!important}
-.nanivio-auth.auth-luxury .auth-panel .auth-social-button {min-height:46px;border:1px solid #dce5f5!important;border-radius:14px!important;background:#fff!important;color:#344463!important}
-.nanivio-auth.auth-luxury .auth-panel a,.nanivio-auth.auth-luxury .auth-panel button:not([type=submit]) {color:#5d5bdc}
-.nanivio-auth.auth-luxury .auth-panel [class*=text-slate-300],.nanivio-auth.auth-luxury .auth-panel [class*=text-slate-200] {color:#425271!important}
-.nanivio-auth.auth-luxury .auth-panel [class*=text-slate-400],.nanivio-auth.auth-luxury .auth-panel [class*=text-slate-500] {color:#7887a2!important}
-.nanivio-auth.auth-luxury .auth-panel [class*=bg-slate-950],.nanivio-auth.auth-luxury .auth-panel [class*=bg-slate-900] {background:#f3f6ff!important}
-.nanivio-auth.auth-luxury .auth-panel [class*=border-slate-800],.nanivio-auth.auth-luxury .auth-panel [class*=border-slate-700] {border-color:#e0e8f5!important}
-.nanivio-auth.auth-luxury .auth-panel .auth-whatsapp-channel {border:1px solid #dce5f5;border-radius:14px;background:#f7f9ff;color:#344463}
-.nanivio-auth.auth-luxury .auth-channel-status {color:#6557e8}
-.nanivio-auth.auth-luxury .auth-panel .auth-social-divider {color:#8794ad}
-.nanivio-auth.auth-luxury .auth-panel .auth-social-divider::before,.nanivio-auth.auth-luxury .auth-panel .auth-social-divider::after {background:#e1e8f5}
+.nanivio-auth.auth-luxury .auth-welcome-copy h1 {max-width:580px;margin:0 0 .8rem;color:#17243d!important;font:750 clamp(2rem,4.4vw,3.55rem)/1.07 'Manrope',sans-serif;letter-spacing:-.06em}
+.nanivio-auth.auth-luxury .auth-welcome-copy p {max-width:500px;margin:0;color:#69768d!important;font-size:1rem;line-height:1.75}
+.nanivio-auth.auth-luxury .auth-welcome-copy span {display:none!important}
+.nanivio-auth.auth-luxury .auth-panel {grid-column:2;grid-row:1;align-self:center;width:100%!important;max-width:520px!important;margin:0!important;padding:clamp(1.5rem,3vw,2.5rem)!important;border:1px solid #e2e7ef!important;border-radius:22px!important;background:#fff!important;color:#17243d!important;box-shadow:0 22px 60px rgba(31,49,82,.09)!important;backdrop-filter:none!important;z-index:2}
+.nanivio-auth.auth-luxury .auth-panel-heading {margin:0 0 1.35rem}
+.nanivio-auth.auth-luxury .auth-panel-heading h1 {color:#17243d!important;font:750 clamp(1.65rem,3vw,2.1rem)/1.12 'Manrope',sans-serif;letter-spacing:-.05em}
+.nanivio-auth.auth-luxury .auth-panel-heading p {color:#77839a!important;font-size:.88rem}
+.nanivio-auth.auth-luxury .auth-account-type label,.nanivio-auth.auth-luxury .auth-panel label {color:#35445f!important}
+.nanivio-auth.auth-luxury .auth-panel input:not([type=checkbox]):not([type=radio]),.nanivio-auth.auth-luxury .auth-panel textarea,.nanivio-auth.auth-luxury .auth-panel select,.nanivio-auth.auth-luxury .auth-account-type select {min-height:48px;color:#17243d!important;background:#f8f9fc!important;border:1px solid #e1e6ee!important;border-radius:10px!important}
+.nanivio-auth.auth-luxury .auth-panel input::placeholder {color:#9aa4b5!important}
+.nanivio-auth.auth-luxury .auth-panel input:focus,.nanivio-auth.auth-luxury .auth-panel select:focus,.nanivio-auth.auth-luxury .auth-panel textarea:focus {border-color:#7b8fb8!important;outline:2px solid rgba(83,110,170,.12)!important}
+.nanivio-auth.auth-luxury .auth-panel button[type=submit],.nanivio-auth.auth-luxury #btn-submit-signin {min-height:50px;color:#fff!important;border:0!important;border-radius:10px!important;background:#315fbd!important;box-shadow:none!important}
+.nanivio-auth.auth-luxury .auth-panel .auth-social-button {min-height:46px;border:1px solid #e1e6ee!important;border-radius:10px!important;background:#fff!important;color:#34435d!important}
+.nanivio-auth.auth-luxury .auth-panel a,.nanivio-auth.auth-luxury .auth-panel button:not([type=submit]) {color:#536eaa}
+.nanivio-auth.auth-luxury .auth-panel [class*=text-slate-300],.nanivio-auth.auth-luxury .auth-panel [class*=text-slate-200] {color:#42516a!important}
+.nanivio-auth.auth-luxury .auth-panel [class*=text-slate-400],.nanivio-auth.auth-luxury .auth-panel [class*=text-slate-500] {color:#78859a!important}
+.nanivio-auth.auth-luxury .auth-panel [class*=bg-slate-950],.nanivio-auth.auth-luxury .auth-panel [class*=bg-slate-900] {background:#f3f5f9!important}
+.nanivio-auth.auth-luxury .auth-panel [class*=border-slate-800],.nanivio-auth.auth-luxury .auth-panel [class*=border-slate-700] {border-color:#e3e8ef!important}
+.nanivio-auth.auth-luxury .auth-panel .auth-whatsapp-channel {border:1px solid #e1e6ee;border-radius:10px;background:#f8f9fc;color:#34435d}
+.nanivio-auth.auth-luxury .auth-channel-status {color:#536eaa}
+.nanivio-auth.auth-luxury .auth-panel .auth-social-divider {color:#8792a5}
+.nanivio-auth.auth-luxury .auth-panel .auth-social-divider::before,.nanivio-auth.auth-luxury .auth-panel .auth-social-divider::after {background:#e3e8ef}
+.nanivio-auth.auth-luxury *, .nanivio-auth.auth-luxury *::before, .nanivio-auth.auth-luxury *::after {animation:none!important;transition:none!important;transform:none!important}
 @media(max-width:900px) {
- .nanivio-auth.auth-luxury {grid-template-columns:minmax(0,1fr);gap:1.4rem;padding:1.5rem 1rem!important;justify-items:center}
+ .nanivio-auth.auth-luxury {grid-template-columns:minmax(0,1fr);gap:1.5rem;padding:1.5rem 1rem!important;justify-items:center}
  .nanivio-auth.auth-luxury .auth-brand {grid-column:1;grid-row:1;align-items:center;text-align:center;max-width:620px}
  .nanivio-auth.auth-luxury .auth-wordmark {justify-content:center!important}
- .nanivio-auth.auth-luxury .auth-visual {width:min(100%,460px);height:230px}
+ .nanivio-auth.auth-luxury .auth-visual {width:min(100%,540px);min-height:310px}
  .nanivio-auth.auth-luxury .auth-welcome-copy {text-align:center}
  .nanivio-auth.auth-luxury .auth-panel {grid-column:1;grid-row:2;max-width:540px!important}
 }
 @media(max-width:560px) {
  .nanivio-auth.auth-luxury {padding:max(1rem,env(safe-area-inset-top)) .8rem max(1.2rem,env(safe-area-inset-bottom))!important;gap:1rem}
- .nanivio-auth.auth-luxury .auth-visual {height:190px;border-radius:24px}
- .nanivio-auth.auth-luxury .auth-visual-globe {width:88px;height:88px;border-radius:28px}
- .nanivio-auth.auth-luxury .auth-visual-globe svg {width:40px;height:40px}
- .nanivio-auth.auth-luxury .auth-language-float {padding:.55rem .65rem;font-size:.68rem}
- .nanivio-auth.auth-luxury .auth-language-float-en {left:4%;top:14%}
- .nanivio-auth.auth-luxury .auth-language-float-ar {right:4%;bottom:18%}
- .nanivio-auth.auth-luxury .auth-visual-caption {font-size:.49rem;bottom:12px}
+ .nanivio-auth.auth-luxury .auth-visual {min-height:285px;padding:1rem;border-radius:16px}
+ .nanivio-auth.auth-luxury .auth-conversation-preview {gap:.55rem;margin:.8rem auto}
+ .nanivio-auth.auth-luxury .auth-preview-message {font-size:.76rem;padding:.7rem .8rem}
  .nanivio-auth.auth-luxury .auth-welcome-copy h1 {font-size:2rem}
- .nanivio-auth.auth-luxury .auth-panel {padding:1.1rem!important;border-radius:23px!important}
+ .nanivio-auth.auth-luxury .auth-panel {padding:1.1rem!important;border-radius:16px!important}
  .nanivio-auth.auth-luxury .auth-panel .grid.grid-cols-2 {grid-template-columns:minmax(0,1fr)}
 }
-@media(prefers-reduced-motion:reduce) {.nanivio-auth.auth-luxury *,.nanivio-auth.auth-luxury *::before {animation:none!important;transition:none!important}}
