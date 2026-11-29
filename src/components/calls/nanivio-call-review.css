@@ -1,57 +1,24 @@
-/* Premium call experience: visual-only layer; Agora and Langpretation behavior remain in React. */
-.nv-call-page {
-  --call-paper:#f0efeb; --call-muted:#b5b4b0; --call-gold:#e2bb62; --call-panel:#191c20;
-  color:var(--call-paper)!important;
-  background:
-    radial-gradient(ellipse at 50% -10%,rgba(226,187,98,.10),transparent 34rem),
-    #111213!important;
-}
-.nv-call-page [class*="bg-[#111814]"] { background:#111213!important; }
-.nv-call-page [class*="bg-[#17191c]"] { background:#191c20!important; }
-.nv-call-page [class*="border-white/"] { border-color:rgba(240,239,235,.17)!important; }
-.nv-call-page [class*="text-white/"] { color:rgba(240,239,235,.82)!important; }
-.nv-call-page button {
-  transition:background-color .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease;
-}
-.nv-call-page button:focus-visible { outline:2px solid var(--call-gold)!important; outline-offset:3px; }
-.nv-call-page button:not([class*="bg-rose"]):not([class*="bg-red"]):not([class*="bg-emerald"]):not([class*="bg-[#eee4d2]"]) {
-  border-color:rgba(226,187,98,.24);
-}
-.nv-call-page [class*="bg-[#eee4d2]"] {
-  color:#1c1a14!important; background:linear-gradient(135deg,#f0dfbd,#d7b66c)!important;
-  border:1px solid #f0d99e!important; box-shadow:0 5px 18px rgba(226,187,98,.12);
-}
-.nv-call-page dialog {
-  color:#f0efeb!important; background:#191c20!important; border:1px solid rgba(226,187,98,.28)!important;
-}
-.nv-call-page dialog button { min-height:44px; border-radius:11px; }
-.nv-call-page ::selection { background:rgba(226,187,98,.35); color:#fff; }
-@media(prefers-reduced-motion:reduce) {
- .nv-call-page *, .nv-call-page *::before { animation:none!important; transition:none!important; }
-}
-
-
-
-/* Immersive call canvas with a crisp blue-violet Langpretation focus. */
-.nv-call-page {
- --call-paper:#f5f8ff;--call-muted:#aebbd5;--call-gold:#7b8cff;--call-panel:#17233f;
- color:var(--call-paper)!important;
- background:
-  radial-gradient(ellipse at 50% -12%,rgba(94,119,255,.27),transparent 34rem),
-  radial-gradient(ellipse at 100% 100%,rgba(134,87,232,.16),transparent 28rem),
-  #0d1730!important
-}
-.nv-call-page [class*="bg-[#111814]"] {background:#0d1730!important}
-.nv-call-page [class*="bg-[#17191c]"] {background:#17233f!important}
-.nv-call-page [class*="border-white/"] {border-color:rgba(190,207,255,.2)!important}
-.nv-call-page [class*="text-white/"] {color:rgba(238,244,255,.86)!important}
-.nv-call-page button {transition:background-color .2s ease,border-color .2s ease,transform .2s ease,box-shadow .2s ease}
-.nv-call-page button:focus-visible {outline:2px solid #91a2ff!important;outline-offset:3px}
-.nv-call-page button:not([class*="bg-rose"]):not([class*="bg-red"]):not([class*="bg-emerald"]):not([class*="bg-[#eee4d2]"]) {border-color:rgba(143,161,255,.3)}
-.nv-call-page [class*="bg-[#eee4d2]"] {
- color:#fff!important;background:linear-gradient(115deg,#397fe8,#6557e8 65%,#8a69ed)!important;
- border:1px solid rgba(255,255,255,.2)!important;box-shadow:0 8px 24px rgba(83,105,238,.3)
-}
-.nv-call-page dialog {color:#f5f8ff!important;background:#17233f!important;border:1px solid rgba(143,161,255,.3)!important}
+/* Nanivio immersive calling experience — premium midnight blue with electric lilac. */
+.nv-call-page {--nv-call-bg:#0c1530;--nv-call-panel:rgba(20,32,65,.88);--nv-call-line:rgba(180,195,255,.18);color:#f5f7ff!important;background:radial-gradient(ellipse at 50% -15%,rgba(91,117,255,.32),transparent 38rem),radial-gradient(ellipse at 90% 90%,rgba(139,91,238,.19),transparent 30rem),#0b142d!important}
+.nv-call-page [class*=bg\[\#111814\]],.nv-call-page [class*=bg\[\#18211c\]] {background:#101b39!important}
+.nv-call-page [class*=bg\[\#17191c\]] {background:#172344!important}
+.nv-call-page [class*=border-white\/] {border-color:var(--nv-call-line)!important}
+.nv-call-page [class*=text-white\/] {color:rgba(239,243,255,.84)!important}
+.nv-call-page button {transition:transform .18s ease,background-color .18s ease,border-color .18s ease,box-shadow .18s ease}
+.nv-call-page button:focus-visible {outline:2px solid #a99aff!important;outline-offset:3px}
+.nv-call-page .nv-orb {width:52px;height:52px;border-radius:18px!important;background:linear-gradient(145deg,#273b70,#1c2c55)!important;border:1px solid rgba(173,191,255,.28)!important;color:#f4f6ff!important;box-shadow:0 8px 22px rgba(0,0,0,.24)}
+.nv-call-page .nv-orb:hover {transform:translateY(-2px);box-shadow:0 12px 26px rgba(71,93,190,.28)}
+.nv-call-page .nv-orb-violet {background:linear-gradient(145deg,#6557e8,#8a69ed)!important;border-color:rgba(255,255,255,.28)!important}
+.nv-call-page .nv-orb-end {background:linear-gradient(145deg,#fa647c,#d9365d)!important;border-color:rgba(255,255,255,.2)!important}
+.nv-call-page [id=call-action-langpretation] {display:grid;place-items:center;width:56px;height:56px;border-radius:19px;background:linear-gradient(145deg,rgba(60,133,240,.24),rgba(113,88,233,.25));border:1px solid rgba(153,158,255,.4);box-shadow:0 0 28px rgba(102,102,239,.2)}
+.nv-call-page [id=call-action-langpretation] svg {filter:drop-shadow(0 0 8px rgba(127,150,255,.4))}
+.nv-call-page .absolute.bottom-2\.5.inset-x-0 > div {border:1px solid rgba(169,183,255,.22)!important;border-radius:24px!important;background:rgba(14,25,55,.88)!important;box-shadow:0 18px 50px rgba(0,0,0,.4),inset 0 1px rgba(255,255,255,.08)!important;backdrop-filter:blur(18px)}
+.nv-call-page dialog {color:#f5f7ff!important;background:#172344!important;border:1px solid rgba(160,175,255,.3)!important;border-radius:24px}
 .nv-call-page dialog button {min-height:44px;border-radius:13px}
-.nv-call-page ::selection {background:rgba(116,126,255,.4);color:#fff}
+.nv-call-page .absolute.inset-y-0.right-0 {background:rgba(16,28,59,.96)!important;border-color:var(--nv-call-line)!important;backdrop-filter:blur(20px)}
+.nv-call-page .relative.z-30.px-2.sm\:px-4.py-1 {background:rgba(16,29,60,.94)!important;border-color:var(--nv-call-line)!important}
+.nv-call-page .relative.z-30.px-2.sm\:px-4.py-1 > div {background:rgba(29,44,86,.88)!important;border:1px solid rgba(152,166,255,.22)!important;border-radius:16px;padding:.8rem 1rem}
+.nv-call-page [class*=text-emerald-400] {color:#65e0b4!important}
+.nv-call-page ::selection {background:rgba(120,126,255,.42);color:white}
+@media(max-width:640px) {.nv-call-page .nv-orb{width:46px;height:46px;border-radius:16px!important}.nv-call-page [id=call-action-langpretation]{width:50px;height:50px}.nv-call-page .absolute.bottom-2\.5.inset-x-0 > div{gap:.3rem;padding:.55rem .35rem}}
+@media(prefers-reduced-motion:reduce) {.nv-call-page *,.nv-call-page *::before{animation:none!important;transition:none!important}}
