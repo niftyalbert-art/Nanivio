@@ -58,7 +58,9 @@ test('live translation keeps one provider stream while speech and translated aud
   const f=serverFixture(),peer=f.peer();
   await f.gateway.start(peer,'speaker-A',f.input(true));
   const ws=f.sockets[0];f.ready(ws);
-  assert.equal(ws.sent[0].data.pipeline.translations[0].speech_generation.voice_cloning,true);
+  assert.equal(ws.sent[0].data.pipeline.translations[0].speech_generation.voice_cloning,false,'legacy consent must never enable Palabra cloning');
+  assert.equal(f.events.find((e:any)=>e.event==='langpretation:remote_start')?.payload.voiceConsent,false);
+  assert.equal(peer.sent.find((e:any)=>e.event==='langpretation:ready')?.payload.voiceMode,'standard');
   for(let i=0;i<35;i++)f.frame(peer,i);
   assert.equal(f.sockets.length,1);assert.equal(ws.sent.filter((p:any)=>p.message_type==='set_task').length,1);
   assert.equal(ws.sent.filter((p:any)=>p.message_type==='input_audio_data').length,35);
@@ -72,7 +74,7 @@ test('live translation keeps one provider stream while speech and translated aud
   f.gateway.stop(peer);assert.equal(ws.terminated,true);assert.equal(f.intervals.size,0);
 });
 
-test('voice cloning is off without explicit per-call speaker consent',async()=>{
+test('Palabra voice cloning stays off regardless of per-call consent',async()=>{
   const f=serverFixture(),peer=f.peer();await f.gateway.start(peer,'speaker-A',f.input(false));f.ready(f.sockets[0]);
   assert.equal(f.sockets[0].sent[0].data.pipeline.translations[0].speech_generation.voice_cloning,false);
   f.gateway.stop(peer);

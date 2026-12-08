@@ -2,7 +2,7 @@
  * Keep the existing 20s provider backlog cap: reducing it silently drops audio.
  * Reference: docs.palabra.ai/docs/streaming_api/translation_settings_breakdown
  */
-export function palabraLiveTask(source:string,target:string,voiceConsent:boolean) {
+export function palabraLiveTask(source:string,target:string,_voiceConsent:boolean) {
   return {
     input_stream:{content_type:'audio',source:{type:'ws',format:'pcm_s16le',sample_rate:16000,channels:1}},
     output_stream:{content_type:'audio',target:{type:'ws',format:'pcm_s16le'}},
@@ -14,7 +14,8 @@ export function palabraLiveTask(source:string,target:string,voiceConsent:boolean
       translations:[{
         target_language:target==='zh'?'zh-hans':target,
         translate_partial_transcriptions:false,
-        speech_generation:{voice_cloning:voiceConsent},
+        // Personal voice cloning is disabled until Azure Personal Voice is approved and integrated.
+        speech_generation:{voice_cloning:false},
       }],
       translation_queue_configs:{global:{
         desired_queue_level_ms:2000,max_queue_level_ms:20000,
