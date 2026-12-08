@@ -124,7 +124,7 @@ export class PalabraLiveGateway {
   }
   announce(callId:string) {
     for (const session of this.sessions.values()) if (session.callId === callId && session.upstreamReady && !session.closed) {
-      this.remote(session, 'langpretation:remote_start', { voiceConsent: session.voiceConsent, sequence: session.outputSequence });
+      this.remote(session, 'langpretation:remote_start', { voiceConsent: false, voiceMode: 'standard', sequence: session.outputSequence });
     }
   }
 
