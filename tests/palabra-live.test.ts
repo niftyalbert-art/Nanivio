@@ -59,6 +59,8 @@ test('live translation keeps one provider stream while speech and translated aud
   await f.gateway.start(peer,'speaker-A',f.input(true));
   const ws=f.sockets[0];f.ready(ws);
   assert.equal(ws.sent[0].data.pipeline.translations[0].speech_generation.voice_cloning,false,'legacy consent must never enable Palabra cloning');
+  assert.equal(f.events.find((e:any)=>e.event==='langpretation:remote_start')?.payload.voiceConsent,false);
+  assert.equal(peer.sent.find((e:any)=>e.event==='langpretation:ready')?.payload.voiceMode,'standard');
   for(let i=0;i<35;i++)f.frame(peer,i);
   assert.equal(f.sockets.length,1);assert.equal(ws.sent.filter((p:any)=>p.message_type==='set_task').length,1);
   assert.equal(ws.sent.filter((p:any)=>p.message_type==='input_audio_data').length,35);
