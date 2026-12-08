@@ -81,24 +81,55 @@ is running. A visible Start translation control initiates microphone capture.
 Listener readiness alone must never mute original call audio; actual playable
 translated PCM is required.
 
-## Speaker voice preservation
+## Speaker voice preservation — Azure integration pending
 
-Nanivio's existing voice-profile types were definitions, not an operational saved
-voice-cloning service. The call UI now asks the speaker to allow their own voice
-to be used for this call's translation. Only that speaker's explicitly opted-in
-session enables Palabra's `speech_generation.voice_cloning`.
+Personal voice cloning is not a production-ready feature in this branch.
 
-Palabra documents this as experimental: adaptation normally needs 10–20 seconds
-of speech. Initial audio can use a standard voice; this is not an instant exact
-clone, an enrolled permanent voice, or a guarantee of speaker similarity across
-all languages. Nanivio neither stores a voice reference nor creates a saved
-provider voice profile through this flow. Upstream processing remains subject
-to the provider's privacy/retention terms.
+The previous call UI exposed Palabra's experimental per-call voice adaptation, while
+the saved voice-profile service also used Palabra. That was not a durable Azure-backed
+personal voice implementation. The saved profile service is not registered as a
+customer-facing enrollment/settings API, and its `resolve()` method is not connected
+to the live-call audio generation path. The old Account → Your voice wording was
+therefore premature and has been removed from the call UI.
 
-The two speakers have separate provider sessions, consent flags and stream IDs.
-Consent is not carried across calls. Disabling permission stops the current
-capture/session; restarting uses the newly chosen permission. Specialist paths
-do not gain voice cloning from this change.
+Nanivio now keeps the live Palabra speech-to-speech route on standard synthesized
+speech only. Legacy per-call consent flags cannot enable Palabra voice cloning.
+This does not disable ordinary Langpretation calls.
+
+The intended replacement is Azure AI Speech Personal Voice, subject to Microsoft's
+limited-access approval. A normal Azure subscription and Speech key alone do not
+grant Personal Voice API access. The use case must be approved; Personal Voice is
+not available on the Free (F0) tier. Each user must provide explicit recorded verbal
+consent and their own clean 5–90 second voice prompt. Azure returns a
+`speakerProfileId` used for synthesis. The feature must remain unavailable until
+Nanivio's Azure Personal Voice access is approved and the integration is implemented.
+
+Implementation acceptance:
+- Add a secure, authenticated account API for profile status, enrollment, enable,
+  disable, refresh and deletion. Derive owner identity only from the authenticated
+  session.
+- Capture the required spoken consent statement and the user's own voice prompt;
+  never accept a sample on behalf of another person.
+- Store only the Azure project/consent/profile identifiers needed for the account.
+  Never expose Speech keys or provider credentials to clients.
+- Resolve the enrolled speaker profile for the correct call speaker and target
+  language, and synthesize translated text with that profile.
+- Revoke use immediately when disabled; delete the provider profile and local
+  reference on deletion. Keep deletion retryable if Azure cannot confirm removal.
+- Fall back to standard translated speech if a profile is unavailable; never block
+  the ordinary call or silently claim that a clone is active.
+- Verify real two-account Android calls in both directions and assess voice
+  similarity with the speaker's explicit approval before marking the feature ready.
+
+Microsoft references:
+- Personal Voice overview:
+  https://learn.microsoft.com/en-us/azure/ai-services/speech-service/personal-voice-overview
+- Limited-access setup:
+  https://learn.microsoft.com/en-us/azure/ai-services/speech-service/personal-voice-create-project
+- Required recorded consent:
+  https://learn.microsoft.com/en-us/azure/ai-services/speech-service/personal-voice-create-consent
+- Create a personal voice:
+  https://learn.microsoft.com/en-us/azure/ai-services/speech-service/personal-voice-create-voice
 
 ## Limits and failure behavior
 
