@@ -83,7 +83,8 @@ export class CommunicationCallMeter {
     state: (callId: string, payload: any) => void;
     stopTranslation: (callId: string) => void;
   }, private service = communicationAccess) {}
-  async admit(caller: string) { return this.service.mayCall(caller); }
+  // Ordinary 1:1 voice/video calls are free. Authentication and active-call checks remain in realtimeServer.
+  async admit(_caller: string) { return null; }
   add(id: string, caller: string, participants: string[]) {
     if (this.calls.has(id)) return;
     this.calls.set(id, { caller, participants, connected: false, ready: new Set(), stopped: false, live: false, baseAt: 0, translationAt: 0, warning: new Set() });
@@ -99,9 +100,9 @@ export class CommunicationCallMeter {
     if (!call || call.stopped || !call.participants.includes(actor)) return;
     call.ready.add(actor);
     if (call.ready.size < 2 || call.connected) return;
-    call.connected = true; call.baseAt = Date.now();
-    try { await Promise.all(call.participants.map(user=>this.service.connected(user))); await this.tick(id); }
-    catch { this.deps.end(id, 'Your calling allowance could not be confirmed. Please check billing.'); }
+    call.connected = true;
+    // No paid call reservation or subscription database dependency for ordinary media.
+    // Langpretation is metered independently when a sponsor enables it.
   }
   async sponsor(id: string, actor: string, enabled: boolean, stillApproved?: () => boolean) {
     const call = this.calls.get(id);
@@ -157,90 +158,64 @@ export class CommunicationCallMeter {
   }
   async tokenSeconds(id: string, actor: string) {
     const call = this.calls.get(id);
-    if(!call || call.stopped || !call.participants.includes(actor))throw new CommunicationAccessError(403,'This call is no longer available.');
-    const access=await this.service.access(call.caller);
-    if(!access.trialStartedAt && access.policy.callTrialDays>0)return 60;
-    if(access.trialEndsAt && Date.parse(access.trialEndsAt)>Date.now())
-      return Math.max(1,Math.min(60,Math.floor((Date.parse(access.trialEndsAt)-Date.now())/1000)));
-    const reserved=call.base?Math.max(0,call.base.amount-(Date.now()-call.baseAt)/1000):0;
-    const left=access.sharedCallMinutes*60+reserved;
-    if(left<=0)throw new CommunicationAccessError(402,'Your calling minutes are used up.');
-    return Math.max(1,Math.min(60,Math.floor(left)));
+    if (!call || call.stopped || !call.participants.includes(actor))
+      throw new CommunicationAccessError(403, 'This call is no longer available.');
+    // Agora tokens are short-lived and renewed only for authenticated participants.
+    return 60;
   }
   private async tick(id: string) {
     const call = this.calls.get(id);
-    if (!call || call.stopped) return;
-    if (call.running) return call.running;
+    if (!call || call.stopped || !call.live || !call.sponsor || !call.translationAt || call.running) return;
     call.running = (async () => {
+      call.translationRenewingAt = Date.now();
       try {
-        const previousBase=call.base;
-        await this.settle(previousBase, call.baseAt); call.base = undefined;
-        if (call.stopped) return;
-        const baseOverdue=call.baseAt?Math.max(0,(Date.now()-call.baseAt)/1000-(previousBase?.amount||0)):0;
-        const baseRequestedAt=Date.now();
-        call.base = await this.service.reserve(call.caller, 'call', 5+baseOverdue); call.baseAt = baseRequestedAt-baseOverdue*1000;
-        if (call.stopped) { await this.settle(call.base, call.baseAt,call.endedAt); call.base = undefined; return; }
-        if (call.live && !call.translationAt && Date.now() - (call.sponsoringAt || 0) > 30000) {
-          await this.settle(call.translation, 0); call.translation = undefined;
-          call.live = false; call.sponsor = undefined; this.deps.stopTranslation(id);
-          this.deps.state(id, { enabled: false, message: 'Langpretation did not connect. No translation minutes were used.' });
+        const previous = call.translation;
+        const payer = call.sponsor;
+        const version = call.sponsorVersion;
+        await this.settle(previous, call.translationAt);
+        if (call.stopped || !call.live || call.sponsorVersion !== version) return;
+        call.translation = undefined;
+        const overdue = Math.max(0, (Date.now() - call.translationAt) / 1000 - (previous?.amount || 0));
+        const requestedAt = Date.now();
+        const next = await this.service.reserve(payer, 'live', 5 + overdue);
+        if (call.stopped || !call.live || call.sponsorVersion !== version) {
+          await this.service.release(next);
+          return;
         }
-        if (call.live && call.sponsor && call.translationAt) {
-          call.translationRenewingAt=Date.now();
-          try {
-            const previousTranslation=call.translation;
-            const payer=call.sponsor,version=call.sponsorVersion;
-            await this.settle(previousTranslation, call.translationAt);
-            if(call.translation===previousTranslation)call.translation = undefined;
-            if(call.live&&call.sponsorVersion===version&&!call.stopped){
-              const overdue=Math.max(0,(Date.now()-call.translationAt)/1000-(previousTranslation?.amount||0));
-              const requestedAt=Date.now();
-              const next = await this.service.reserve(payer, 'live', 5+overdue);
-              if (call.stopped || !call.live || call.sponsorVersion!==version) await this.service.release(next);
-              else {call.translation = next; call.translationAt = requestedAt-overdue*1000;}
-            }
-          } catch(error) {
-            call.live = false; call.sponsor = undefined; this.deps.stopTranslation(id);
-            const exhausted=error instanceof CommunicationAccessError&&error.status===402;
-            this.deps.state(id, { enabled: false, subscriptionRequired: exhausted, message: exhausted
-              ?'Langpretation allowance ended. Subscribe to translate; the ordinary call can continue.'
-              :'Langpretation allowance could not be confirmed. Try again; the ordinary call can continue.' });
-          }finally{call.translationRenewingAt=undefined;}
+        call.translation = next;
+        call.translationAt = requestedAt - overdue * 1000;
+        const access = await this.service.access(payer);
+        const left = access.liveTrialSecondsRemaining + access.translatedSecondsRemaining;
+        if (left <= access.policy.warningSeconds && !call.warning.has('translation')) {
+          call.warning.add('translation');
+          this.deps.state(id, { warning: true, message: `Langpretation allowance is nearly finished (${Math.ceil(left)} seconds remaining).`, recipientId: payer });
         }
-        const access = await this.service.access(call.caller);
-        const remaining = access.callSecondsRemaining;
-        if (remaining !== null && remaining <= access.policy.warningSeconds && !call.warning.has('base')) {
-          const available=remaining+Math.max(0,(call.base?.amount||0)-(Date.now()-call.baseAt)/1000);
-          call.warning.add('base'); this.deps.state(id, { warning: true, message: `Calling allowance is nearly finished (${Math.ceil(available)} seconds remaining).`, recipientId: call.caller });
-        }
-        if(remaining===null||remaining>access.policy.warningSeconds+5)call.warning.delete('base');
-        if (call.sponsor) {
-          const translation = await this.service.access(call.sponsor);
-          const left = translation.liveTrialSecondsRemaining + translation.translatedSecondsRemaining;
-          if (left <= translation.policy.warningSeconds && !call.warning.has('translation')) {
-            const available=left+Math.max(0,(call.translation?.amount||0)-(Date.now()-call.translationAt)/1000);
-            call.warning.add('translation'); this.deps.state(id, { warning: true, message: `Langpretation allowance is nearly finished (${Math.ceil(available)} seconds remaining).`, recipientId: call.sponsor });
-          }
-          if(left>translation.policy.warningSeconds+5)call.warning.delete('translation');
-        }
-        if (!call.stopped) {
-          const baseLeft=call.base?call.base.amount-(Date.now()-call.baseAt)/1000:5;
-          const translationLeft=call.translation&&call.translationAt?call.translation.amount-(Date.now()-call.translationAt)/1000:5;
-          const seconds = Math.min(baseLeft,translationLeft,5);
-          call.timer = setTimeout(() => void this.tick(id), Math.max(1, seconds * 1000));
-          call.timer.unref?.();
-        }
-      } catch {
-        this.deps.end(id, 'Your calling allowance has ended or could not be confirmed. Subscribe to continue making calls.');
+        const remaining = Math.max(1, next.amount - (Date.now() - call.translationAt) / 1000);
+        call.timer = setTimeout(() => void this.tick(id), Math.max(1, Math.min(5, remaining) * 1000));
+        call.timer.unref?.();
+      } catch (error) {
+        call.live = false;
+        call.sponsor = undefined;
+        this.deps.stopTranslation(id);
+        const exhausted = error instanceof CommunicationAccessError && error.status === 402;
+        this.deps.state(id, { enabled: false, subscriptionRequired: exhausted, message: exhausted
+          ? 'Langpretation allowance ended. Subscribe to continue Langpretation; your ordinary call remains free.'
+          : 'Langpretation allowance could not be confirmed. Try again; your ordinary call remains free.' });
+      } finally {
+        call.translationRenewingAt = undefined;
+        call.running = undefined;
       }
-    })().finally(() => { call.running = undefined; });
+    })();
     return call.running;
   }
   async close(id: string) {
     const call = this.calls.get(id);
     if (!call) return;
-    call.stopped = true; call.endedAt=Date.now(); clearTimeout(call.timer); this.calls.delete(id);
+    call.stopped = true;
+    call.endedAt = Date.now();
+    clearTimeout(call.timer);
+    this.calls.delete(id);
     await call.running?.catch(() => {});
-    await Promise.all([this.settle(call.base, call.baseAt,call.endedAt), this.settle(call.translation, call.translationAt,call.endedAt)]);
+    await this.settle(call.translation, call.translationAt, call.endedAt);
   }
 }
