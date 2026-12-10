@@ -154,7 +154,11 @@ export class CommunicationCallMeter {
   }
   translationReady(id: string) {
     const call = this.calls.get(id);
-    if (call?.live && call.translation && !call.translationAt) call.translationAt = Date.now();
+    if (call?.live && call.translation && !call.translationAt) {
+      call.translationAt = Date.now();
+      call.timer = setTimeout(() => void this.tick(id), 5000);
+      call.timer.unref?.();
+    }
   }
   async tokenSeconds(id: string, actor: string) {
     const call = this.calls.get(id);
