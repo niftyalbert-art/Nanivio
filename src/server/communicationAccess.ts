@@ -156,7 +156,7 @@ export class CommunicationCallMeter {
     const call = this.calls.get(id);
     if (call?.live && call.translation && !call.translationAt) {
       call.translationAt = Date.now();
-      call.timer = setTimeout(() => void this.tick(id), 5000);
+      call.timer = setTimeout(() => void this.tick(id), Math.max(1, Math.min(5, call.translation.amount) * 1000));
       call.timer.unref?.();
     }
   }
