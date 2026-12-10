@@ -582,3 +582,116 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Authentication and verification screens follow the bright onboarding panel. */
+.nanivio-auth {
+  color: #11145f !important;
+  background:
+    radial-gradient(ellipse 65% 38% at 8% 0%,rgba(68,151,255,.20),transparent 72%),
+    radial-gradient(ellipse 55% 34% at 100% 4%,rgba(160,125,255,.16),transparent 72%),
+    linear-gradient(180deg,#f8faff 0%,#edf3ff 100%) !important;
+}
+.nanivio-auth .auth-ambient { opacity: .22 !important; }
+.nanivio-auth .auth-top-rule { background: linear-gradient(90deg,#087cf5,#0753ed,#8a35ed) !important; }
+.nanivio-auth .auth-brand { color: #11145f !important; }
+.nanivio-auth .auth-panel {
+  color: #11145f !important; background: rgba(255,255,255,.96) !important;
+  border: 1px solid #dce5fb !important; border-radius: 28px !important;
+  box-shadow: 0 22px 60px rgba(36,76,160,.12),inset 0 1px #fff !important;
+}
+.nanivio-auth .auth-panel :is(h1,h2,h3,label,.text-white,.text-slate-100,.text-slate-200,.text-slate-300) { color: #11145f !important; }
+.nanivio-auth .auth-panel :is(.text-slate-400,.text-slate-500) { color: #68749c !important; }
+.nanivio-auth .auth-panel input,
+.nanivio-auth .auth-panel select,
+.nanivio-auth .auth-panel textarea {
+  color: #11145f !important; background: #f8faff !important;
+  border: 1px solid #d4e0fb !important; border-radius: 12px !important;
+}
+.nanivio-auth .auth-panel input::placeholder { color: #8994b8 !important; }
+.nanivio-auth .auth-panel button[type="submit"],
+.nanivio-auth .auth-panel button.auth-primary,
+.nanivio-auth .auth-panel .auth-primary {
+  color: #fff !important; background: linear-gradient(115deg,#087cf5,#0649ed) !important;
+  border: 1px solid #83b7ff !important; box-shadow: 0 8px 18px rgba(0,83,235,.2) !important;
+}
+.nanivio-auth .auth-language {
+  color: #18205f !important; background: rgba(255,255,255,.9) !important;
+  border-color: #dce5fb !important; box-shadow: 0 4px 12px rgba(36,76,160,.06) !important;
+}
+.nanivio-auth .auth-language-select { color: #0758e8 !important; }
+.nanivio-auth .auth-social-divider { color: #7480a4 !important; }
+.nanivio-auth .auth-social-button {
+  color: #18205f !important; background: #f7f9ff !important; border-color: #dce5fb !important;
+}
+.nanivio-auth .auth-whatsapp-channel {
+  color: #11643a !important; background: linear-gradient(110deg,#e7fff0,#d8f8e5) !important;
+  border-color: #a8edc3 !important;
+}
+.nanivio-auth .auth-whatsapp-mark { color: #fff !important; background: #16bd62 !important; }
+.nanivio-auth .auth-channel-status { color: #078443 !important; }
+.nanivio-auth .auth-visual {
+  color: #fff !important; border: 1px solid rgba(137,185,255,.72) !important;
+  background: linear-gradient(135deg,#087cf5,#0649ed 64%,#6943df) !important;
+  box-shadow: 0 16px 34px rgba(0,78,220,.19) !important;
+}
+
+/* Calls hub and dialer directory use pearl cards; only an active call is dark. */
+.nanivio-app main[data-nanivio-page="calls"] .nv-calls-page {
+  color: #11145f !important; background: transparent !important;
+}
+.nanivio-app main[data-nanivio-page="calls"] .nv-calls-heading {
+  color: #11145f !important; border-color: #dce5fb !important;
+}
+.nanivio-app main[data-nanivio-page="calls"] :is(.nv-calls-title,.nv-content-heading,.nv-call-stage-copy) { color: #11145f !important; }
+.nanivio-app main[data-nanivio-page="calls"] :is(.nv-calls-line,.nv-recent-note,.nv-tool-intro) { color: #68749c !important; }
+.nanivio-app main[data-nanivio-page="calls"] .nv-call-tabs {
+  padding: 5px !important; border: 1px solid #dbe5fb !important;
+  border-radius: 16px !important; background: #fff !important;
+  box-shadow: 0 5px 16px rgba(36,76,160,.07) !important;
+}
+.nanivio-app main[data-nanivio-page="calls"] .nv-call-tabs button {
+  color: #59658f !important; border-radius: 12px !important;
+}
+.nanivio-app main[data-nanivio-page="calls"] .nv-call-tabs button[aria-selected="true"],
+.nanivio-app main[data-nanivio-page="calls"] .nv-call-tabs button.is-active {
+  color: #0758e8 !important; background: #eaf2ff !important;
+}
+.nanivio-app main[data-nanivio-page="calls"] :is(.nv-call-stage,.nv-call-empty,.nv-history-row,.nv-specialists-list,.nv-group-contacts,.nv-group-guests) {
+  color: #17205f !important; border-color: #dbe5fb !important;
+  background: linear-gradient(145deg,#fff,#f2f6ff) !important;
+  box-shadow: 0 8px 22px rgba(36,72,150,.07) !important;
+}
+.nanivio-app main[data-nanivio-page="calls"] :is(.nv-history-person,.nv-contact-meta,.nv-recent-times,.nv-history-time) { color: #68749c !important; }
+.nanivio-app main[data-nanivio-page="calls"] :is(.nv-history-person strong,.nv-contact-meta strong) { color: #11145f !important; }
+.nanivio-app main[data-nanivio-page="calls"] .nv-call-mark {
+  color: #0758e8 !important; background: #eaf2ff !important; border-color: #d3e1ff !important;
+}
+.nanivio-app main[data-nanivio-page="calls"] .nv-group-lookup input,
+.nanivio-app main[data-nanivio-page="calls"] .nv-mode-select {
+  color: #11145f !important; background: #fff !important; border-color: #d6e1fa !important;
+}
+.nanivio-app main[data-nanivio-page="calls"] .nv-group-launch,
+.nanivio-app main[data-nanivio-page="calls"] .nv-tool-intro button {
+  color: #fff !important; background: linear-gradient(120deg,#087cf5,#0649ed) !important;
+  border-color: #8bbaff !important;
+}
+
+/* Payment hub gets a single blue hero and legible, calm plan cards. */
+.nanivio-app main[data-nanivio-page="billing"] > div.min-h-screen {
+  color: #17205f !important; background: linear-gradient(180deg,#f8faff,#eef3ff) !important;
+}
+.nanivio-app main[data-nanivio-page="billing"] > div.min-h-screen > header {
+  color: #17205f !important; background: rgba(255,255,255,.94) !important;
+  border-color: #dbe5fb !important; box-shadow: 0 5px 18px rgba(37,78,160,.07) !important;
+}
+.nanivio-app main[data-nanivio-page="billing"] > div.min-h-screen > header :is(.text-white,.text-slate-100,.text-slate-200,.text-slate-300) { color: #17205f !important; }
+.nanivio-app main[data-nanivio-page="billing"] > div.min-h-screen > header nav,
+.nanivio-app main[data-nanivio-page="billing"] > div.min-h-screen > header [role="tablist"] {
+  background: #f1f5ff !important; border-color: #dbe5fb !important;
+}
+.nanivio-app main[data-nanivio-page="billing"] > div.min-h-screen > header [role="tab"][aria-selected="true"],
+.nanivio-app main[data-nanivio-page="billing"] > div.min-h-screen > header button[aria-current="page"] {
+  color: #0758e8 !important; background: #fff !important; box-shadow: 0 3px 10px rgba(37,78,160,.1) !important;
+}
+.nanivio-app main[data-nanivio-page="billing"] main,
+.nanivio-app main[data-nanivio-page="billing"] section { color: #17205f; }
