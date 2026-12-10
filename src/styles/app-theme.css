@@ -284,3 +284,129 @@ body {
   .malvi-live-primary-actions { gap: 7px; padding-right: 8px; padding-left: 8px; }
   .malvi-live-primary-actions button { gap: .3rem; padding-inline: .3rem; font-size: .78rem; }
 }
+
+
+/* Nanivio premium navigation and tactile dial pad refinement */
+.nv-theme-dark #nanivio-bottom-navigation {
+  left: 50% !important;
+  right: auto !important;
+  bottom: max(10px, env(safe-area-inset-bottom, 0px)) !important;
+  width: min(760px, calc(100% - 24px)) !important;
+  transform: translateX(-50%);
+  padding: 7px !important;
+  border: 1px solid rgba(166, 190, 255, .18) !important;
+  border-radius: 24px !important;
+  background: linear-gradient(145deg, rgba(19, 28, 52, .96), rgba(10, 16, 33, .97)) !important;
+  box-shadow: 0 18px 54px rgba(0, 0, 0, .42), inset 0 1px rgba(255,255,255,.075) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+  backdrop-filter: blur(24px) saturate(145%);
+}
+.nv-theme-dark #nanivio-bottom-navigation > div:first-child { display: none !important; }
+.nv-theme-dark #nanivio-bottom-navigation .nv-tabbar-track {
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px !important;
+  width: 100%;
+  overflow: visible !important;
+  padding: 0 !important;
+}
+.nv-theme-dark #nanivio-bottom-navigation .nv-tab {
+  position: relative;
+  display: flex;
+  min-width: 0 !important;
+  min-height: 58px !important;
+  padding: 6px 3px !important;
+  gap: 3px !important;
+  border: 1px solid transparent;
+  border-radius: 17px !important;
+  color: #aab6d2 !important;
+  background: transparent !important;
+  font-size: 10px !important;
+  font-weight: 650;
+  letter-spacing: .01em;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.nv-theme-dark #nanivio-bottom-navigation .nv-tab-icon {
+  width: 34px !important;
+  height: 29px !important;
+  border-radius: 10px !important;
+  color: #b7c5e4 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.nv-theme-dark #nanivio-bottom-navigation .nv-tab.is-active {
+  color: #f5f7ff !important;
+  border-color: rgba(125, 220, 239, .2) !important;
+  background: linear-gradient(145deg, rgba(84, 116, 180, .23), rgba(110, 91, 174, .2)) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.08), 0 5px 16px rgba(5, 10, 25, .2) !important;
+}
+.nv-theme-dark #nanivio-bottom-navigation .nv-tab.is-active .nv-tab-icon {
+  color: #8ceaf0 !important;
+  background: rgba(113, 232, 239, .09) !important;
+  box-shadow: inset 0 0 0 1px rgba(113, 232, 239, .15) !important;
+}
+.nv-theme-dark #nanivio-bottom-navigation .nv-tab:active { transform: scale(.97); }
+.nv-theme-dark #nanivio-bottom-navigation [role="menu"] {
+  bottom: calc(100% + 10px) !important;
+  right: 0 !important;
+  width: min(270px, calc(100vw - 28px)) !important;
+  padding: 8px !important;
+  border-radius: 20px !important;
+  background: rgba(13, 21, 42, .98) !important;
+  box-shadow: 0 20px 60px rgba(0,0,0,.5) !important;
+}
+@media (min-width: 640px) {
+  .nv-theme-dark #nanivio-bottom-navigation { bottom: 18px !important; }
+  .nv-theme-dark #nanivio-bottom-navigation .nv-tab {
+    flex-direction: column !important;
+    min-height: 62px !important;
+  }
+}
+@media (max-width: 380px) {
+  .nv-theme-dark #nanivio-bottom-navigation { width: calc(100% - 12px) !important; padding: 5px !important; }
+  .nv-theme-dark #nanivio-bottom-navigation .nv-tab { font-size: 9px !important; }
+  .nv-theme-dark #nanivio-bottom-navigation .nv-tab-icon { width: 30px !important; }
+}
+.nv-theme-dark .nv-constellation {
+  width: min(320px, 86vw) !important;
+  margin: 14px auto 18px !important;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(113,232,239,.13), transparent 46%),
+    radial-gradient(circle at 50% 50%, rgba(52,69,119,.86), rgba(17,25,51,.98) 73%) !important;
+  border: 1px solid rgba(167,190,255,.2);
+  box-shadow: inset 0 1px rgba(255,255,255,.08), 0 18px 40px rgba(0,0,0,.28) !important;
+}
+.nv-theme-dark .nv-constellation-lines circle { stroke: rgba(183,201,239,.14) !important; }
+.nv-theme-dark .nv-constellation-lines polyline { stroke: rgba(113,232,239,.12) !important; }
+.nv-theme-dark .nv-constellation-lines .nv-star { fill: rgba(190,237,244,.65) !important; filter: none !important; }
+.nv-theme-dark .nv-constellation-key {
+  width: 54px !important;
+  height: 54px !important;
+  border: 1px solid rgba(190,207,244,.25) !important;
+  border-radius: 18px !important;
+  color: #f7f8ff !important;
+  background: linear-gradient(145deg, rgba(44,60,99,.98), rgba(25,36,68,.98)) !important;
+  box-shadow: 0 7px 18px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.1) !important;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .12s ease, border-color .12s ease, background-color .12s ease !important;
+}
+.nv-theme-dark .nv-constellation-key span { font-size: 1.2rem !important; font-weight: 700 !important; }
+.nv-theme-dark .nv-constellation-key small { color: #aab9d8 !important; font-size: 7px !important; letter-spacing: .13em; }
+.nv-theme-dark .nv-constellation-key:active {
+  transform: translate(-50%, -50%) scale(.94) !important;
+  border-color: rgba(113,232,239,.7) !important;
+  background: linear-gradient(145deg, rgba(47,104,130,.98), rgba(49,57,111,.98)) !important;
+}
+.nv-theme-dark .nv-constellation-core {
+  width: 64px !important;
+  height: 64px !important;
+  border: 1px solid rgba(184,235,245,.5);
+  color: #0c1930 !important;
+  background: linear-gradient(135deg, #9cebf0, #c6b5ff) !important;
+  box-shadow: 0 8px 26px rgba(91,170,205,.25), inset 0 1px rgba(255,255,255,.6) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nv-theme-dark #nanivio-bottom-navigation .nv-tab,
+  .nv-theme-dark .nv-constellation-key { transition: none !important; }
+}
