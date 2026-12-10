@@ -122,6 +122,16 @@ export class CommunicationCallMeter {
         call.translation=reservation;
       }finally{call.changingSponsor=false;}
       call.sponsor = actor; call.translationAt = 0; call.sponsoringAt = Date.now(); call.live = true;
+      clearTimeout(call.timer);
+      call.timer = setTimeout(() => {
+        if (!call.stopped && call.live && !call.translationAt) {
+          call.live = false; call.sponsor = undefined; call.translation = undefined;
+          this.deps.stopTranslation(id);
+          this.deps.state(id, { enabled: false, message: 'Langpretation did not connect. No Langpretation time was consumed; your ordinary call remains free.' });
+          void this.service.release(reservation).catch(() => {});
+        }
+      }, 30000);
+      call.timer.unref?.();
     } else {
       call.changingSponsor=true;
       call.live = false;
@@ -158,6 +168,7 @@ export class CommunicationCallMeter {
   translationReady(id: string) {
     const call = this.calls.get(id);
     if (call?.live && call.translation && !call.translationAt) {
+      clearTimeout(call.timer);
       call.translationAt = Date.now();
       call.timer = setTimeout(() => void this.tick(id), Math.max(1, Math.min(5, call.translation.amount) * 1000));
       call.timer.unref?.();
