@@ -12,9 +12,9 @@ export function applyCommunicationCatalogue(config: CommunicationPolicy, plans: 
       for (const key of editable) if (typeof override[key] === 'number') plan[key] = override[key];
     if (plan.tier === 'free') {
       plan.includedLangpretationMinutes = 0; plan.includedVoiceMinutes = 0;
-      plan.features = ['Free ordinary chat and original voice notes', `${config.callTrialDays}-day calling trial from the first connected call`,
-        `${config.liveTrialMinutes}-minute one-time live Langpretation trial`, 'Receiving ordinary calls is free'];
-      plan.description = 'Free chat, an introductory calling period and a one-time live Langpretation trial';
+      plan.features = ['Free ordinary one-to-one voice calls and video calls', 'Free ordinary chat and original voice notes',
+        `${config.liveTrialMinutes}-minute one-time live Langpretation trial`, 'Langpretation and Malvi enhancements are included in Communication Plus'];
+      plan.description = 'Free everyday communication; subscribe only for enhanced Langpretation and Malvi features';
     }
   }
   return plans;
