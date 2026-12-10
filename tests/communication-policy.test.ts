@@ -136,7 +136,7 @@ test('competing sponsors cannot reserve both participants allowances',async()=>{
   assert.deepEqual(released,['a']); // pending provider setup never consumed trial
 });
 
-test('exhausted translation stops both translation streams but ordinary paid calling continues',async()=>{
+test('exhausted Langpretation stops translation but ordinary free calling continues',async()=>{
   const states:any[]=[],base:any[]=[];
   let exhausted=false,stopped=0;
   const service:any={
@@ -153,12 +153,12 @@ test('exhausted translation stops both translation streams but ordinary paid cal
   await meter.mediaReady('ongoing','a');await meter.mediaReady('ongoing','b');
   await meter.sponsor('ongoing','a',true);meter.translationReady('ongoing');exhausted=true;
   await new Promise(resolve=>setTimeout(resolve,70));
-  assert.ok(base.length>=2);assert.equal(stopped,1);
+  assert.equal(base.length,0);assert.equal(stopped,1);
   assert.ok(states.some(state=>state.enabled===false&&state.subscriptionRequired));
   await meter.close('ongoing');
 });
 
-test('server call metering starts only after both media acknowledgements and never bills recipient',async()=>{
+test('ordinary calls never reserve or consume calling allowance; Langpretation remains sponsored',async()=>{
   const accounts:string[]=[],reservations:any[]=[];
   const service:any={
     mayCall:async()=>({}),connected:async(id:string)=>{accounts.push(id);},
@@ -170,8 +170,9 @@ test('server call metering starts only after both media acknowledgements and nev
   meter.add('call','caller',['caller','recipient']);
   await meter.mediaReady('call','caller');assert.equal(accounts.length,0);
   await meter.mediaReady('call','recipient');
-  assert.equal(reservations.filter(row=>row.resource==='call'&&row.userId==='recipient').length,0);
-  assert.equal(reservations.filter(row=>row.resource==='call'&&row.userId==='caller').length,1);
+  assert.equal(accounts.length,0);
+  assert.equal(reservations.filter(row=>row.resource==='call').length,0);
+  assert.equal(await meter.tokenSeconds('call','caller'),60);
   await meter.sponsor('call','recipient',true);
   meter.authorize('call','caller');meter.authorize('call','recipient');
   assert.equal(reservations.filter(row=>row.resource==='live').length,1);
