@@ -1,0 +1,254 @@
+/* Nanivio reference visual system — pearl white, electric blue and violet.
+   The active-call experience remains intentionally cinematic; the dialer and
+   everyday product surfaces follow the bright reference supplied by the owner. */
+:root {
+  color-scheme: light;
+  --nv-ref-ink: #10145f;
+  --nv-ref-muted: #58618f;
+  --nv-ref-blue: #0758f5;
+  --nv-ref-blue-2: #087cf5;
+  --nv-ref-violet: #8a35ed;
+  --nv-ref-line: #d9e1fb;
+  --nv-ref-surface: #ffffff;
+}
+html, body, #root {
+  color-scheme: light;
+  background: #f3f6ff !important;
+  color: var(--nv-ref-ink);
+}
+body {
+  background:
+    radial-gradient(ellipse 58% 34% at 4% 0%, rgba(70,151,255,.20), transparent 72%),
+    radial-gradient(ellipse 48% 35% at 100% 8%, rgba(158,126,255,.17), transparent 70%),
+    linear-gradient(180deg,#f8faff 0%,#edf3ff 100%) !important;
+}
+.nv-theme-dark.nanivio-app,
+.nv-theme-dark .nanivio-main,
+.nv-theme-dark.nanivio-support-page {
+  color: var(--nv-ref-ink) !important;
+  background:
+    radial-gradient(ellipse 55% 30% at 0% 0%,rgba(80,155,255,.13),transparent 72%),
+    radial-gradient(ellipse 42% 30% at 100% 0%,rgba(171,135,255,.12),transparent 72%),
+    linear-gradient(180deg,#fbfcff 0%,#f0f4ff 100%) !important;
+}
+.nv-theme-dark .nanivio-main { color: var(--nv-ref-ink) !important; }
+.nv-theme-dark .nanivio-wordmark { color: #11145f !important; }
+.nv-theme-dark header:not(.call-topbar):not(.dialer-top),
+.nv-theme-dark header.nv-glass-header,
+.nv-theme-dark #nanivio-bottom-navigation,
+.chat-app-shell > .nv-chat-toolbar {
+  color: var(--nv-ref-ink) !important;
+  background: rgba(255,255,255,.91) !important;
+  border-color: #dbe4ff !important;
+  box-shadow: 0 8px 28px rgba(37,76,160,.09), inset 0 1px rgba(255,255,255,.95) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  backdrop-filter: blur(20px) saturate(145%);
+}
+.nv-theme-dark #nanivio-bottom-navigation {
+  left: 50% !important; right: auto !important;
+  bottom: max(10px,env(safe-area-inset-bottom,0px)) !important;
+  width: min(760px,calc(100% - 24px)) !important;
+  transform: translateX(-50%);
+  border: 1px solid rgba(183,201,245,.8) !important;
+  border-radius: 23px !important;
+  padding: 7px !important;
+  background: rgba(255,255,255,.94) !important;
+  box-shadow: 0 12px 36px rgba(31,72,160,.15) !important;
+}
+.nv-theme-dark #nanivio-bottom-navigation .nv-tab {
+  color: #53608d !important;
+  border-color: transparent !important;
+  background: transparent !important;
+}
+.nv-theme-dark #nanivio-bottom-navigation .nv-tab.is-active {
+  color: #064fe4 !important;
+  border-color: #d7e4ff !important;
+  background: linear-gradient(145deg,#edf4ff,#f6f0ff) !important;
+  box-shadow: inset 0 1px #fff,0 4px 12px rgba(30,90,210,.09) !important;
+}
+.nv-theme-dark #nanivio-bottom-navigation .nv-tab.is-active .nv-tab-icon {
+  color: #0758f5 !important;
+  background: #e4efff !important;
+}
+.nv-theme-dark #nanivio-bottom-navigation .nv-tab-icon { color: #56628d !important; }
+.nv-theme-dark #nanivio-bottom-navigation [role="menu"] {
+  background: #fff !important; border: 1px solid var(--nv-ref-line) !important;
+  box-shadow: 0 18px 44px rgba(31,58,130,.16) !important;
+}
+.nv-theme-dark #nanivio-bottom-navigation [role="menu"] button { color: #18215f !important; }
+
+/* Shared bright surfaces for dashboard, account and utility cards. */
+.nv-theme-dark .home-profile-card,
+.nv-theme-dark .home-wallet-card,
+.nv-theme-dark .home-shortcut,
+.nv-theme-dark .nv-glass-card,
+.nv-theme-dark .nanivio-account-page > div[class*="rounded-3xl"],
+.nv-theme-dark .nanivio-account-page > section[class*="rounded-3xl"] {
+  color: var(--nv-ref-ink) !important;
+  background: linear-gradient(145deg,rgba(255,255,255,.98),rgba(244,247,255,.96)) !important;
+  border: 1px solid #dce5fb !important;
+  box-shadow: 0 12px 30px rgba(36,72,150,.09),inset 0 1px #fff !important;
+}
+.nv-theme-dark .home-profile-copy h1,
+.nv-theme-dark .home-section-title h2,
+.nv-theme-dark .home-wallet-heading h2,
+.nv-theme-dark .home-wallet-amount strong,
+.nv-theme-dark .home-shortcut { color: #11145f !important; }
+.nv-theme-dark .home-welcome,
+.nv-theme-dark .home-profile-id > span,
+.nv-theme-dark .home-wallet-amount > span,
+.nv-theme-dark .home-wallet-footer > span { color: #5d6794 !important; }
+.nv-theme-dark .home-wallet-footer button,
+.nv-theme-dark .nv-gradient-button {
+  color: #fff !important;
+  background: linear-gradient(115deg,#087cf5,#0649ec) !important;
+  border-color: #7db7ff !important;
+  box-shadow: 0 8px 20px rgba(0,83,240,.2) !important;
+}
+
+/* The calling/dialling page is a pearl-glass handset, not a dark navy slab. */
+.nv-theme-dark .nv-premium-phone {
+  color: #11145f !important;
+  border: 1px solid rgba(135,176,255,.85) !important;
+  border-radius: 34px !important;
+  background:
+    radial-gradient(ellipse 95% 28% at 50% 0%,rgba(76,155,255,.12),transparent 74%),
+    linear-gradient(160deg,#ffffff 0%,#f7f9ff 58%,#eef3ff 100%) !important;
+  box-shadow: 0 20px 52px rgba(29,76,170,.17),inset 0 1px #fff !important;
+}
+.nv-theme-dark .nv-premium-phone > div:first-child > div:first-child {
+  background: #c4d3f4 !important;
+}
+.nv-theme-dark .nv-premium-phone > div:first-child > div:nth-child(2) {
+  background: #edf4ff !important;
+  border: 1px solid #d9e6ff !important;
+}
+.nv-theme-dark .nv-premium-phone > div:first-child > div:nth-child(2) span:nth-child(2) {
+  color: #304276 !important;
+}
+.nv-theme-dark .nv-premium-phone > div:first-child > div:nth-child(2) span:last-child {
+  color: #0758d9 !important; background: #e1edff !important;
+}
+.nv-theme-dark .nv-premium-phone > div:nth-child(2) {
+  color: #11145f !important;
+  border: 1px solid #d9e3fb !important;
+  background: linear-gradient(145deg,#ffffff,#f2f6ff) !important;
+  box-shadow: inset 0 2px 10px rgba(40,80,160,.045) !important;
+}
+.nv-theme-dark .nv-premium-phone > div:nth-child(2) :is(.text-slate-400,.text-slate-300) { color: #68749f !important; }
+.nv-theme-dark .nv-premium-phone > div:nth-child(2) :is(.text-slate-200,.text-white) { color: #14195f !important; }
+.nv-theme-dark .nv-premium-phone > div:nth-child(2) .text-emerald-400,
+.nv-theme-dark .nv-premium-phone > div:nth-child(2) .text-emerald-300 { color: #075fe8 !important; }
+.nv-theme-dark .nv-premium-phone > div:nth-child(2) .bg-slate-900 {
+  background: #eaf1ff !important; border-color: #d2def8 !important; color: #0758d9 !important;
+}
+.nv-theme-dark .nv-premium-phone > div:nth-child(2) input {
+  color: #11145f !important; caret-color: #0758f5 !important;
+}
+.nv-theme-dark .nv-premium-phone > div:nth-child(2) input::placeholder { color: #98a4c7 !important; }
+.nv-theme-dark .nv-premium-phone .nv-premium-keypad { gap: 11px !important; }
+.nv-theme-dark .nv-premium-phone .nv-premium-keypad button {
+  min-height: 66px !important; height: 66px !important;
+  border: 1px solid #d9e4fb !important; border-radius: 19px !important;
+  color: #11145f !important;
+  background: linear-gradient(150deg,#fff,#f0f5ff) !important;
+  box-shadow: 0 6px 14px rgba(44,83,160,.09),inset 0 1px #fff !important;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.nv-theme-dark .nv-premium-phone .nv-premium-keypad button span:first-child {
+  color: #11145f !important; font-size: 1.55rem !important; font-weight: 650 !important;
+}
+.nv-theme-dark .nv-premium-phone .nv-premium-keypad button span:last-child {
+  color: #7380a8 !important; font-size: 9px !important; letter-spacing: .16em !important;
+}
+.nv-theme-dark .nv-premium-phone .nv-premium-keypad button:hover:not(:disabled) {
+  border-color: #86b8ff !important; background: #eaf2ff !important;
+}
+.nv-theme-dark .nv-premium-phone .nv-premium-keypad button:active:not(:disabled) {
+  transform: scale(.96); background: #dceaff !important;
+}
+.nv-theme-dark .nv-premium-phone #btn-place-audio-call {
+  width: 64px !important; height: 64px !important;
+  color: #fff !important; border: 1px solid #75aaff !important;
+  background: linear-gradient(135deg,#087df8,#0649ed) !important;
+  box-shadow: 0 9px 22px rgba(0,84,245,.24) !important;
+}
+.nv-theme-dark .nv-premium-phone #btn-place-audio-call svg { color: #fff !important; fill: none !important; }
+.nv-theme-dark .nv-premium-phone #btn-place-video-call {
+  width: 58px !important; height: 58px !important;
+  color: #fff !important; border: 1px solid #c5b0ff !important;
+  background: linear-gradient(135deg,#8755ef,#5c42e9) !important;
+  box-shadow: 0 8px 20px rgba(112,77,224,.2) !important;
+}
+.nv-theme-dark .nv-premium-phone #btn-place-video-call svg { color: #fff !important; fill: none !important; }
+.nv-theme-dark .nv-premium-phone #btn-place-chat {
+  color: #0758e8 !important; background: #eaf1ff !important; border: 1px solid #cfddff !important;
+}
+.nv-theme-dark .nv-premium-phone #btn-clear-dialpad,
+.nv-theme-dark .nv-premium-phone #btn-dialer-backspace {
+  color: #596895 !important; background: #edf2ff !important; border-color: #d8e2fa !important;
+}
+.nv-theme-dark .nv-premium-phone > div:last-child {
+  border-color: #dce5fb !important; color: #68749b !important;
+}
+.nv-theme-dark .nv-premium-phone > div:last-child p { color: #68749b !important; }
+
+/* Speed-dial directory cards follow the same light premium surface. */
+.nv-theme-dark .nv-premium-phone ~ * {}
+.nv-theme-dark .nv-premium-phone + .nv-directory-placeholder {}
+.nv-theme-dark .nv-calls-page :is(.nv-dialer-panel,.nv-group-contacts > button),
+.nv-theme-dark .nv-calls-page .nv-calls-heading {
+  color: #11145f !important;
+  background: linear-gradient(145deg,#fff,#f2f6ff) !important;
+  border-color: #dbe5fc !important;
+  box-shadow: 0 10px 26px rgba(35,74,155,.08) !important;
+}
+
+/* Chat: airy message canvas, blue sent bubbles and pearl incoming bubbles. */
+.chat-app-shell {
+  color: #11145f !important;
+  background: linear-gradient(180deg,#f8faff,#edf3ff) !important;
+}
+.chat-app-shell .nv-chat-workspace > div:first-child:not(.chat-thread-surface),
+.chat-app-shell .chat-thread-surface {
+  color: #11145f !important;
+  border: 1px solid #dbe5fb !important;
+  background: rgba(255,255,255,.94) !important;
+  box-shadow: 0 10px 28px rgba(34,75,155,.08) !important;
+}
+.chat-app-shell .chat-thread-surface > :first-child { background: #0758f5 !important; color: #fff !important; }
+.chat-app-shell .nv-chat-workspace :is(.text-white,.text-slate-100,.text-slate-200,.text-slate-300) { color: #17205f !important; }
+.chat-app-shell .nv-chat-workspace :is(.text-slate-400,.text-slate-500) { color: #69749c !important; }
+.chat-app-shell .nv-chat-workspace :is(.bg-slate-900,.bg-slate-950,.bg-slate-800,.bg-slate-700) { background: #f0f4ff !important; }
+.chat-app-shell .nv-chat-workspace .chat-outgoing-bubble {
+  color: #fff !important; background: linear-gradient(135deg,#087cf5,#0649ed) !important;
+  border-color: #8bbaff !important;
+}
+.chat-app-shell .nv-chat-workspace .chat-incoming-bubble {
+  color: #11145f !important; background: #e9edfb !important; border-color: #e0e5f8 !important;
+}
+.chat-app-shell .nv-chat-workspace .chat-composer { background: rgba(255,255,255,.96) !important; border-color: #dce5fb !important; }
+.chat-app-shell .nv-chat-workspace .chat-composer form > div,
+.chat-app-shell .nv-chat-workspace .chat-composer form > .chat-composer-card {
+  background: #fff !important; border-color: #d4e0fb !important;
+  box-shadow: 0 4px 14px rgba(37,78,160,.08) !important;
+}
+.chat-app-shell .nv-chat-workspace .chat-composer textarea { color: #11145f !important; }
+.chat-app-shell .nv-chat-workspace .chat-composer textarea::placeholder { color: #8490b6 !important; }
+.chat-app-shell .nv-chat-workspace #btn-chat-send-msg,
+.chat-app-shell .nv-chat-workspace .chat-send-button {
+  color: #fff !important; background: linear-gradient(130deg,#087cf5,#0649ed) !important;
+}
+:is(.nv-theme-dark,.nanivio-auth) :is(button,input,textarea,select,a):focus-visible {
+  outline: 2px solid #1677ff !important; outline-offset: 3px;
+}
+@media (max-width: 640px) {
+  .nv-theme-dark .nv-premium-phone { border-radius: 29px !important; padding: 18px !important; }
+  .nv-theme-dark #nanivio-bottom-navigation { width: calc(100% - 14px) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nv-theme-dark .nv-premium-phone *,
+  .nv-theme-dark #nanivio-bottom-navigation * {
+    animation: none !important; transition: none !important;
+  }
+}
