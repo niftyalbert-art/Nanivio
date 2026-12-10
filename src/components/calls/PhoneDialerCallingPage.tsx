@@ -449,7 +449,7 @@ export const PhoneDialerCallingPage: React.FC = () => {
         </div>
 
         {/* RIGHT COLUMN: SPEED DIAL DIRECTORY & QUICK TEST CONTACTS */}
-        <div className="lg:col-span-5 space-y-4">
+        <div className="nv-premium-directory lg:col-span-5 space-y-4">
           <div className="bg-[#0b1424] border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <div className="flex items-center gap-2">
