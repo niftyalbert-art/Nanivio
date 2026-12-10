@@ -125,6 +125,8 @@ export class CommunicationCallMeter {
     } else {
       call.changingSponsor=true;
       call.live = false;
+      clearTimeout(call.timer);
+      call.timer = undefined;
       this.deps.stopTranslation(id);
       try {await this.settle(call.translation, call.translationAt); call.translation = undefined; call.sponsor = undefined;}
       finally {call.changingSponsor=false;}
@@ -144,6 +146,7 @@ export class CommunicationCallMeter {
     const call=this.calls.get(id);
     if(!call?.live||!call.participants.includes(actor))return;
     call.live=false;call.sponsorVersion=(call.sponsorVersion||0)+1;
+    clearTimeout(call.timer);call.timer=undefined;
     this.deps.stopTranslation(id);
     this.deps.state(id,{enabled:false,message:`Langpretation paused: ${message} Your ordinary call can continue.`});
     const reservation=call.translation,at=call.translationAt;
