@@ -369,17 +369,21 @@ app.post("/api/auth/register/personal", async (req, res) => {
       districtOrMunicipality,
     } = req.body;
 
-    if (!firstName || !lastName || !email || !password) {
+    if (!email || !password) {
       return res.status(400).json({
         success: false,
-        error: "First name, last name, email, and password are required.",
+        error: "Email and password are required.",
       });
     }
+    const emailName = String(email).split("@")[0].replace(/[._+-]+/g, " ").replace(/\d+/g, " ").trim()
+      .replace(/\b\w/g, (c: string) => c.toUpperCase()) || "Nanivio User";
+    const first = typeof firstName === "string" && firstName.trim() ? firstName.trim() : emailName;
+    const last = typeof lastName === "string" ? lastName.trim() : "";
 
     const result = await persistentAuth.registerPersonal({
-      firstName,
-      lastName,
-      displayName,
+      firstName: first,
+      lastName: last,
+      displayName: (typeof displayName === "string" && displayName.trim()) || `${first} ${last}`.trim(),
       email,
       phoneNumber,
       verificationToken,

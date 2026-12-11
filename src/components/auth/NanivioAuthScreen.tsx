@@ -17,7 +17,7 @@ import {
   HelpCircle,
   Car,
   X,
-  UserRound, LogIn,
+  UserRound, LogIn, ArrowLeft,
 } from 'lucide-react';
 import { PasswordRecoveryError, requestPasswordReset } from '../../lib/passwordRecovery';
 import { useNanivio } from '../../context/NanivioContext';
@@ -82,15 +82,12 @@ export const NanivioAuthScreen: React.FC<NanivioAuthScreenProps> = ({ onSuccess 
   const [signInPassword, setSignInPassword] = useState('');
 
   // Personal Sign Up Form State
-  const [personalFirst, setPersonalFirst] = useState('');
-  const [personalLast, setPersonalLast] = useState('');
   const [personalEmail, setPersonalEmail] = useState('');
   const [personalPhone, setPersonalPhone] = useState('');
   const [personalCountry, setPersonalCountry] = useState('');
   const [personalCallingCode, setPersonalCallingCode] = useState('');
   const [personalLang, setPersonalLang] = useState<SupportedLanguageCode>('en');
   const [personalPassword, setPersonalPassword] = useState('');
-  const [personalConfirmPassword, setPersonalConfirmPassword] = useState('');
 
   const [emailProof, setEmailProof] = useState<EmailProof | null>(null);
   const proofFor = (email: string, phone: string, callingCode: string, country: string) => {
@@ -102,11 +99,6 @@ export const NanivioAuthScreen: React.FC<NanivioAuthScreenProps> = ({ onSuccess 
   };
   const verificationPanel = (email: string, phone: string, callingCode: string, country: string) => (
     <div className="auth-verification-stack">
-      <div className="auth-whatsapp-channel" aria-label="WhatsApp phone verification is coming soon">
-        <span>Phone verification</span>
-        <span className="auth-whatsapp-mark">WhatsApp</span>
-        <span className="auth-channel-status">Coming soon</span>
-      </div>
       <EmailVerification
       key={`${activeTab}:${email}:${phone}:${callingCode}:${country}`}
       email={email} phone={phone} callingCode={callingCode} country={country}
@@ -247,19 +239,11 @@ export const NanivioAuthScreen: React.FC<NanivioAuthScreenProps> = ({ onSuccess 
   const handlePersonalSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     clearMessages();
-    if (!personalFirst.trim() || !personalLast.trim()) {
-      setErrorMessage('Please complete all required fields.');
-      return;
-    }
     const contactError = validateSignupContact(
       personalEmail, personalPhone, personalCallingCode, personalCountry, personalPassword,
     );
     if (contactError) {
       setErrorMessage(contactError);
-      return;
-    }
-    if (personalPassword !== personalConfirmPassword) {
-      setErrorMessage('Passwords do not match. Please verify.');
       return;
     }
     const verificationToken = proofFor(personalEmail, personalPhone, personalCallingCode, personalCountry);
@@ -268,9 +252,6 @@ export const NanivioAuthScreen: React.FC<NanivioAuthScreenProps> = ({ onSuccess 
     try {
       setIsLoading(true);
       await signUpPersonal({
-        firstName: personalFirst.trim(),
-        lastName: personalLast.trim(),
-        displayName: `${personalFirst.trim()} ${personalLast.trim()}`,
         email: personalEmail.trim(),
         phoneNumber: personalPhone.trim(),
         verificationToken,
@@ -555,54 +536,15 @@ const handleAdminSignIn = async (e: React.FormEvent) => {
           </div>
         </section>
       ) : (<>
-      {/* Header & Nanivio Identity */}
-      <div className="auth-brand w-full max-w-xl mx-auto text-center mb-6 z-10 space-y-3">
-        {/* Global App Interface Language Selector */}
-        {languageSelector}
-
-        <div className="auth-wordmark pt-1 flex justify-center">
-          <NanivioLogo size="lg" className="auth-official-logo" />
-        </div>
-        <div className="auth-welcome-copy">
-          <h1>A Global Conversation <span>Without Borders</span></h1>
-          <p>Call and chat in any language.</p>
-        </div>
-        <div className="auth-visual" aria-label="A preview of a multilingual conversation">
-          <div className="auth-visual-topline">
-            <span className="auth-visual-kicker">GLOBAL COMMUNICATION</span>
-            <span className="auth-visual-index">01 / 03</span>
-          </div>
-          <div className="auth-conversation-preview">
-            <div className="auth-preview-person">
-              <span className="auth-preview-avatar">A</span>
-              <span><strong>Alex Morgan</strong><small>Speaking English</small></span>
-            </div>
-            <div className="auth-preview-message auth-preview-message-out">It's great to connect with you.</div>
-            <div className="auth-preview-language">LANGPRETATION</div>
-            <div className="auth-preview-message auth-preview-message-in" dir="rtl">سعيد بالتواصل معك.</div>
-            <div className="auth-preview-person auth-preview-recipient">
-              <span className="auth-preview-avatar auth-preview-avatar-alt">م</span>
-              <span><strong>مريم</strong><small>Speaking Arabic</small></span>
-            </div>
-          </div>
-          <div className="auth-visual-footer"><span>Conversations without borders.</span><span className="auth-footer-mark">N.</span></div>
-        </div>
+      <div className="auth-form-topbar w-full max-w-xl mx-auto z-10">
+        {window.location.pathname !== '/admin' && (
+          <button type="button" id="btn-auth-back" className="auth-back-button" aria-label="Back to welcome" onClick={() => { clearMessages(); setShowLanding(true); }}>
+            <ArrowLeft className="w-5 h-5" aria-hidden="true" />
+          </button>
+        )}
+        <NanivioLogo size="sm" className="auth-official-logo" />
+        <span className="auth-topbar-spacer" aria-hidden="true" />
       </div>
-
-      {activeTab !== 'admin' && (
-        <div className="auth-entry-actions w-full max-w-xl mx-auto z-10" role="group" aria-label="Choose how to continue">
-          <button type="button" id="auth-entry-signup" aria-pressed={activeTab !== 'signin'}
-            className={activeTab !== 'signin' ? 'is-active' : ''}
-            onClick={() => { if (activeTab === 'signin') setActiveTab('personal'); }}>
-            <UserRound className="w-5 h-5" aria-hidden="true" /> Sign Up
-          </button>
-          <button type="button" id="auth-entry-login" aria-pressed={activeTab === 'signin'}
-            className={activeTab === 'signin' ? 'is-active' : ''}
-            onClick={() => setActiveTab('signin')}>
-            <LogIn className="w-5 h-5" aria-hidden="true" /> Log In
-          </button>
-        </div>
-      )}
 
       {/* Main Authentication Card */}
       <div className="auth-panel w-full max-w-xl mx-auto bg-white border border-[#e0ebe2] rounded-[28px] p-5 sm:p-8 shadow-[0_22px_70px_rgba(28,82,50,0.10)] z-10 space-y-6">
@@ -611,6 +553,7 @@ const handleAdminSignIn = async (e: React.FormEvent) => {
           <p>{activeTab === 'signin' ? 'Sign in to continue your conversations.' : 'Connect across languages, borders and services.'}</p>
         </div>
         {/* Navigation Selector for Account Entry Options */}
+        {activeTab !== 'signin' && activeTab !== 'personal' && (
         <div className="auth-account-type">
           <label htmlFor="select-auth-account-type">Account type</label>
           <select
@@ -630,6 +573,7 @@ const handleAdminSignIn = async (e: React.FormEvent) => {
             )}
           </select>
         </div>
+        )}
 
         {/* Status Alerts */}
         {socialNotice && <p role="status" className="text-sm text-slate-300">{socialNotice}</p>}
@@ -762,53 +706,6 @@ const handleAdminSignIn = async (e: React.FormEvent) => {
         {/* ------------------------------------------------------------- */}
         {activeTab === 'personal' && (
           <form onSubmit={handlePersonalSignUp} className="space-y-4">
-            <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-400 font-bold">
-                  NV
-                </div>
-                <div>
-                  <div className="text-[10px] text-slate-500 font-mono">ACCOUNT ID</div>
-                  <div className="text-xs font-semibold text-emerald-800">Assigned after registration</div>
-                </div>
-              </div>
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-white text-emerald-800 border border-emerald-200">
-                Nanivio identity
-              </span>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1">
-                <label htmlFor="input-personal-firstname" className="text-xs font-semibold text-slate-300">{authTxt.firstNameLabel}</label>
-                <input
-                  id="input-personal-firstname"
-                  type="text"
-                  name="given-name"
-                  autoComplete="given-name"
-                  value={personalFirst}
-                  onChange={(e) => setPersonalFirst(e.target.value)}
-                  placeholder={authTxt.firstNamePlaceholder}
-                  required
-                  className="w-full px-3 py-2 bg-slate-950/80 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500/70"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label htmlFor="input-personal-lastname" className="text-xs font-semibold text-slate-300">{authTxt.lastNameLabel}</label>
-                <input
-                  id="input-personal-lastname"
-                  type="text"
-                  name="family-name"
-                  autoComplete="family-name"
-                  value={personalLast}
-                  onChange={(e) => setPersonalLast(e.target.value)}
-                  placeholder={authTxt.lastNamePlaceholder}
-                  required
-                  className="w-full px-3 py-2 bg-slate-950/80 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500/70"
-                />
-              </div>
-            </div>
-
             <div className="space-y-1">
               <label htmlFor="input-personal-email" className="text-xs font-semibold text-slate-300">{authTxt.emailLabel}</label>
               <input
@@ -866,31 +763,7 @@ const handleAdminSignIn = async (e: React.FormEvent) => {
               </div>
             </div>
 
-            <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-300 flex items-center justify-between">
-                <span>{authTxt.preferredLangLabel}</span>
-                <span className="text-[10px] text-emerald-400">1:1 Langpretation Ready</span>
-              </label>
-              <select
-                id="select-personal-lang"
-                value={personalLang}
-                onChange={(e) => {
-                  const val = e.target.value as SupportedLanguageCode;
-                  setPersonalLang(val);
-                  setAppLanguage(val);
-                  setMyLanguage(val);
-                }}
-                className="w-full px-3 py-2 bg-slate-950/80 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500/70"
-              >
-                {SUPPORTED_LANGUAGES.map((lang) => (
-                  <option key={lang.code} value={lang.code}>
-                    {lang.flag} {lang.name} ({lang.nativeName})
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
+            <div>
               <div className="space-y-1">
                   <label htmlFor="input-personal-password" className="text-xs font-semibold text-slate-300">{authTxt.createPasswordLabel}</label>
                 <input
@@ -901,20 +774,6 @@ const handleAdminSignIn = async (e: React.FormEvent) => {
                   onChange={(e) => setPersonalPassword(e.target.value)}
                   placeholder="At least 8 characters"
                   minLength={8}
-                  required
-                  className="w-full px-3 py-2 bg-slate-950/80 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500/70"
-                />
-              </div>
-
-              <div className="space-y-1">
-                  <label htmlFor="input-personal-password-confirm" className="text-xs font-semibold text-slate-300">{authTxt.confirmPasswordLabel}</label>
-                <input
-                  id="input-personal-password-confirm"
-                  type="password"
-                  autoComplete="new-password"
-                  value={personalConfirmPassword}
-                  onChange={(e) => setPersonalConfirmPassword(e.target.value)}
-                  placeholder="Repeat password"
                   required
                   className="w-full px-3 py-2 bg-slate-950/80 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500/70"
                 />
@@ -945,6 +804,9 @@ const handleAdminSignIn = async (e: React.FormEvent) => {
                 className="text-emerald-400 hover:underline font-semibold"
               >
                 {authTxt.signInLink}
+              </button>
+              <button type="button" id="btn-auth-professional" onClick={() => { clearMessages(); setActiveTab('expert'); }} className="mt-2 block w-full text-[11px] text-slate-500 hover:underline">
+                Professional or business account?
               </button>
             </div>
           </form>
