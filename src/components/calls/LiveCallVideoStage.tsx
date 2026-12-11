@@ -21,6 +21,7 @@ interface LiveCallVideoStageProps {
   isPiPSwapped?: boolean;
   onTogglePiPSwap?: () => void;
   isCompactMode?: boolean;
+  statusLabel?: string;
 }
 
 export const LiveCallVideoStage: React.FC<LiveCallVideoStageProps> = ({
@@ -34,6 +35,7 @@ export const LiveCallVideoStage: React.FC<LiveCallVideoStageProps> = ({
   isPiPSwapped = false,
   onTogglePiPSwap,
   isCompactMode = false,
+  statusLabel,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
@@ -405,13 +407,22 @@ export const LiveCallVideoStage: React.FC<LiveCallVideoStageProps> = ({
           />
         ) : (
           <div className="nv-wa-peer flex h-full flex-col items-center justify-start gap-3 px-6 pt-[18%] text-center">
-            <p className="nv-wa-peer-name text-[26px] font-semibold leading-tight text-white">{remoteParticipant.name}</p>
-            <p className="nv-wa-peer-status text-sm text-white/75">{audioOnly ? (remoteStream ? 'Nanivio voice call' : 'Waiting for audio') : remoteStream ? 'Camera off' : 'Waiting for media'}</p>
-            <div className={`nv-wa-peer-avatar mt-8 flex h-36 w-36 items-center justify-center overflow-hidden rounded-full bg-white/15 text-5xl font-semibold text-white ${isRemoteSpeaking ? 'is-speaking' : ''}`}>
+            <div className={`nv-wa-peer-avatar mb-4 flex h-36 w-36 items-center justify-center overflow-hidden rounded-full bg-white/15 text-5xl font-semibold text-white ${isRemoteSpeaking ? 'is-speaking' : ''}`}>
               {remoteParticipant.avatar
                 ? <img src={remoteParticipant.avatar} alt="" className="h-full w-full object-cover" />
                 : remoteParticipant.initials || remoteParticipant.name?.slice(0, 2).toUpperCase()}
             </div>
+            <p className="nv-wa-peer-name text-[26px] font-semibold leading-tight text-white">
+              {remoteParticipant.name}
+            </p>
+            <p className="nv-wa-peer-status text-sm text-white/75">
+              {statusLabel || (audioOnly
+                ? (remoteStream ? 'Nanivio voice call' : 'Waiting for audio')
+                : remoteStream
+                  ? 'Camera off'
+                  : 'Waiting for media')}
+            </p>
+            <span className="nv-call-kind">{audioOnly ? 'Audio Call' : 'Video Call'}</span>
           </div>
         )}
 
