@@ -1889,6 +1889,7 @@ export const NanivioProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setCurrentUser((prev) => ({ ...prev, myLanguage: lang, translationLanguage: lang }));
     // New chats and offline contacts resolve preferences from the server profile,
     // not this browser's local storage.
+    if (!authClient.getToken()) return;
     void authClient.updateProfile({preferredLanguage:lang as SupportedLanguageCode}).catch(()=>{
       alert('Your language is selected for this session, but could not be saved to your profile. Please try again when connected.');
     });
