@@ -122,9 +122,10 @@ export class CommunicationCallMeter {
         call.translation=reservation;
       }finally{call.changingSponsor=false;}
       call.sponsor = actor; call.translationAt = 0; call.sponsoringAt = Date.now(); call.live = true;
+      const reservation = call.translation, setupVersion = call.sponsorVersion;
       clearTimeout(call.timer);
       call.timer = setTimeout(() => {
-        if (!call.stopped && call.live && !call.translationAt) {
+        if (!call.stopped && call.live && !call.translationAt && call.sponsorVersion === setupVersion && call.translation === reservation) {
           call.live = false; call.sponsor = undefined; call.translation = undefined;
           this.deps.stopTranslation(id);
           this.deps.state(id, { enabled: false, message: 'Langpretation did not connect. No Langpretation time was consumed; your ordinary call remains free.' });
@@ -191,8 +192,8 @@ export class CommunicationCallMeter {
         const payer = call.sponsor;
         const version = call.sponsorVersion;
         await this.settle(previous, call.translationAt);
+        if (call.translation === previous) call.translation = undefined;
         if (call.stopped || !call.live || call.sponsorVersion !== version) return;
-        call.translation = undefined;
         const overdue = Math.max(0, (Date.now() - call.translationAt) / 1000 - (previous?.amount || 0));
         const requestedAt = Date.now();
         const next = await this.service.reserve(payer, 'live', 5 + overdue);
