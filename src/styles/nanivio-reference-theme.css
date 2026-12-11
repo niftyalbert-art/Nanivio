@@ -802,3 +802,11 @@ html body:not(#nv-aurora):not(#nv-ref) .nanivio-app #nanivio-bottom-navigation b
 html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark :is(.nv-glass-card:not(.home-profile-card), .home-shortcut, .nv-dialer-panel, .nv-calls-heading, .nv-group-contacts > button)
   :is(.text-white,.text-slate-100,.text-slate-200,.text-slate-300,h1,h2,h3,strong):not(button:is([class*="bg-emerald-5"],[class*="from-"],.nv-gradient-button) *, .nv-dialer-keypad *, button:disabled *) { color: #17205f !important; }
 html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark .nv-calls-page h2 em { color: #0a6cf2 !important; }
+
+/* Malvi memory/research panel and pale accent text on light surfaces. */
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark section[class*="bg-[#171918]"] { color: #17205f !important; background: #fff !important; border-color: #dce5fb !important; box-shadow: 0 14px 34px rgba(36,76,160,.08) !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark section[class*="bg-[#171918]"] :is([class*="text-[#f"],[class*="text-[#e"],.text-white) { color: #17205f !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark section[class*="bg-[#171918]"] :is([class*="text-[#d"],[class*="text-[#c"],[class*="text-[#a"],[class*="text-[#9"]) { color: #5b6690 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark section[class*="bg-[#171918]"] :is(button[aria-expanded], [class*="bg-[#0"], [class*="bg-[#1"]):not([role="switch"]) { color: #17205f !important; background: #f4f7ff !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark main :is([class*="text-cyan-200"],[class*="text-cyan-300"],[class*="text-emerald-300"],[class*="text-emerald-200"]):not(.nv-call-page *, .nv-dialer-keypad *, button:is([class*="bg-emerald-5"],[class*="from-"],.nv-gradient-button) *) { color: #0758e8 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark main :is(div,span,p,li)[class*="bg-emerald-500/"]:not(.nv-call-page *) { background-color: #eef3ff !important; border-color: #c9d8fb !important; }
