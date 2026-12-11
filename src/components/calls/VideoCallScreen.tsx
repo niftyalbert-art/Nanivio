@@ -604,6 +604,7 @@ export const VideoCallScreen: React.FC<VideoCallScreenProps> = ({ onEndCall }) =
               isPiPSwapped={isPiPSwapped}
               onTogglePiPSwap={() => setIsPiPSwapped(!isPiPSwapped)}
               isCompactMode={viewMode === 'mobile'}
+              statusLabel={isMediaConnected ? formatTime(durationSeconds) : callConnectionLabel}
             />
           ) : (
             <div role="status" className="absolute inset-0 flex items-center justify-center bg-[#18211c] px-8 text-center">
@@ -631,7 +632,7 @@ export const VideoCallScreen: React.FC<VideoCallScreenProps> = ({ onEndCall }) =
           {/* 3. FLOATING IN-CALL ACTION CONTROLS */}
           {/* ============================================================= */}
           <div className={`absolute bottom-2.5 inset-x-0 ${showInCallMalvi ? 'lg:right-[348px]' : ''} z-20 px-3 flex flex-col items-center pointer-events-auto`}>
-            <div className="flex items-center justify-center gap-1 sm:gap-4 w-full max-w-[520px] px-1 sm:px-3 py-2 rounded-2xl bg-[#111814]/95 border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.55)]">
+            <div className={`nv-call-controls ${isAudioCall ? 'is-audio' : ''}`}><div className="flex items-center justify-center gap-1 sm:gap-4 w-full max-w-[520px] px-1 sm:px-3 py-2 rounded-2xl bg-[#111814]/95 border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.55)]">
               
               {/* Button 1: Speaker */}
               <div className="flex flex-col items-center gap-1">
@@ -715,7 +716,7 @@ export const VideoCallScreen: React.FC<VideoCallScreenProps> = ({ onEndCall }) =
                 </button>
                 <span className="hidden text-[10px] sm:block sm:text-[11px] text-rose-400 font-bold">End Call</span>
               </div>
-            </div>
+            </div></div>
           </div>
         </div>
 

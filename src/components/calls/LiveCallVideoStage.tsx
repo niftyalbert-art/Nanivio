@@ -21,6 +21,7 @@ interface LiveCallVideoStageProps {
   isPiPSwapped?: boolean;
   onTogglePiPSwap?: () => void;
   isCompactMode?: boolean;
+  statusLabel?: string;
 }
 
 export const LiveCallVideoStage: React.FC<LiveCallVideoStageProps> = ({
@@ -34,6 +35,7 @@ export const LiveCallVideoStage: React.FC<LiveCallVideoStageProps> = ({
   isPiPSwapped = false,
   onTogglePiPSwap,
   isCompactMode = false,
+  statusLabel,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
@@ -404,16 +406,28 @@ export const LiveCallVideoStage: React.FC<LiveCallVideoStageProps> = ({
             className="w-full h-full object-cover object-center"
           />
         ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-4 px-6 text-center">
-            <div className="flex h-24 w-24 items-center justify-center rounded-full border border-white/15 bg-slate-800 text-3xl font-semibold text-white">
-              {remoteParticipant.initials || remoteParticipant.name?.slice(0, 2).toUpperCase()}
+          <div className="nv-wa-peer flex h-full flex-col items-center justify-start gap-3 px-6 pt-[18%] text-center">
+            <div className={`nv-wa-peer-avatar mb-4 flex h-36 w-36 items-center justify-center overflow-hidden rounded-full bg-white/15 text-5xl font-semibold text-white ${isRemoteSpeaking ? 'is-speaking' : ''}`}>
+              {remoteParticipant.avatar
+                ? <img src={remoteParticipant.avatar} alt="" className="h-full w-full object-cover" />
+                : remoteParticipant.initials || remoteParticipant.name?.slice(0, 2).toUpperCase()}
             </div>
-            <p className="text-sm text-slate-300">{audioOnly ? (remoteStream ? 'Audio call' : 'Waiting for audio') : remoteStream ? 'Camera off' : 'Waiting for media'}</p>
+            <p className="nv-wa-peer-name text-[26px] font-semibold leading-tight text-white">
+              {remoteParticipant.name}
+            </p>
+            <p className="nv-wa-peer-status text-sm text-white/75">
+              {statusLabel || (audioOnly
+                ? (remoteStream ? 'Nanivio voice call' : 'Waiting for audio')
+                : remoteStream
+                  ? 'Camera off'
+                  : 'Waiting for media')}
+            </p>
+            <span className="nv-call-kind">{audioOnly ? 'Audio Call' : 'Video Call'}</span>
           </div>
         )}
 
         {/* Video Quality HUD overlay */}
-        <div className="absolute top-3 left-3 z-10 flex items-center gap-2 pointer-events-none">
+        <div className="nv-wa-hud absolute top-3 left-3 z-10 flex items-center gap-2 pointer-events-none">
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-[10px] font-mono shadow-md text-white">
             <span className={`h-2 w-2 rounded-full ${hasRemoteVideoTrack ? 'bg-emerald-400' : 'bg-amber-400'}`} />
             <span className="font-medium text-slate-200">{audioOnly ? 'Audio call' : hasRemoteVideoTrack ? 'Remote video' : 'Camera off'}</span>
@@ -422,7 +436,7 @@ export const LiveCallVideoStage: React.FC<LiveCallVideoStageProps> = ({
         </div>
 
         {/* Remote Participant Label */}
-        <div className="absolute bottom-3 left-3 z-10 flex items-center gap-2 pointer-events-none">
+        <div className={`nv-wa-label absolute bottom-3 left-3 z-10 flex items-center gap-2 pointer-events-none ${hasRemoteVideoTrack ? '' : 'hidden'}`}>
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-black/65 backdrop-blur-lg border border-white/15 shadow-xl">
             <div className="relative">
               <div className="w-6 h-6 rounded-lg bg-slate-800 border border-emerald-400/50 flex items-center justify-center text-[10px] font-mono font-bold text-emerald-300">
@@ -451,7 +465,7 @@ export const LiveCallVideoStage: React.FC<LiveCallVideoStageProps> = ({
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-full flex-1 overflow-hidden bg-black select-none touch-none"
+      className={`nv-wa-stage relative w-full h-full flex-1 overflow-hidden bg-black select-none touch-none ${audioOnly ? 'is-audio' : ''}`}
     >
       {/* Agora owns remote audio playback, avoiding duplicate sound and bypassed speaker controls. */}
       {cameraActionError && <p role="alert" className="absolute top-14 inset-x-4 z-40 rounded-lg bg-slate-900 px-3 py-2 text-center text-sm text-amber-200">{cameraActionError}</p>}

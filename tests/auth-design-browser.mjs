@@ -52,10 +52,11 @@ try {
     await screenshot(page, `generated-artifacts/auth-design/signin-${width}.png`);
 
     await page.evaluate("document.getElementById('btn-auth-signup').click();true");
-    await page.wait("!!document.getElementById('input-personal-firstname')");
-    for (const id of ['input-personal-firstname','input-personal-lastname',
-      'input-personal-email','input-personal-phone','input-personal-password',
-      'input-personal-password-confirm','select-personal-lang','personal-country-selector']) {
+    await page.wait("!!document.getElementById('input-personal-email')");
+    for (const id of ['input-personal-firstname','input-personal-lastname','input-personal-password-confirm','select-personal-lang']) {
+      assert.equal(await page.evaluate(`!!document.getElementById(${JSON.stringify(id)})`), false, `${id} must not be asked at sign-up`);
+    }
+    for (const id of ['input-personal-email','input-personal-phone','input-personal-password','personal-country-selector']) {
       assert.ok(await page.evaluate(`!!document.getElementById(${JSON.stringify(id)})`), id);
     }
     assert.ok(await page.evaluate("document.body.innerText.includes('Verify your email')"));

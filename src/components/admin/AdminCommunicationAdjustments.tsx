@@ -20,7 +20,7 @@ type CommunicationAccess = {
 type RetryRequest = { signature: string; requestId: string };
 
 const resourceDetails: Record<Resource, { label: string; units: string; description: string }> = {
-  call: { label: 'Shared call minutes', units: 'minutes', description: 'Adds to or debits the current paid term’s shared caller voice-minute pool.' },
+  call: { label: 'Legacy call-minute balance', units: 'minutes', description: 'Historical balance retained for reconciliation only. Ordinary voice and video calls no longer consume these minutes.' },
   live: { label: 'Live Langpretation', units: 'minutes', description: 'Adds to or debits current paid-term live Langpretation seconds, entered in minutes.' },
   text: { label: 'Translated text', units: 'characters', description: 'Adds to or debits the current paid term’s translated-text character allowance.' },
 };
@@ -269,9 +269,9 @@ export const AdminCommunicationAdjustments: React.FC = () => {
               </div>
               <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
                 <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3">
-                  <p className="text-[10px] font-semibold text-slate-500">Shared call pool</p>
+                  <p className="text-[10px] font-semibold text-slate-500">Legacy call-minute balance</p>
                   <p className="mt-1 font-mono text-sm font-bold text-white">{access.sharedCallMinutes.toLocaleString()} min</p>
-                  <p className="mt-1 text-[10px] text-slate-500">Timer: {formatSeconds(access.callSecondsRemaining)}</p>
+                  <p className="mt-1 text-[10px] text-slate-500">Historical only; not used for ordinary calls.</p>
                 </div>
                 <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3">
                   <p className="text-[10px] font-semibold text-slate-500">Paid Langpretation</p>
@@ -289,7 +289,7 @@ export const AdminCommunicationAdjustments: React.FC = () => {
                 Current term expiry: <span className="font-medium text-slate-200">{formatDate(access.paidUntil)}</span>
               </p>
               {access.trialStartedAt && (
-                <p className="mt-1 text-[10px] text-slate-500">Call trial started {formatDate(access.trialStartedAt)}; trial benefits are not changed by paid-term adjustments.</p>
+                <p className="mt-1 text-[10px] text-slate-500">Legacy call-trial record retained for audit; ordinary calls remain free.</p>
               )}
             </div>
           )}

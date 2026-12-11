@@ -259,12 +259,12 @@ export const PhoneDialerCallingPage: React.FC = () => {
       <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT COLUMN: THE PHYSICAL PHONE DIALER INTERFACE */}
         <div className="lg:col-span-7 flex flex-col items-center">
-          <div className="w-full max-w-sm sm:max-w-md bg-gradient-to-b from-[#0e1726] to-[#080f1d] border border-slate-700/80 rounded-[2.5rem] p-5 sm:p-7 shadow-2xl relative overflow-hidden">
+          <div className="nv-premium-phone w-full max-w-sm sm:max-w-md bg-gradient-to-b from-[#0e1726] to-[#080f1d] border border-slate-700/80 rounded-[2.5rem] p-5 sm:p-7 shadow-2xl relative overflow-hidden">
             {/* Top Ear Piece Speaker & Telecom Status */}
             <div className="flex flex-col items-center mb-4">
               <div className="w-16 h-1.5 bg-slate-700 rounded-full mb-3 shadow-inner" />
               <div className="flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-900/90 border border-slate-800">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="w-2 h-2 rounded-full bg-emerald-400" />
                 <span className="text-[10px] font-mono font-bold text-slate-300 tracking-wider uppercase">
                   Nanivio Network
                 </span>
@@ -366,7 +366,7 @@ export const PhoneDialerCallingPage: React.FC = () => {
             </div>
 
             {/* NUMERIC KEYPAD GRID (1 to #) */}
-            <div className="grid grid-cols-3 gap-3 sm:gap-4 mb-6">
+            <div className="nv-premium-keypad grid grid-cols-3 gap-3 sm:gap-4 mb-6">
               {KEYPAD_KEYS.map((key) => (
                 <button
                   key={key.digit}
@@ -449,7 +449,7 @@ export const PhoneDialerCallingPage: React.FC = () => {
         </div>
 
         {/* RIGHT COLUMN: SPEED DIAL DIRECTORY & QUICK TEST CONTACTS */}
-        <div className="lg:col-span-5 space-y-4">
+        <div className="nv-premium-directory lg:col-span-5 space-y-4">
           <div className="bg-[#0b1424] border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <div className="flex items-center gap-2">

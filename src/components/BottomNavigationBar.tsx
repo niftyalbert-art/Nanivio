@@ -12,25 +12,29 @@ import {
   Bot,
   CreditCard,
   MoreHorizontal,
+  Plus,
+  UserPlus,
 } from 'lucide-react';
 import { useNanivio } from '../context/NanivioContext';
 
-const PRIMARY_TABS = ['home', 'chat', 'calls', 'malvi', 'contacts'];
+const PRIMARY_TABS = ['home', 'chat', 'calls', 'malvi'];
 
 export const BottomNavigationBar: React.FC = () => {
   const { activeTab, setActiveTab, callLogs, conversations } = useNanivio();
   const navScrollRef = useRef<HTMLDivElement | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
   const [showMore, setShowMore] = useState(false);
+  const [showCreate, setShowCreate] = useState(false);
 
   useEffect(() => {
-    if (!showMore) return;
+    if (!showMore && !showCreate) return;
+    const close = () => { setShowMore(false); setShowCreate(false); };
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target;
-      if (target instanceof Node && !navRef.current?.contains(target)) setShowMore(false);
+      if (target instanceof Node && !navRef.current?.contains(target)) close();
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setShowMore(false);
+      if (event.key === 'Escape') close();
     };
     document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
@@ -38,7 +42,7 @@ export const BottomNavigationBar: React.FC = () => {
       document.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [showMore]);
+  }, [showMore, showCreate]);
 
   // Auto-scroll active tab into view inside the bottom bar if it is partially offscreen on small phones
   useEffect(() => {
@@ -191,13 +195,13 @@ export const BottomNavigationBar: React.FC = () => {
           className="nv-tabbar-track flex items-center justify-around sm:justify-center gap-1 sm:gap-3 overflow-x-auto scrollbar-none touch-pan-x snap-x snap-mandatory w-full px-1 py-1"
           style={{ WebkitOverflowScrolling: 'touch' }}
         >
-          {navItems.filter((item) => PRIMARY_TABS.includes(item.id)).map((item) => {
+          {navItems.filter((item) => PRIMARY_TABS.includes(item.id)).map((item, index) => {
             const isActive = activeTab === item.id;
             const Icon = item.icon;
 
             return (
+              <React.Fragment key={item.id}>
               <button
-                key={item.id}
                 id={`nav-tab-${item.id}`}
                 onClick={() => handleTabClick(item.id)}
                 className={`nv-tab group snap-center touch-manipulation select-none ${isActive ? 'is-active' : ''}`}
@@ -227,19 +231,48 @@ export const BottomNavigationBar: React.FC = () => {
                   <span className="hidden sm:inline">{item.desktopLabel}</span>
                 </span>
               </button>
+              {index === 1 && (
+                <button
+                  type="button"
+                  id="nav-create"
+                  className="nv-tab-create"
+                  aria-label="Start something new"
+                  aria-expanded={showCreate}
+                  aria-haspopup="menu"
+                  onClick={() => { setShowCreate((value) => !value); setShowMore(false); }}
+                >
+                  <Plus className="w-6 h-6" strokeWidth={2.2} />
+                </button>
+              )}
+              </React.Fragment>
             );
           })}
           <button
             type="button"
             aria-expanded={showMore}
             aria-haspopup="menu"
-            onClick={() => setShowMore((value) => !value)}
+            onClick={() => { setShowMore((value) => !value); setShowCreate(false); }}
             className={`nv-tab relative group ${showMore || !PRIMARY_TABS.includes(activeTab) ? 'is-active' : ''}`}
           >
             <span className="nv-tab-icon"><MoreHorizontal className="w-5 h-5" strokeWidth={1.9} /></span>
             <span>More</span>
           </button>
         </div>
+
+        {showCreate && (
+          <div role="menu" aria-label="Start something new" className="nv-create-menu">
+            {[
+              { id: 'chat', label: 'New chat', icon: MessageSquare },
+              { id: 'calls', label: 'New call', icon: PhoneCall },
+              { id: 'contacts', label: 'Contacts', icon: UserPlus },
+            ].map(({ id, label, icon: Icon }) => (
+              <button type="button" role="menuitem" key={id} onClick={() => { handleTabClick(id); setShowCreate(false); }}>
+                <Icon className="h-4 w-4" aria-hidden="true" />
+                <span>{label}</span>
+              </button>
+            ))}
+          </div>
+        )}
 
         {showMore && (
           <div role="menu" aria-label="More destinations" className="absolute bottom-full right-3 mb-2 w-56 max-w-[calc(100vw-1rem)] max-h-[min(22rem,60dvh)] overflow-y-auto rounded-2xl border border-white/10 bg-[#121838]/95 backdrop-blur-xl p-1.5 shadow-[0_12px_36px_rgba(24,35,31,.18)]">

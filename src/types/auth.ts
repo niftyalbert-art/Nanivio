@@ -226,9 +226,10 @@ export interface SignInCredentials {
 }
 
 export interface PersonalSignUpData {
-  firstName: string;
-  lastName: string;
-  displayName: string;
+  /** Optional: the server derives a name from the email when omitted. */
+  firstName?: string;
+  lastName?: string;
+  displayName?: string;
   email: string;
   phoneNumber: string;
   /** Short-lived, single-use email proof bound to this email and phone. Not an SMS proof. */

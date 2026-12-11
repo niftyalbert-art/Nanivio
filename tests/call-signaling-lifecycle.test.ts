@@ -185,31 +185,25 @@ test('account deactivation closes existing sockets and clears a ringing call wit
   assert.equal(f.canJoin('caller-id','0486111111',`nanivio_call_${callId}`),false);
 });
 
-test('an expired recipient can answer free; only caller quota is reserved after both media connections',async t=>{
-  const f=await fixture(t,['receiver-id']),a=await f.peer('caller'),b=await f.peer('receiver');
+test('expired accounts call free; ordinary media never reserves or connects paid quota',async t=>{
+  const f=await fixture(t,['caller-id','receiver-id']),a=await f.peer('caller'),b=await f.peer('receiver');
   const callId='billing-recipient';
   a.send('call:initiate',{callId,callType:'audio',recipientId:'receiver-id'});
   await b.wait('call:incoming',callId);
   b.send('call:accept',{callId});await a.wait('call:accepted',callId);await b.wait('call:connected',callId);
-  assert.equal(f.usage.some(row=>row.action==='CONNECT'),false);
-  a.send('call:media_ready',{callId});
-  await new Promise(resolve=>setTimeout(resolve,20));
-  assert.equal(f.usage.some(row=>row.action==='CONNECT'),false);
-  b.send('call:media_ready',{callId});
+  a.send('call:media_ready',{callId});b.send('call:media_ready',{callId});
   await new Promise(resolve=>setTimeout(resolve,40));
-  assert.equal(f.usage.filter(row=>row.action==='CONNECT').length,2);
-  const base=f.usage.filter(row=>row.action==='RESERVE'&&row.payload.resource==='call');
-  assert.equal(base.length,1);assert.equal(base[0].payload.userId,'caller-id');
+  assert.equal(f.usage.some(row=>row.action==='CONNECT'),false);
+  assert.equal(f.usage.some(row=>row.action==='RESERVE'&&row.payload.resource==='call'),false);
   a.send('call:end',{callId});await b.wait('call:ended',callId);
 });
 
-test('an expired caller cannot ring another user without a subscription',async t=>{
-  const f=await fixture(t,['caller-id']),a=await f.peer('caller');
-  await f.peer('receiver');
+test('an expired caller can still ring another user without a subscription',async t=>{
+  const f=await fixture(t,['caller-id']),a=await f.peer('caller'),b=await f.peer('receiver');
   a.send('call:initiate',{callId:'expired-caller',callType:'video',recipientId:'receiver-id'});
-  const error=await a.wait('call:error');
-  assert.equal(error.subscriptionRequired,true);
+  await b.wait('call:incoming','expired-caller');
   assert.equal(f.usage.some(row=>row.action==='RESERVE'||row.action==='CONNECT'),false);
+  a.send('call:end',{callId:'expired-caller'});await b.wait('call:ended','expired-caller');
 });
 
 test('call language updates reach both users but outsiders and unsupported languages are rejected',async t=>{

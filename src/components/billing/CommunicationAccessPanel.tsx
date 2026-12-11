@@ -80,8 +80,8 @@ export const CommunicationAccessPanel: React.FC = () => {
           </div>
           <div>
             <p className="font-mono text-[10px] uppercase tracking-[.2em] text-emerald-200/80">Communication access</p>
-            <h2 className="mt-1 text-base font-extrabold text-white">Your trials and shared minutes</h2>
-            <p className="mt-1 text-xs leading-relaxed text-slate-300">Current balances from your account. Refresh to retrieve the latest server status.</p>
+            <h2 className="mt-1 text-base font-extrabold text-white">Your Langpretation access</h2>
+            <p className="mt-1 text-xs leading-relaxed text-slate-300">Ordinary voice calls, video calls and chat are free. This panel shows your separate Langpretation allowances.</p>
           </div>
         </div>
         <div className="flex gap-2 self-start sm:self-auto">
@@ -111,10 +111,10 @@ export const CommunicationAccessPanel: React.FC = () => {
         <>
           <div className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2 xl:grid-cols-4 sm:p-6">
             <div className="rounded-2xl border border-slate-700/80 bg-slate-950/45 p-4">
-              <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400"><Clock3 className="h-3.5 w-3.5 text-cyan-300" /> Connected-call trial</div>
-              <p className="mt-3 font-mono text-xl font-bold text-white">{callTrialBalance(access)}</p>
-              <p className="mt-1 text-[11px] text-slate-400">{access.trialStartedAt ? `Started ${readableDate(access.trialStartedAt)}` : 'Not started; begins after your first connected call.'}</p>
-              {access.trialEndsAt && <p className="mt-1 text-[10px] text-slate-500">Ends {readableDate(access.trialEndsAt)}</p>}
+              <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400"><Clock3 className="h-3.5 w-3.5 text-cyan-300" /> Ordinary calls</div>
+              <p className="mt-3 font-mono text-xl font-bold text-white">Free</p>
+              <p className="mt-1 text-[11px] text-slate-400">Voice and video calls remain free; no calling trial or paid call-minute balance is required.</p>
+              
             </div>
             <div className="rounded-2xl border border-slate-700/80 bg-slate-950/45 p-4">
               <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400"><Sparkles className="h-3.5 w-3.5 text-amber-300" /> One-time live trial</div>
@@ -133,9 +133,9 @@ export const CommunicationAccessPanel: React.FC = () => {
             </div>
           </div>
           <div className="mx-5 mb-5 rounded-2xl border border-emerald-300/15 bg-emerald-300/[.04] p-4 text-xs leading-relaxed text-slate-300 sm:mx-6 sm:mb-6">
-            <p className="font-bold text-emerald-100">How shared call minutes work</p>
-            <p className="mt-1">Your plan’s {access.sharedCallMinutes.toLocaleString()} voice minutes are a shared pool for caller-side base audio and video call time. The person answering is not charged. If you enable live Langpretation, one caller-funded Langpretation pool covers both directions; captions and translated voice do not double-charge.</p>
-            <p className="mt-2 text-slate-400">Ordinary chat and original voice notes stay free. Paid text translation and voice-note Langpretation use eligible paid allowances. This panel does not promise automatic renewal or recurring free translation.</p>
+            <p className="font-bold text-emerald-100">Free communication, separate Langpretation billing</p>
+            <p className="mt-1">Ordinary one-to-one voice calls, video calls, chat and original voice notes are free. They do not consume subscription voice minutes. If you enable Langpretation, the sponsoring account uses its separate Langpretation allowance for both directions.</p>
+            <p className="mt-2 text-slate-400">Paid text translation and voice-note Langpretation use eligible allowances. Subscription renewal status is managed separately in billing.</p>
           </div>
         </>
       ) : (
