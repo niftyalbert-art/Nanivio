@@ -584,56 +584,66 @@ body {
 }
 
 /* Authentication and verification screens follow the bright onboarding panel. */
-.nanivio-auth {
+.nanivio-auth.nanivio-auth.auth-luxury,
+.nanivio-auth.nanivio-auth {
   color: #11145f !important;
   background:
     radial-gradient(ellipse 65% 38% at 8% 0%,rgba(68,151,255,.20),transparent 72%),
     radial-gradient(ellipse 55% 34% at 100% 4%,rgba(160,125,255,.16),transparent 72%),
     linear-gradient(180deg,#f8faff 0%,#edf3ff 100%) !important;
 }
-.nanivio-auth .auth-ambient { opacity: .22 !important; }
-.nanivio-auth .auth-top-rule { background: linear-gradient(90deg,#087cf5,#0753ed,#8a35ed) !important; }
-.nanivio-auth .auth-brand { color: #11145f !important; }
-.nanivio-auth .auth-panel {
+:root .nanivio-auth.nanivio-auth:is(.auth-luxury,.nanivio-auth) .auth-ambient { opacity: .22 !important; }
+:root .nanivio-auth.nanivio-auth:is(.auth-luxury,.nanivio-auth) .auth-top-rule { background: linear-gradient(90deg,#087cf5,#0753ed,#8a35ed) !important; }
+:root .nanivio-auth.nanivio-auth:is(.auth-luxury,.nanivio-auth) .auth-brand { color: #11145f !important; }
+:root .nanivio-auth.nanivio-auth:is(.auth-luxury,.nanivio-auth) .auth-panel {
   color: #11145f !important; background: rgba(255,255,255,.96) !important;
   border: 1px solid #dce5fb !important; border-radius: 28px !important;
   box-shadow: 0 22px 60px rgba(36,76,160,.12),inset 0 1px #fff !important;
 }
-.nanivio-auth .auth-panel :is(h1,h2,h3,label,.text-white,.text-slate-100,.text-slate-200,.text-slate-300) { color: #11145f !important; }
-.nanivio-auth .auth-panel :is(.text-slate-400,.text-slate-500) { color: #68749c !important; }
-.nanivio-auth .auth-panel input,
-.nanivio-auth .auth-panel select,
-.nanivio-auth .auth-panel textarea {
+:root .nanivio-auth.nanivio-auth:is(.auth-luxury,.nanivio-auth) .auth-panel :is(h1,h2,h3,label,.text-white,.text-slate-100,.text-slate-200,.text-slate-300) { color: #11145f !important; }
+:root .nanivio-auth.nanivio-auth:is(.auth-luxury,.nanivio-auth) .auth-panel :is(.text-slate-400,.text-slate-500) { color: #68749c !important; }
+:root .nanivio-auth.nanivio-auth:is(.auth-luxury,.nanivio-auth) .auth-panel input,
+:root .nanivio-auth.nanivio-auth:is(.auth-luxury,.nanivio-auth) .auth-panel select,
+:root .nanivio-auth.nanivio-auth:is(.auth-luxury,.nanivio-auth) .auth-panel textarea {
   color: #11145f !important; background: #f8faff !important;
   border: 1px solid #d4e0fb !important; border-radius: 12px !important;
 }
-.nanivio-auth .auth-panel input::placeholder { color: #8994b8 !important; }
-.nanivio-auth .auth-panel button[type="submit"],
-.nanivio-auth .auth-panel button.auth-primary,
-.nanivio-auth .auth-panel .auth-primary {
+:root .nanivio-auth.nanivio-auth:is(.auth-luxury,.nanivio-auth) .auth-panel input::placeholder { color: #8994b8 !important; }
+:root .nanivio-auth.nanivio-auth:is(.auth-luxury,.nanivio-auth) .auth-panel button[type="submit"],
+:root .nanivio-auth.nanivio-auth:is(.auth-luxury,.nanivio-auth) .auth-panel button.auth-primary,
+:root .nanivio-auth.nanivio-auth:is(.auth-luxury,.nanivio-auth) .auth-panel .auth-primary {
   color: #fff !important; background: linear-gradient(115deg,#087cf5,#0649ed) !important;
   border: 1px solid #83b7ff !important; box-shadow: 0 8px 18px rgba(0,83,235,.2) !important;
 }
-.nanivio-auth .auth-language {
+:root .nanivio-auth.nanivio-auth:is(.auth-luxury,.nanivio-auth) .auth-language {
   color: #18205f !important; background: rgba(255,255,255,.9) !important;
   border-color: #dce5fb !important; box-shadow: 0 4px 12px rgba(36,76,160,.06) !important;
 }
-.nanivio-auth .auth-language-select { color: #0758e8 !important; }
-.nanivio-auth .auth-social-divider { color: #7480a4 !important; }
-.nanivio-auth .auth-social-button {
+:root .nanivio-auth.nanivio-auth:is(.auth-luxury,.nanivio-auth) .auth-language-select { color: #0758e8 !important; }
+:root .nanivio-auth.nanivio-auth:is(.auth-luxury,.nanivio-auth) .auth-social-divider { color: #7480a4 !important; }
+:root .nanivio-auth.nanivio-auth:is(.auth-luxury,.nanivio-auth) .auth-social-button {
   color: #18205f !important; background: #f7f9ff !important; border-color: #dce5fb !important;
 }
-.nanivio-auth .auth-whatsapp-channel {
+:root .nanivio-auth.nanivio-auth:is(.auth-luxury,.nanivio-auth) .auth-whatsapp-channel {
   color: #11643a !important; background: linear-gradient(110deg,#e7fff0,#d8f8e5) !important;
   border-color: #a8edc3 !important;
 }
-.nanivio-auth .auth-whatsapp-mark { color: #fff !important; background: #16bd62 !important; }
-.nanivio-auth .auth-channel-status { color: #078443 !important; }
-.nanivio-auth .auth-visual {
+:root .nanivio-auth.nanivio-auth:is(.auth-luxury,.nanivio-auth) .auth-whatsapp-mark { color: #fff !important; background: #16bd62 !important; }
+:root .nanivio-auth.nanivio-auth:is(.auth-luxury,.nanivio-auth) .auth-channel-status { color: #078443 !important; }
+:root .nanivio-auth.nanivio-auth:is(.auth-luxury,.nanivio-auth) .auth-visual {
   color: #fff !important; border: 1px solid rgba(137,185,255,.72) !important;
   background: linear-gradient(135deg,#087cf5,#0649ed 64%,#6943df) !important;
   box-shadow: 0 16px 34px rgba(0,78,220,.19) !important;
 }
+
+:root .nanivio-auth.nanivio-auth:is(.auth-luxury,.nanivio-auth) :is(.nanivio-wordmark,.auth-wordmark,.auth-wordmark-name) {
+  color: #11145f !important; background-image: none !important;
+  -webkit-text-fill-color: currentColor;
+}
+:root .nanivio-auth.nanivio-auth:is(.auth-luxury,.nanivio-auth) .auth-panel :is(button,a)[class*="text-emerald-"]:not([type="submit"]) {
+  color: #0758e8 !important; font-weight: 600;
+}
+:root .nanivio-auth.nanivio-auth:is(.auth-luxury,.nanivio-auth) .auth-panel :is(button,a)[class*="text-emerald-"]:not([type="submit"]):hover { color: #0649c9 !important; }
 
 /* Calls hub and dialer directory use pearl cards; only an active call is dark. */
 .nanivio-app main[data-nanivio-page="calls"] .nv-calls-page {
@@ -695,3 +705,100 @@ body {
 }
 .nanivio-app main[data-nanivio-page="billing"] main,
 .nanivio-app main[data-nanivio-page="billing"] section { color: #17205f; }
+
+/* Primary actions: replace the legacy cyan-to-lilac pastel with the reference royal blue. */
+:root:root {
+  --aurora-pastel: linear-gradient(115deg,#087cf5,#0649ed);
+  --neo-gradient: linear-gradient(115deg,#087cf5 0%,#0649ed 70%,#6d3ee8 100%);
+}
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark .home-wallet-card .home-wallet-footer button,
+html body:not(#nv-aurora):not(#nv-ref) .nv-gradient-button,
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark :is(button[class~="bg-emerald-500"], button[class~="bg-emerald-600"]:not(#toggle-global-langpretation), button[class~="bg-emerald-700"], button[class~="bg-cyan-500"], button[class~="bg-teal-500"], button[class~="from-emerald-500"], button[class~="from-emerald-600"], button[class~="from-cyan-500"]),
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth :is(button[class~="bg-emerald-500"], button[class~="from-emerald-500"], button[type="submit"]) {
+  color: #fff !important;
+  background: linear-gradient(115deg,#087cf5,#0649ed) !important;
+  border-color: #83b7ff !important;
+  box-shadow: 0 8px 18px rgba(0,83,235,.2) !important;
+}
+html body:not(#nv-aurora):not(#nv-ref) :is(.nv-gradient-button, .home-wallet-footer button, button[class~="bg-emerald-500"], button[class~="from-emerald-500"], .nanivio-auth button[type="submit"]) :is(svg, span:not([class*="bg-slate-9"])) { color: #fff !important; }
+html body:not(#nv-aurora):not(#nv-ref) :is(.nv-theme-dark,.nanivio-auth) button:disabled:is([class~="bg-emerald-500"],[class~="from-emerald-500"],[type="submit"]) { opacity: .55; }
+
+/* Ordinary surfaces: lift the legacy aurora-navy ID-specificity layer to pearl white.
+   Active call screens use their own classes and stay cinematic dark. */
+:root:root { --aurora-card: linear-gradient(145deg,rgba(255,255,255,.98),rgba(244,247,255,.96)); --neo-edge: #dce5fb; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-app header.nv-glass-header { background: rgba(255,255,255,.92) !important; border-bottom-color: #dce5fb !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-app #nanivio-bottom-navigation { background: rgba(255,255,255,.95) !important; border-color: #dce5fb !important; box-shadow: 0 12px 30px rgba(36,76,160,.14) !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark :is(
+  .nv-glass-card:not(.home-profile-card), .home-shortcut, .nv-dialer-panel, .nv-group-contacts > button, .nv-calls-page .nv-calls-heading,
+  .nanivio-account-page > div[class*="rounded-3xl"], .nanivio-account-page > section[class*="rounded-3xl"], .nanivio-account-page .nv-account-hero,
+  main[data-nanivio-page] > div > div[class*="bg-gradient-to-r"], main[data-nanivio-page] > div > div[class*="bg-gradient-to-br"],
+  .nanivio-main [class*="bg-gradient-to-r"][class*="from-[#0"], .nanivio-main [class*="bg-gradient-to-br"][class*="from-[#0"]
+) {
+  background: var(--aurora-card) !important;
+  border-color: #dce5fb !important;
+  box-shadow: 0 14px 34px rgba(36,76,160,.10), inset 0 1px #fff !important;
+}
+html body:not(#nv-aurora):not(#nv-ref) :is(.nv-theme-dark, .nanivio-auth) [class~="bg-slate-950"],
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark :is(.nanivio-account-page, main[data-nanivio-page]) :is([class*="bg-slate-950"], [class*="bg-slate-900/"], [class*="bg-[#0"], [class*="bg-[#1"]):not(button) { background-color: #f4f7ff !important; }
+html body:not(#nv-aurora):not(#nv-ref) :is(.nv-theme-dark, .nanivio-auth) [class~="bg-slate-900"] { background-color: #f7f9ff !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark :is(.nanivio-account-page, main[data-nanivio-page]) :is([class*="bg-slate-800"], [class*="bg-slate-700"]):not(:enabled[class*="disabled:bg-slate"]) { background-color: #eaf0ff !important; }
+html body:not(#nv-aurora):not(#nv-ref) .chat-app-shell .nv-chat-workspace :is(.bg-slate-900, .bg-slate-950, .bg-slate-800, .bg-slate-700) { background-color: #f7f9ff !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark .nv-calls-page .nv-dialer-keypad > div:first-child,
+html body:not(#nv-aurora):not(#nv-ref) .nv-dialer-line { background: #f4f7ff !important; border-color: #dce5fb !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-ring-avatar { background: linear-gradient(#fff,#fff) padding-box, var(--neo-ring) border-box !important; }
+
+/* Home hero and wallet keep white type on the reference royal-blue / violet cards. */
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark .nv-home .nv-neon-hero.home-profile-card {
+  background:
+    radial-gradient(ellipse 60% 90% at 88% 30%,rgba(255,255,255,.18),transparent 70%),
+    linear-gradient(140deg,#0a6cf2 0%,#0649ed 55%,#4c3fe0 100%) !important;
+  border-color: rgba(131,183,255,.6) !important;
+  box-shadow: 0 18px 40px rgba(0,83,235,.22) !important;
+}
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark .home-wallet-card {
+  background:
+    radial-gradient(ellipse 55% 80% at 100% 0%,rgba(255,255,255,.16),transparent 70%),
+    linear-gradient(145deg,#3d3fd8 0%,#6d3ee8 100%) !important;
+  border-color: rgba(190,170,255,.55) !important;
+  box-shadow: 0 18px 40px rgba(76,63,224,.2) !important;
+}
+html body:not(#nv-aurora):not(#nv-ref) .home-wallet-card,
+html body:not(#nv-aurora):not(#nv-ref) .home-wallet-card :is(h2,h3,p,small,strong):not(button *) { color: #fff !important; }
+html body:not(#nv-aurora):not(#nv-ref) .home-wallet-card :is(p,small):not(button *) { color: rgba(255,255,255,.82) !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-app.nv-theme-dark,
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-app.chat-app-shell,
+html body:not(#nv-aurora):not(#nv-ref) {
+  background:
+    radial-gradient(ellipse 60% 38% at 6% 0%,rgba(68,151,255,.14),transparent 72%),
+    radial-gradient(ellipse 50% 34% at 100% 6%,rgba(160,125,255,.12),transparent 72%),
+    linear-gradient(180deg,#f8faff 0%,#edf3ff 100%) !important;
+}
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark .nv-pill-nav { background: #eef3ff !important; border-color: #dce5fb !important; box-shadow: 0 8px 22px rgba(36,76,160,.10) !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark .nv-pill-link { color: #3b4680 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark .nv-pill-link:is(:hover,:focus-visible) { color: #0649ed !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-home .home-profile-id { background: rgba(255,255,255,.16) !important; border-color: rgba(255,255,255,.38) !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-home .home-profile-id :is(span,strong,svg) { color: #fff !important; }
+.nanivio-app .nv-glass-header button[aria-label="Nanivio home"] .text-white { -webkit-text-fill-color: #18205f; background-image: none !important; }
+
+/* Chat workspace, soft accent buttons, notices and the Malvi launcher. */
+html body:not(#nv-aurora):not(#nv-ref) .chat-app-shell [class*="divide-slate-800"] { background: #fff !important; }
+html body:not(#nv-aurora):not(#nv-ref) .chat-app-shell .nv-reference-pills { background: #eef3ff !important; border-color: #dce5fb !important; }
+html body:not(#nv-aurora):not(#nv-ref) :is(.nv-theme-dark,.chat-app-shell) button:is([class*="bg-emerald-500/"],[class*="bg-emerald-600/"],[class*="bg-cyan-500/"]):not(.nv-call-page *) {
+  color: #0649ed !important; background: #eef3ff !important; border-color: #c9d8fb !important;
+}
+html body:not(#nv-aurora):not(#nv-ref) :is(.nv-theme-dark,.chat-app-shell) button:is([class*="bg-emerald-500/"],[class*="bg-emerald-600/"],[class*="bg-cyan-500/"]):not(.nv-call-page *) :is(svg,span) { color: #0649ed !important; }
+html body:not(#nv-aurora):not(#nv-ref) :is(.nv-theme-dark,.chat-app-shell) [class*="bg-amber-950"]:not(.nv-call-page *) {
+  color: #7a4b00 !important; background: #fff7e6 !important; border-color: #f6d38a !important;
+}
+html body:not(#nv-aurora):not(#nv-ref) aside[aria-label="Nanivio assistant launcher"] button {
+  color: #fff !important;
+  background: linear-gradient(120deg,#4c3fe0,#6d3ee8 60%,#0a6cf2) !important;
+  border-color: rgba(190,170,255,.6) !important;
+  box-shadow: 0 10px 26px rgba(76,63,224,.24) !important;
+}
+html body:not(#nv-aurora):not(#nv-ref) aside[aria-label="Nanivio assistant launcher"] button :is(span,svg,small) { color: #fff !important; -webkit-text-fill-color: #fff; }
+html body:not(#nv-aurora):not(#nv-ref) .chat-app-shell .nv-reference-pills #toggle-global-langpretation[aria-checked="true"] { color: #fff !important; background: linear-gradient(115deg,#087cf5,#0649ed) !important; border-color: #83b7ff !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-app #nanivio-bottom-navigation button.nv-tab:not([aria-current="page"]) { color: #62709d !important; background: transparent !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark :is(.nv-glass-card:not(.home-profile-card), .home-shortcut, .nv-dialer-panel, .nv-calls-heading, .nv-group-contacts > button)
+  :is(.text-white,.text-slate-100,.text-slate-200,.text-slate-300,h1,h2,h3,strong):not(button:is([class*="bg-emerald-5"],[class*="from-"],.nv-gradient-button) *, .nv-dialer-keypad *, button:disabled *) { color: #17205f !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark .nv-calls-page h2 em { color: #0a6cf2 !important; }

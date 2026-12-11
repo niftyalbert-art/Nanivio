@@ -33,11 +33,11 @@ export function balancedCommunicationPlans(plans: any[], policy: any = {}) {
     billingTerms.limits.callSeconds = plan.includedVoiceMinutes * 60;
     billingTerms.limits.translationUnits = plan.includedLangpretationMinutes * TRANSLATION_UNITS_PER_MINUTE;
     return { ...plan, billingTerms, features: [
-      `${plan.includedVoiceMinutes.toLocaleString('en-US')} ordinary audio/HD video minutes per month`,
+      'Free ordinary one-to-one voice and video calls, chat and voice notes',
       `${plan.includedLangpretationMinutes} included Langpretation minutes per month`,
       `${plan.includedTextTranslations.toLocaleString('en-US')} text translations / ${plan.includedTextCharacters.toLocaleString('en-US')} source characters per month`,
       `${plan.includedStorageGB} GB storage${approved.pooled ? ' shared across the workspace' : ''}`,
-      'Receiving ordinary calls is free', 'Annual payment includes twelve monthly allowance allocations',
+      'Annual payment includes twelve monthly allowance allocations',
     ] };
   }).filter(Boolean);
 }
