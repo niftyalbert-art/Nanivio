@@ -63,6 +63,9 @@ export const NanivioAuthScreen: React.FC<NanivioAuthScreenProps> = ({ onSuccess 
     ? 'admin'
     : isNanivioJoinLink() ? 'personal' : (authMode || 'signin')
 );
+  const [showLanding, setShowLanding] = useState(() =>
+    typeof window === 'undefined' || (window.location.pathname !== '/admin' && !isNanivioJoinLink())
+  );
 
   // Common UI State
   const [showPassword, setShowPassword] = useState(false);
@@ -481,16 +484,7 @@ const handleAdminSignIn = async (e: React.FormEvent) => {
     }
   };
 
-  return (
-    <div className="nanivio-auth auth-luxury min-h-[100dvh] text-slate-100 flex flex-col items-center justify-center p-4 sm:p-6 relative overflow-x-hidden overflow-y-auto selection:bg-emerald-200 selection:text-emerald-900">
-      {/* Ambient background gradients */}
-      <div className="auth-ambient auth-ambient-left" aria-hidden="true" />
-      <div className="auth-ambient auth-ambient-right" aria-hidden="true" />
-      <div className="auth-top-rule" aria-hidden="true" />
-
-      {/* Header & Nanivio Identity */}
-      <div className="auth-brand w-full max-w-xl mx-auto text-center mb-6 z-10 space-y-3">
-        {/* Global App Interface Language Selector */}
+  const languageSelector = (
         <div className="auth-language inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#e1ebe3] text-xs text-slate-700 shadow-sm">
           <Globe className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
           <span className="text-[11px] text-slate-400">{authTxt.languageLabel}</span>
@@ -515,6 +509,56 @@ const handleAdminSignIn = async (e: React.FormEvent) => {
               ))}
           </select>
         </div>
+  );
+
+  return (
+    <div className={`nanivio-auth auth-luxury${showLanding ? ' is-landing' : ''} min-h-[100dvh] text-slate-100 flex flex-col items-center justify-center p-4 sm:p-6 relative overflow-x-hidden overflow-y-auto selection:bg-emerald-200 selection:text-emerald-900`}>
+      {/* Ambient background gradients */}
+      <div className="auth-ambient auth-ambient-left" aria-hidden="true" />
+      <div className="auth-ambient auth-ambient-right" aria-hidden="true" />
+      <div className="auth-top-rule" aria-hidden="true" />
+
+      {showLanding ? (
+        <section className="auth-landing z-10" aria-labelledby="auth-landing-title">
+          <div className="auth-landing-logo">
+            <NanivioLogo size="lg" className="auth-official-logo" />
+            <span className="auth-landing-motto">Connect • Communicate • Belong</span>
+          </div>
+          <div className="auth-welcome-copy">
+            <h1 id="auth-landing-title">A Global Conversation <span>Without Borders</span></h1>
+            <p>Call and chat in any language with our smart <strong>Langpretation</strong> technology.</p>
+          </div>
+          <img
+            className="auth-landing-hero"
+            src="/brand/nanivio-landing-hero.webp"
+            alt="A smiling Nanivio user presenting a glowing globe"
+            width={720}
+            height={584}
+            loading="eager"
+            decoding="async"
+          />
+          <div className="auth-landing-sheet">
+            <button type="button" id="auth-landing-signup" className="auth-landing-primary"
+              onClick={() => { setActiveTab('personal'); setShowLanding(false); }}>
+              <UserRound className="w-5 h-5" aria-hidden="true" />
+              <span className="auth-landing-sep" aria-hidden="true" />
+              Sign Up
+            </button>
+            <button type="button" id="auth-landing-login" className="auth-landing-secondary"
+              onClick={() => { setActiveTab('signin'); setShowLanding(false); }}>
+              <LogIn className="w-5 h-5" aria-hidden="true" />
+              <span className="auth-landing-sep" aria-hidden="true" />
+              Log In
+            </button>
+            <div className="auth-landing-or"><span>or continue with</span></div>
+            {languageSelector}
+          </div>
+        </section>
+      ) : (<>
+      {/* Header & Nanivio Identity */}
+      <div className="auth-brand w-full max-w-xl mx-auto text-center mb-6 z-10 space-y-3">
+        {/* Global App Interface Language Selector */}
+        {languageSelector}
 
         <div className="auth-wordmark pt-1 flex justify-center">
           <NanivioLogo size="lg" className="auth-official-logo" />
@@ -1785,6 +1829,8 @@ const handleAdminSignIn = async (e: React.FormEvent) => {
           </div>
         )}
       </div>
+
+      </>)}
 
       <p className="auth-tagline">Bridging People. Building a Connected World.</p>
 

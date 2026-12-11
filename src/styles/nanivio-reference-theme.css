@@ -1021,3 +1021,42 @@ html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-panel for
   html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-entry-actions { align-self: end !important; display: grid; grid-template-columns: 1fr 1fr; }
   html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-panel { align-self: start !important; }
 }
+
+/* First landing screen (mockup): logo, headline, hero, Sign Up / Log In, language, tagline. */
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury.is-landing { display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: flex-start !important; padding: 1.25rem 1rem 1rem !important; background: linear-gradient(180deg,#f7f9ff 0%,#eaf1ff 55%,#f4f0ff 100%) !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-landing { width: 100%; max-width: 420px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; text-align: center; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-landing-logo { display: flex; flex-direction: column; align-items: center; gap: .15rem; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-landing-motto { margin-left: 3.2rem; margin-top: -.55rem; font-size: .72rem; font-weight: 600; color: #0649ed; letter-spacing: .01em; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-landing .auth-welcome-copy { margin: 1rem auto .25rem !important; display: block !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-landing .auth-welcome-copy p { color: #26305f !important; font-size: .98rem !important; max-width: 20rem; margin: .5rem auto 0 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-landing .auth-welcome-copy p strong { color: #6d3ee8 !important; font-weight: 700; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-landing-hero { display: block; width: calc(100% + 2rem); max-width: none; height: auto; margin: .25rem -1rem 0; -webkit-mask-image: linear-gradient(180deg,#000 82%,transparent); mask-image: linear-gradient(180deg,#000 82%,transparent); }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-landing-sheet { position: relative; width: calc(100% + 2rem); margin: -2rem -1rem 0; padding: 1.6rem 1.25rem 1rem; background: #fff; border-radius: 30px 30px 0 0; box-shadow: 0 -10px 30px rgba(36,76,160,.08); display: flex; flex-direction: column; align-items: stretch; gap: .8rem; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-landing-sheet > button { display: flex; align-items: center; justify-content: center; gap: .9rem; min-height: 54px; border-radius: 999px; font-size: 1.08rem; font-weight: 600; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-landing-primary { color: #fff !important; border: 0 !important; background: linear-gradient(115deg,#0a6cf2,#0649ed 70%,#3f3fe0) !important; box-shadow: 0 12px 28px rgba(6,73,237,.30); }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-landing-secondary { color: #11145f !important; background: #fff !important; border: 1.5px solid #0a3fd0 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-landing-sheet > button:hover { transform: translateY(-1px); }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-landing-sheet > button:focus-visible { outline: 3px solid #7aa8ff; outline-offset: 3px; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-landing-sep { width: 1px; height: 22px; background: currentColor; opacity: .35; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-landing-or { display: flex; align-items: center; gap: .75rem; color: #26305f; font-size: .9rem; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-landing-or::before, html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-landing-or::after { content: ""; flex: 1; height: 1px; background: #dce5fb; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-landing-sheet .auth-language { align-self: center; background: transparent !important; border: 0 !important; box-shadow: none !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-landing-sheet .auth-language > span { display: none; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-landing-sheet .auth-language-select { color: #11145f !important; font-size: .9rem !important; font-weight: 600 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.is-landing p.auth-tagline { margin-top: .75rem !important; }
+@media (prefers-reduced-motion: reduce) { html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-landing-sheet > button { transition: none; } }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-landing > .auth-landing-logo { order: 0 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-landing > .auth-welcome-copy { order: 1 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-landing > .auth-landing-hero { order: 2 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-landing > .auth-landing-sheet { order: 3 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-landing-motto { margin: .1rem 0 0 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury option { background: #fff !important; color: #17205f !important; }
+@media (min-width: 640px) {
+  html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-landing { padding: 1.5rem 1.25rem 0; background: rgba(255,255,255,.55); border: 1px solid #dce5fb; border-radius: 34px; box-shadow: 0 30px 80px rgba(36,76,160,.16); overflow: hidden; }
+  html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-landing-hero { width: calc(100% + 2.5rem); margin: .25rem -1.25rem 0; }
+  html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-landing-sheet { width: calc(100% + 2.5rem); margin: -2rem -1.25rem 0; padding-bottom: 1.4rem; }
+}
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth div[class~="max-w-md"][class~="bg-slate-900"] { background: #fff !important; border-color: #dce5fb !important; color: #17205f !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth div[class~="max-w-md"][class~="bg-slate-900"] :is(h3, .text-white, label, strong):not(button[class*="bg-"], button[class*="bg-"] *) { color: #11145f !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth div[class~="max-w-md"][class~="bg-slate-900"] :is(p, .text-slate-400, .text-slate-500) { color: #4a5585 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth div[class~="max-w-md"][class~="bg-slate-900"] :is(input, select, textarea) { background: #f4f7ff !important; color: #17205f !important; border-color: #c9d8fb !important; }
