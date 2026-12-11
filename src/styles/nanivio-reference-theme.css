@@ -810,3 +810,214 @@ html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark section[class*="bg-[#17191
 html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark section[class*="bg-[#171918]"] :is(button[aria-expanded], [class*="bg-[#0"], [class*="bg-[#1"]):not([role="switch"]) { color: #17205f !important; background: #f4f7ff !important; }
 html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark main :is([class*="text-cyan-200"],[class*="text-cyan-300"],[class*="text-emerald-300"],[class*="text-emerald-200"]):not(.nv-call-page *, .nv-dialer-keypad *, button:is([class*="bg-emerald-5"],[class*="from-"],.nv-gradient-button) *) { color: #0758e8 !important; }
 html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark main :is(div,span,p,li)[class*="bg-emerald-500/"]:not(.nv-call-page *) { background-color: #eef3ff !important; border-color: #c9d8fb !important; }
+
+/* Light-surface palette: remap pale accent tokens (designed for the old dark theme) to readable shades.
+   The active call and the dark keypad restore the original tokens. */
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark {
+  --color-emerald-200: #0b7a55; --color-emerald-300: #0b7a55; --color-emerald-400: #0a8a62;
+  --color-cyan-200: #0758e8; --color-cyan-300: #0758e8; --color-cyan-400: #0a6cf2;
+  --color-sky-200: #0758e8; --color-sky-300: #0758e8; --color-sky-400: #0a6cf2;
+  --color-teal-200: #5b3fd6; --color-teal-300: #5b3fd6; --color-teal-400: #6d3ee8;
+  --color-purple-200: #5b3fd6; --color-purple-300: #5b3fd6; --color-purple-400: #6d3ee8;
+  --color-violet-200: #5b3fd6; --color-violet-300: #5b3fd6; --color-violet-400: #6d3ee8;
+  --color-indigo-200: #3b3fd0; --color-indigo-300: #3b3fd0;
+  --color-amber-200: #8a5200; --color-amber-300: #8a5200; --color-amber-400: #a86400;
+  --color-yellow-200: #7a5a00; --color-yellow-300: #7a5a00;
+  --color-red-200: #b4232f; --color-red-300: #c42a36;
+  --color-rose-200: #b4232f; --color-rose-300: #c42a36;
+  --color-slate-200: #26305f; --color-slate-300: #3b4680; --color-slate-400: #5b6690; --color-slate-500: #6b779f;
+}
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark :is(.nv-call-page, .nv-dialer-keypad, .nv-dialer-panel) {
+  --color-emerald-200: #b0f5fd; --color-emerald-300: #7ceefa; --color-emerald-400: #3ee6f5;
+  --color-cyan-200: #a5f3fc; --color-cyan-300: #67e8f9; --color-cyan-400: #22d3ee;
+  --color-sky-200: #bae6fd; --color-sky-300: #7dd3fc; --color-sky-400: #38bdf8;
+  --color-teal-200: #ddd6fe; --color-teal-300: #c4b5fd; --color-teal-400: #a78bfa;
+  --color-purple-200: #e9d5ff; --color-purple-300: #d8b4fe; --color-purple-400: #c084fc;
+  --color-violet-200: #ddd6fe; --color-violet-300: #c4b5fd; --color-violet-400: #a78bfa;
+  --color-indigo-200: #c7d2fe; --color-indigo-300: #a5b4fc;
+  --color-amber-200: #fde68a; --color-amber-300: #fcd34d; --color-amber-400: #fbbf24;
+  --color-yellow-200: #fef08a; --color-yellow-300: #fde047;
+  --color-red-200: #fecaca; --color-red-300: #fca5a5;
+  --color-rose-200: #fecdd3; --color-rose-300: #fda4af;
+  --color-slate-200: #e0e0f7; --color-slate-300: #c7c8e8; --color-slate-400: #9da1cc; --color-slate-500: #6f72a3;
+}
+
+/* Nanivio wordmark keeps its letters and emblem; on light surfaces it uses navy-to-royal-blue ink. */
+html body:not(#nv-aurora):not(#nv-ref) :is(.nv-theme-dark, .nanivio-auth) .nanivio-wordmark:not(.nv-call-page *) {
+  background-image: linear-gradient(90deg,#10196b,#1238c9) !important;
+  -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important;
+}
+html body:not(#nv-aurora):not(#nv-ref) :is(.nv-theme-dark, .nanivio-auth) .nanivio-wordmark + span:not(.nv-call-page *) {
+  background-image: linear-gradient(135deg,#0a6cf2,#6d3ee8) !important;
+  -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important;
+}
+
+/* Legacy accent variables (cyan "brass") resolve to royal blue on light surfaces. */
+html body:not(#nv-aurora):not(#nv-ref) :is(.nv-theme-dark, .nv-theme-dark *:not(.nv-call-page, .nv-call-page *, .nv-dialer-keypad, .nv-dialer-keypad *)) {
+  --nv-brass: #0758e8; --nv-cyan: #0758e8; --home-cyan: #0758e8; --ref-cyan: #0758e8; --nv-forest: #0758e8;
+}
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth { --auth-brass: #0758e8; }
+
+/* Calls hub empty states, tabs and mode toggles. */
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark .nv-call-empty strong { color: #17205f !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark .nv-call-empty :is(p, small, span) { color: #5b6690 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark .nv-call-empty :is(button, a) { color: #0758e8 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark .nv-calls-page :is(.nv-call-tabs, .nv-mode-select) button.is-active {
+  color: #fff !important; background: linear-gradient(115deg,#0a6cf2,#0649ed) !important; border-color: #0649ed !important;
+}
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark .nv-calls-page :is(.nv-call-tabs, .nv-mode-select) button.is-active svg { color: #fff !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark .nv-calls-page .nv-mode-select button:not(.is-active) { color: #3b4680 !important; background: #fff !important; }
+
+/* More menu sheet in the bottom navigation. */
+html body:not(#nv-aurora):not(#nv-ref) .nv-tabbar [class*="bg-[#121838]"] { background: rgba(255,255,255,.98) !important; border-color: #dce5fb !important; box-shadow: 0 16px 40px rgba(36,76,160,.16) !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-tabbar [class*="bg-[#121838]"] button { color: #17205f !important; background: transparent !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-tabbar [class*="bg-[#121838]"] button:hover,
+html body:not(#nv-aurora):not(#nv-ref) .nv-tabbar [class*="bg-[#121838]"] button:focus-visible { background: #eef3ff !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-tabbar [class*="bg-[#121838]"] button svg { color: #0758e8 !important; }
+
+/* Home hero greeting on the royal-blue card. */
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark .nv-neon-hero :is(span, p, small):not(button *) { color: rgba(255,255,255,.92) !important; }
+
+/* Arbitrary light-ink and dark-chip classes from the former graphite theme, on light ordinary surfaces. */
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark main :is([class*="text-[#f"],[class*="text-[#e"]):not(.nv-call-page *, .nv-dialer-keypad *, .nv-neon-hero *, .home-wallet-card *, [class*="from-"] *, [class*="from-"], button[class*="bg-[#0"], button[class*="bg-[#1"]) { color: #17205f !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark main :is([class*="text-[#d"],[class*="text-[#c"]):not(.nv-call-page *, .nv-dialer-keypad *, .nv-neon-hero *, .home-wallet-card *, [class*="from-"] *, [class*="from-"]) { color: #3b4680 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark main :is([class*="text-[#b"],[class*="text-[#a"],[class*="text-[#9"]):not(.nv-call-page *, .nv-dialer-keypad *, .nv-neon-hero *, .home-wallet-card *) { color: #5b6690 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark main :is(button, span, div, a)[class*="rounded-full"]:is([class*="bg-[#1"],[class*="bg-[#0"],[class*="bg-[#2"]):not(.nv-call-page *, .nv-dialer-keypad *, [role="switch"], [role="switch"] *) {
+  color: #17205f !important; background: #eef3ff !important; border-color: #c9d8fb !important;
+}
+
+/* Keep page content clear of the fixed bottom navigation on phones. */
+@media (max-width: 1023px) {
+  html body:not(#nv-aurora):not(#nv-ref) .nanivio-app main[data-nanivio-page]:not([data-nanivio-page="call"]) { padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
+}
+
+/* Chat: direct NV Chat panel and conversation filter tabs. */
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark .nv-chat-page [class*="from-[#0d1b2a]"] {
+  background: #fff !important; border-color: #dce5fb !important; box-shadow: 0 16px 38px rgba(36,76,160,.10) !important;
+}
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark .nv-chat-page [class*="from-[#0d1b2a]"] :is(h2,h3,h4,label,.text-white) { color: #17205f !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark .nv-chat-page [class*="from-[#0d1b2a]"] :is(p,small,[class*="text-slate-3"],[class*="text-slate-4"]) { color: #5b6690 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark .nv-chat-page [class*="from-[#0d1b2a]"] input { color: #17205f !important; background: #f8faff !important; border-color: #c9d8fb !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark :is(main, .nv-chat-page) [class*="text-emerald-400"]:not(.nv-call-page *, .nv-dialer-keypad *, [class*="from-"] *, button[class*="bg-emerald-5"]) { color: #0758e8 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark .nv-chat-page button[class*="bg-slate-800"][class*="text-emerald-400"] { background: #fff !important; color: #0649ed !important; box-shadow: 0 2px 8px rgba(36,76,160,.12) !important; }
+
+/* Outline buttons from the former dark panels (e.g. Malvi Reset workspace). */
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark main button[class*="border-white/[.1"]:not(.nv-call-page *, .nv-dialer-keypad *) { background: #fff !important; color: #17205f !important; border-color: #c9d8fb !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark .nv-neon-hero .home-profile-avatar span { color: #0649ed !important; }
+
+/* ===== Mockup alignment: welcome / sign-in ===== */
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-welcome-copy { text-align: center; margin: .25rem auto 0; max-width: 30rem; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-welcome-copy h1 {
+  color: #11145f !important; font-size: clamp(1.7rem, 6.4vw, 2.35rem) !important; line-height: 1.12 !important; font-weight: 800 !important; letter-spacing: -.02em !important;
+}
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-welcome-copy h1 span {
+  display: block; background: linear-gradient(90deg,#0a6cf2,#2f54ff 60%,#6d3ee8); -webkit-background-clip: text; background-clip: text; color: transparent !important;
+}
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-welcome-copy p { color: #26305f !important; font-size: .98rem !important; margin-top: .55rem !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-welcome-copy p strong { color: #6d3ee8 !important; font-weight: 700; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-visual {
+  background:
+    radial-gradient(circle at 78% 30%, rgba(120,180,255,.55), transparent 42%),
+    radial-gradient(circle at 20% 90%, rgba(160,125,255,.35), transparent 45%),
+    linear-gradient(160deg,#eaf3ff 0%,#dbe8ff 55%,#e8e1ff 100%) !important;
+  border: 1px solid #d3e0fb !important; border-radius: 26px !important; box-shadow: 0 18px 44px rgba(36,76,160,.14) !important;
+}
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-entry-actions { display: grid; gap: .7rem; margin: 0 auto 1rem; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-entry-actions button {
+  display: flex; align-items: center; justify-content: center; gap: .6rem; min-height: 54px; border-radius: 999px;
+  font-size: 1.08rem; font-weight: 700; color: #0649ed !important; background: #fff !important; border: 2px solid #0a6cf2 !important;
+  box-shadow: 0 6px 18px rgba(10,108,242,.10); transition: transform .15s ease, box-shadow .15s ease;
+}
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-entry-actions button.is-active {
+  color: #fff !important; border-color: transparent !important; background: linear-gradient(115deg,#0a6cf2,#0649ed 70%,#4c3fe0) !important; box-shadow: 0 12px 28px rgba(6,73,237,.30);
+}
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-entry-actions button:hover { transform: translateY(-1px); }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-entry-actions button:focus-visible { outline: 3px solid #8fb8ff; outline-offset: 3px; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-tagline {
+  margin: 1.25rem auto .5rem; text-align: center; font-style: italic; font-weight: 600; font-size: .9rem; color: #0649ed; z-index: 10; position: relative;
+}
+@media (prefers-reduced-motion: reduce) {
+  html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-entry-actions button { transition: none; }
+  html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-entry-actions button:hover { transform: none; }
+}
+
+/* ===== Mockup alignment: verification ===== */
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-whatsapp-channel {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: .75rem; row-gap: .1rem;
+  padding: .9rem 1rem; border-radius: 18px; background: #eafaf0 !important; border: 1px solid #bfe9cf !important; color: #11145f !important;
+}
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-whatsapp-channel > span:first-child { grid-column: 1 / -1; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5b6690 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-whatsapp-channel .auth-whatsapp-mark {
+  font-size: 1.05rem; font-weight: 800; color: #11145f !important; display: inline-flex; align-items: center; gap: .55rem;
+}
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-whatsapp-channel .auth-whatsapp-mark::before {
+  content: ""; width: 34px; height: 34px; border-radius: 50%; background: #25d366; flex: none;
+  box-shadow: inset 0 0 0 7px #25d366, inset 0 0 0 9px #fff; 
+}
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-whatsapp-channel .auth-channel-status { justify-self: end; font-size: .78rem; font-weight: 700; color: #138a4a !important; background: #fff; border: 1px solid #bfe9cf; border-radius: 999px; padding: .2rem .6rem; }
+
+/* ===== Mockup alignment: active call (stays dark) ===== */
+html body:not(#nv-aurora):not(#nv-ref) .nv-call-page { background: radial-gradient(ellipse at 50% 0%, #1b2440 0%, #0b0f1c 70%) !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-call-page [class*="bg-[#111814]/95"] {
+  background: linear-gradient(180deg, rgba(8,10,20,.0), rgba(8,10,20,.72)) !important; border-color: transparent !important; box-shadow: none !important; backdrop-filter: blur(6px);
+}
+html body:not(#nv-aurora):not(#nv-ref) .nv-call-page :is(.nv-orb-cyan, .nv-orb-violet),
+html body:not(#nv-aurora):not(#nv-ref) .nv-call-page [class*="bg-[#111814]/95"] button.rounded-full:not(.nv-orb-end) {
+  width: 56px !important; height: 56px !important; border-radius: 999px !important; color: #fff !important;
+  background: rgba(255,255,255,.16) !important; border: 1px solid rgba(255,255,255,.22) !important; box-shadow: 0 6px 18px rgba(0,0,0,.35) !important;
+}
+html body:not(#nv-aurora):not(#nv-ref) .nv-call-page :is(.nv-orb-cyan, .nv-orb-violet).is-off { background: #fff !important; color: #11145f !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-call-page .nv-orb-end {
+  width: 64px !important; height: 64px !important; border-radius: 999px !important; color: #fff !important;
+  background: #ef2b3a !important; border: 0 !important; box-shadow: 0 10px 26px rgba(239,43,58,.45) !important;
+}
+html body:not(#nv-aurora):not(#nv-ref) .nv-call-page [class*="bg-[#111814]/95"] span { display: block !important; color: rgba(255,255,255,.92) !important; font-size: 11px !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-call-page [class*="bg-[#18211c]"][class*="border-t"] {
+  margin: 0 .75rem .5rem; border-radius: 22px; border: 1px solid rgba(74,222,128,.55) !important;
+  background: linear-gradient(120deg, rgba(22,163,74,.85), rgba(21,128,61,.78)) !important; box-shadow: 0 10px 30px rgba(22,163,74,.30);
+}
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark .home-text-link { color: #0758e8 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark .nv-chat-page [class*="from-[#0d1b2a]"] [class*="text-emerald-400"] { color: #0758e8 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-theme-dark .nv-chat-page [class*="from-[#0d1b2a]"] [class*="bg-emerald-500/20"] { background: #eaf2ff !important; }
+
+/* Mockup welcome layout: brand + headline, then Sign Up / Log In, then the form, then the tagline. */
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-brand { grid-column: 1 !important; grid-row: 1 / span 3 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-entry-actions { grid-column: 2; grid-row: 1; align-self: end; width: 100% !important; max-width: 520px !important; margin: 0 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-panel { grid-row: 2 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-tagline { grid-column: 1 / -1; grid-row: 4; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-welcome-copy { order: 2 !important; text-align: center !important; margin: .4rem auto 0 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-welcome-copy h1 span { display: block !important; color: #0a6cf2 !important; background: none !important; -webkit-text-fill-color: currentColor; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-welcome-copy h1 { color: #11145f !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-visual { order: 3 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-conversation-preview { display: flex !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-preview-message { color: #11145f !important; background: rgba(255,255,255,.92) !important; border: 1px solid #dce5fb !important; border-radius: 18px !important; box-shadow: 0 6px 16px rgba(36,76,160,.10) !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-preview-message-out { color: #fff !important; background: linear-gradient(115deg,#0a6cf2,#0649ed) !important; border-color: transparent !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-preview-language { color: #6d3ee8 !important; font-weight: 800 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-preview-person strong { color: #11145f !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-preview-person small { color: #5b6690 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-visual-footer, html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-visual-topline { color: #26305f !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-panel [class*="bg-slate-9"]:not(button), html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-panel [class*="bg-[#0"]:not(button), html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-panel [class*="bg-[#1"]:not(button) { background: #f4f7ff !important; color: #17205f !important; border-color: #c9d8fb !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-panel [class*="bg-slate-9"] * { color: inherit; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-panel button[aria-haspopup], html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-panel button[aria-haspopup] * { color: #17205f !important; background-color: #fff !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth .auth-whatsapp-channel .auth-whatsapp-mark { background: transparent !important; color: #11145f !important; padding: 0 !important; }
+@media (max-width: 900px) {
+  html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-brand { grid-column: 1 !important; grid-row: 1 !important; }
+  html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-entry-actions { grid-column: 1; grid-row: 2; }
+  html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-panel { grid-column: 1 !important; grid-row: 3 !important; }
+  html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-tagline { grid-column: 1; grid-row: 4; }
+}
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury p.auth-tagline { display: block !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-panel button[class*="bg-slate-950"] { background: #fff !important; color: #17205f !important; border-color: #c9d8fb !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-panel button[class*="bg-slate-950"] * { color: #17205f !important; }
+html body:not(#nv-aurora):not(#nv-ref) :is(.nv-theme-dark, .nanivio-auth) :is(.nanivio-wordmark, .nanivio-wordmark + span):not(.nv-call-page *) { -webkit-text-fill-color: transparent !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-panel form > div[class~="bg-emerald-50"] { background: #eef3ff !important; border-color: #c9d8fb !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-panel form > div[class~="bg-emerald-50"] [class*="text-emerald"] { color: #0649ed !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-panel form > div[class~="bg-emerald-50"] [class*="bg-emerald-500/20"] { background: #dbe7ff !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury p.auth-tagline { color: #0649ed !important; font-style: italic !important; font-weight: 600 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-panel form > div[class~="bg-emerald-50"] > span:last-child,
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-panel form > div[class~="bg-emerald-50"] > :last-child:not(:first-child) { color: #0649ed !important; background: #fff !important; border: 1px solid #c9d8fb !important; }
+@media (min-width: 901px) {
+  html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury { grid-template-rows: auto auto auto !important; align-content: center !important; row-gap: 1rem !important; }
+  html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-entry-actions { align-self: end !important; display: grid; grid-template-columns: 1fr 1fr; }
+  html body:not(#nv-aurora):not(#nv-ref) .nanivio-auth.auth-luxury .auth-panel { align-self: start !important; }
+}

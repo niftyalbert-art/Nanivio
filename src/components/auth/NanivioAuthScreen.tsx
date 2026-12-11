@@ -17,6 +17,7 @@ import {
   HelpCircle,
   Car,
   X,
+  UserRound, LogIn,
 } from 'lucide-react';
 import { PasswordRecoveryError, requestPasswordReset } from '../../lib/passwordRecovery';
 import { useNanivio } from '../../context/NanivioContext';
@@ -518,6 +519,10 @@ const handleAdminSignIn = async (e: React.FormEvent) => {
         <div className="auth-wordmark pt-1 flex justify-center">
           <NanivioLogo size="lg" className="auth-official-logo" />
         </div>
+        <div className="auth-welcome-copy">
+          <h1>A Global Conversation <span>Without Borders</span></h1>
+          <p>Call and chat in any language with our smart <strong>Langpretation</strong> technology.</p>
+        </div>
         <div className="auth-visual" aria-label="A preview of a multilingual conversation">
           <div className="auth-visual-topline">
             <span className="auth-visual-kicker">GLOBAL COMMUNICATION</span>
@@ -538,11 +543,22 @@ const handleAdminSignIn = async (e: React.FormEvent) => {
           </div>
           <div className="auth-visual-footer"><span>Conversations without borders.</span><span className="auth-footer-mark">N.</span></div>
         </div>
-        <div className="auth-welcome-copy">
-          <h1>One app. Conversations without borders.</h1>
-          <p>Connect, call and chat naturally with people around the world.</p>
-        </div>
       </div>
+
+      {activeTab !== 'admin' && (
+        <div className="auth-entry-actions w-full max-w-xl mx-auto z-10" role="group" aria-label="Choose how to continue">
+          <button type="button" id="auth-entry-signup" aria-pressed={activeTab !== 'signin'}
+            className={activeTab !== 'signin' ? 'is-active' : ''}
+            onClick={() => { if (activeTab === 'signin') setActiveTab('personal'); }}>
+            <UserRound className="w-5 h-5" aria-hidden="true" /> Sign Up
+          </button>
+          <button type="button" id="auth-entry-login" aria-pressed={activeTab === 'signin'}
+            className={activeTab === 'signin' ? 'is-active' : ''}
+            onClick={() => setActiveTab('signin')}>
+            <LogIn className="w-5 h-5" aria-hidden="true" /> Log In
+          </button>
+        </div>
+      )}
 
       {/* Main Authentication Card */}
       <div className="auth-panel w-full max-w-xl mx-auto bg-white border border-[#e0ebe2] rounded-[28px] p-5 sm:p-8 shadow-[0_22px_70px_rgba(28,82,50,0.10)] z-10 space-y-6">
@@ -1769,6 +1785,8 @@ const handleAdminSignIn = async (e: React.FormEvent) => {
           </div>
         )}
       </div>
+
+      <p className="auth-tagline">Bridging People. Building a Connected World.</p>
 
       {/* Account Recovery Drawer Modal */}
       <AnimatePresence>
