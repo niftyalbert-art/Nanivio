@@ -36,6 +36,7 @@ import { getAccountText } from '../../i18n/authTranslations';
 import { billingNumber, formatBillingAmount, communicationCreditBalance, billingHistoryDisplay } from '../../lib/billingPresentation';
 import { AccountHomeSections } from '../home/AccountHomeSections';
 import { NanivioOfficialCard } from '../common/NanivioOfficialCard';
+import { ProfileDashboard } from './ProfileDashboard';
 
 export const AccountView: React.FC = () => {
   const {
@@ -195,136 +196,16 @@ export const AccountView: React.FC = () => {
         </div>
       )}
 
-      {/* ------------------------------------------------------------- */}
-      {/* SECTION 1: GLOBAL NV IDENTITY & PROFILE CARD */}
-      {/* ------------------------------------------------------------- */}
-      <div className="nv-account-hero nv-glass-card rounded-3xl p-4 sm:p-6 lg:p-8 shadow-2xl space-y-5">
-        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-5 lg:gap-6 min-w-0">
-          <div className="flex items-start gap-3 sm:gap-4 min-w-0 w-full lg:w-auto">
-            <div className="relative">
-              <div className="nv-ring-avatar w-20 h-20 rounded-full overflow-hidden flex items-center justify-center">
-                {currentUser.avatar ? (
-                  <img
-                    src={currentUser.avatar}
-                    alt={currentUser.name}
-                    className="w-full h-full object-cover"
-                    referrerPolicy="no-referrer"
-                  />
-                ) : (
-                  <span className="text-2xl font-bold font-mono text-emerald-400">
-                    {currentUser.initials || currentUser.name?.slice(0, 2).toUpperCase() || 'NV'}
-                  </span>
-                )}
-              </div>
-              <span className="absolute -bottom-1 -right-1 text-base bg-slate-950 rounded-full px-1 border border-slate-800 shadow-md">
-                {appLangInfo.flag}
-              </span>
-            </div>
-
-            <div className="space-y-1 min-w-0 flex-1">
-              <div className="flex flex-col gap-2 min-w-0">
-                <div className="flex flex-wrap items-center gap-2 min-w-0">
-                  <h2 className="text-lg sm:text-2xl font-extrabold text-white tracking-tight break-words">{currentUser.name}</h2>
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold border uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border-emerald-500/40">
-                  {role === 'ADMIN' ? 'Administrator' : 'Global Member'}
-                </span>
-                  {verificationStatus && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold flex items-center gap-1 border bg-emerald-950/80 text-emerald-300 border-emerald-500/50">
-                      <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                      <span>{verificationStatus}</span>
-                    </span>
-                  )}
-              </div>
-
-              <p className="text-xs text-slate-400 break-words">
-                {[currentUser.email, currentUser.phoneNumber].filter(Boolean).join(' • ') || 'No contact details added'}
-              </p>
-
-              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 pt-2 text-xs min-w-0">
-                <div className="flex flex-col sm:flex-row sm:items-center gap-2 px-3 py-2 rounded-xl bg-slate-900 border border-emerald-500/40 text-xs shadow-inner w-full sm:w-auto min-w-0">
-                  <Globe className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                  <span className="text-[11px] text-slate-400 font-medium shrink-0">Interface:</span>
-                  <select
-                    id="select-account-interface-language"
-                    value={appLanguage || 'en'}
-                    onChange={(e) => {
-                      const newCode = e.target.value;
-                      setAppLanguage(newCode);
-                      setMyLanguage(newCode as any);
-                    }}
-                    className="bg-transparent text-emerald-300 font-bold text-xs border-none outline-none cursor-pointer pr-1 min-w-0 w-full sm:w-auto max-w-full"
-                  >
-                    {getAllLanguages()
-                      .filter((l) => l.ui)
-                      .map((l) => (
-                        <option key={l.code} value={l.code} className="bg-slate-900 text-white">
-                          {l.flag} {l.name}
-                        </option>
-                      ))}
-                  </select>
-                </div>
-
-                <button
-                  onClick={() => setIsLanguageModalOpen(true)}
-                  className="text-xs text-emerald-400 hover:text-emerald-300 underline font-semibold px-1 cursor-pointer text-left sm:text-center shrink-0"
-                >
-                  Configure Languages
-                </button>
-              </div>
-            </div>
-            </div>
-          </div>
-
-          {/* NV Number Card */}
-          <div className="flex flex-col items-stretch gap-3 w-full lg:w-auto">
-            <div className="bg-slate-950/90 border border-emerald-500/40 rounded-2xl p-3.5 px-4 shadow-lg flex items-center justify-between gap-3 w-full min-w-0 lg:w-auto">
-              <div className="space-y-0.5">
-                <div className="text-[10px] text-slate-400 font-mono flex items-center gap-1">
-                  <Fingerprint className="w-3 h-3 text-emerald-400" />
-                  <span>Your NV Number</span>
-                </div>
-                <div className="text-base font-black font-mono text-emerald-300 tracking-wider">
-                  {nvId || 'Not assigned'}
-                </div>
-              </div>
-
-              <button
-                onClick={handleCopyNvId}
-                disabled={!nvId}
-                className="px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs font-bold border border-emerald-500/40 transition-all flex items-center gap-1 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {copiedId ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copiedId ? 'Copied' : 'Copy'}</span>
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch gap-2 w-full lg:w-auto">
-              <PWAInstallButton compact={false} />
-              <button
-                onClick={() => setIsEditProfileModalOpen(true)}
-                className="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 cursor-pointer"
-              >
-                Edit Profile
-              </button>
-              <button
-                onClick={() => setIsSettingsModalOpen(true)}
-                className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer"
-                title="Settings"
-              >
-                <Settings className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => signOut()}
-                className="p-2.5 rounded-xl bg-red-950/40 hover:bg-red-900/60 text-red-300 border border-red-500/40 cursor-pointer"
-                title="Sign Out"
-              >
-                <LogOut className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
+      <ProfileDashboard
+        langpretationLabel={meterReady ? displayMinutes(remainingMinutes) : 'Unavailable'}
+        creditLabel={balanceAvailable ? `GH₵ ${availableServiceValue.toFixed(2)}` : 'Unavailable'}
+        planName={sub?.planName || (meterReady ? meter.planName : undefined)}
+        planActive={isSubscribed || sub?.status === 'ACTIVE' || sub?.status === 'TRIAL'}
+        renewalAt={sub?.currentPeriodEnd || sub?.nextBillingAt}
+        appLanguageName={appLangInfo.name}
+        nvId={nvId}
+      />
+      <div className="nv-pd-install"><PWAInstallButton compact={false} /></div>
       <NanivioOfficialCard />
 
       {/* ------------------------------------------------------------- */}
