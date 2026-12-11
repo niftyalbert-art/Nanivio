@@ -526,14 +526,14 @@ const handleAdminSignIn = async (e: React.FormEvent) => {
           </div>
           <div className="auth-welcome-copy">
             <h1 id="auth-landing-title">A Global Conversation <span>Without Borders</span></h1>
-            <p>Call and chat in any language with our smart <strong>Langpretation</strong> technology.</p>
+            <p>Call and chat in any language.</p>
           </div>
           <img
             className="auth-landing-hero"
             src="/brand/nanivio-landing-hero.webp"
             alt="A smiling Nanivio user presenting a glowing globe"
-            width={720}
-            height={584}
+            width={960}
+            height={796}
             loading="eager"
             decoding="async"
           />
@@ -565,7 +565,7 @@ const handleAdminSignIn = async (e: React.FormEvent) => {
         </div>
         <div className="auth-welcome-copy">
           <h1>A Global Conversation <span>Without Borders</span></h1>
-          <p>Call and chat in any language with our smart <strong>Langpretation</strong> technology.</p>
+          <p>Call and chat in any language.</p>
         </div>
         <div className="auth-visual" aria-label="A preview of a multilingual conversation">
           <div className="auth-visual-topline">
