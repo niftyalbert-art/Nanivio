@@ -1409,3 +1409,16 @@ html body:not(#nv-aurora):not(#nv-ref) .nanivio-app .nv-pd-tile strong { font-si
 html body:not(#nv-aurora):not(#nv-ref) .nanivio-app .nv-pd-tile small { font-size: 12px; color: var(--pd-muted) !important; }
 html body:not(#nv-aurora):not(#nv-ref) .nanivio-app .nv-pd-install:empty { display: none; }
 html body:not(#nv-aurora):not(#nv-ref) .nanivio-app .nv-pd-card > header { position: static !important; background: transparent !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; padding: 0 !important; }
+@media (max-width: 639px) {
+  html body:not(#nv-aurora):not(#nv-ref) .nanivio-app .nv-pd-stat { padding: 12px; gap: 10px; }
+  html body:not(#nv-aurora):not(#nv-ref) .nanivio-app .nv-pd-stat-icon { width: 42px; height: 42px; }
+  html body:not(#nv-aurora):not(#nv-ref) .nanivio-app .nv-pd-stat-icon svg { width: 21px; height: 21px; }
+  html body:not(#nv-aurora):not(#nv-ref) .nanivio-app .nv-pd-stat-text strong { font-size: 17px; white-space: normal; overflow: visible; line-height: 1.15; }
+  html body:not(#nv-aurora):not(#nv-ref) .nanivio-app .nv-pd-stat-text small { font-size: 12px; }
+  html body:not(#nv-aurora):not(#nv-ref) .nanivio-app .nv-pd-info dl > div { grid-template-columns: 128px minmax(0,1fr); }
+  html body:not(#nv-aurora):not(#nv-ref) .nanivio-app .nv-pd-info dt { font-size: 13px; gap: 8px; }
+  html body:not(#nv-aurora):not(#nv-ref) .nanivio-app .nv-pd-info dd { font-size: 14px; word-break: break-all; }
+  html body:not(#nv-aurora):not(#nv-ref) .nanivio-app .nv-pd-card > header h2 { font-size: 19px; }
+  html body:not(#nv-aurora):not(#nv-ref) .nanivio-app .nv-pd-sub h2 { font-size: 20px; }
+  html body:not(#nv-aurora):not(#nv-ref) .nanivio-app .nv-pd-sub-head p { font-size: 17px; }
+}
