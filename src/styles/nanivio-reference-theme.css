@@ -1160,3 +1160,28 @@ html body:not(#nv-aurora):not(#nv-ref) .nanivio-app main[data-nanivio-page="bill
 html body:not(#nv-aurora):not(#nv-ref) .nanivio-app main[data-nanivio-page="billing"] :is([class*="from-slate-9"], [class*="from-[#10251f]"], [class*="from-emerald-950"], [class*="from-[#0"]):not(button) :is(h2, h3, h4, strong, p, span, small, label, div):not(button, button *, [class*="rounded-full"], [class*="rounded-full"] *) { color: #17205f !important; }
 html body:not(#nv-aurora):not(#nv-ref) .nanivio-app main[data-nanivio-page="billing"] :is([class*="from-slate-9"], [class*="from-[#10251f]"], [class*="from-emerald-950"], [class*="from-[#0"]):not(button) :is(p, small)[class*="text-slate"] { color: #5b6690 !important; }
 html body:not(#nv-aurora):not(#nv-ref) .nanivio-app main[data-nanivio-page="billing"] :is([class*="from-slate-9"], [class*="from-[#10251f]"], [class*="from-emerald-950"], [class*="from-[#0"]):not(button) :is([class*="bg-slate-9"], [class*="bg-emerald-950"], [class*="bg-black"]) { background: #f6f8ff !important; border-color: #dce5fb !important; }
+/* ===== WhatsApp-style audio and video call screen ===== */
+html body:not(#nv-aurora):not(#nv-ref) .nv-call-page { background: linear-gradient(180deg,#1d5047 0%,#123d36 42%,#0a2420 100%) !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-call-page :is([class*="bg-[#111814]"]:not([class*="bg-[#111814]/95"]), [class*="bg-[#18211c]"]:not([class*="border-t"]), [class*="bg-[#070b14]"]) { background: transparent !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-call-page [class*="from-black/90"] { background: linear-gradient(180deg, rgba(0,0,0,.28), transparent) !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-call-page [class*="bg-[#111814]/95"] { gap: 14px !important; max-width: 420px !important; padding: 16px 18px !important; border-radius: 30px !important; background: rgba(6,24,21,.55) !important; border: 0 !important; box-shadow: 0 -4px 24px rgba(0,0,0,.18) !important; backdrop-filter: blur(14px); }
+html body:not(#nv-aurora):not(#nv-ref) .nv-call-page [class*="bg-[#111814]/95"] span:not(button span):not(button *) { display: none !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-call-page :is(.nv-orb-cyan, .nv-orb-violet),
+html body:not(#nv-aurora):not(#nv-ref) .nv-call-page [class*="bg-[#111814]/95"] button.rounded-full:not(.nv-orb-end) { width: 54px !important; height: 54px !important; color: #fff !important; background: rgba(255,255,255,.16) !important; border: 0 !important; box-shadow: none !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-call-page :is(.nv-orb-cyan, .nv-orb-violet).is-off,
+html body:not(#nv-aurora):not(#nv-ref) .nv-call-page .nv-orb:not(.nv-orb-end)[aria-pressed="true"] { background: #fff !important; color: #0b2a25 !important; border: 0 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-call-page :is(.nv-orb-cyan, .nv-orb-violet).is-off svg { color: #0b2a25 !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-call-page .nv-orb-end { width: 54px !important; height: 54px !important; background: #ea0038 !important; box-shadow: 0 8px 20px rgba(234,0,56,.35) !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-call-page [class*="bg-[#18211c]"][class*="border-t"] { background: rgba(6,24,21,.55) !important; border: 1px solid rgba(255,255,255,.12) !important; box-shadow: none !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-call-page .nv-wa-peer-avatar { box-shadow: 0 0 0 10px rgba(255,255,255,.06); transition: box-shadow .3s ease; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-call-page .nv-wa-peer-avatar.is-speaking { box-shadow: 0 0 0 10px rgba(37,211,102,.28); }
+html body:not(#nv-aurora):not(#nv-ref) .nv-call-page .nv-wa-peer ~ .nv-wa-hud { display: none !important; }
+@media (prefers-reduced-motion: reduce) { html body:not(#nv-aurora):not(#nv-ref) .nv-call-page .nv-wa-peer-avatar { transition: none; } }
+/* Draggable Malvi launcher */
+html body:not(#nv-aurora):not(#nv-ref) .nv-malvi-launcher { -webkit-user-select: none; user-select: none; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-call-page .nv-wa-stage { background: transparent !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-call-page .nv-wa-stage.is-audio #video-call-pip-window { display: none !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-call-page .nv-wa-stage .nv-wa-peer-avatar { background: rgba(255,255,255,.18) !important; color: #fff !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-call-page .nv-wa-stage .nv-wa-peer-name { max-width: 100%; overflow-wrap: anywhere; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-call-page [class*="bg-[#1d2822]"]:is([role="status"], button) { background: rgba(255,255,255,.14) !important; border-color: rgba(255,255,255,.18) !important; color: #fff !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nv-call-page .nv-wa-stage:not(.is-audio) .nv-wa-peer { justify-content: center !important; padding-top: 0 !important; }

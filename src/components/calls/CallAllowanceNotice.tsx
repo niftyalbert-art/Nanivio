@@ -28,13 +28,13 @@ export const CallAllowanceNotice: React.FC = () => {
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
         <div className="min-w-0 flex-1">
           <p className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
-            {callBillingNotice.subscriptionRequired ? 'Plan required' : 'Call allowance'}
+            {callBillingNotice.subscriptionRequired ? 'Plan required' : 'Langpretation allowance'}
           </p>
           <p className="text-xs font-semibold leading-relaxed">
             {callBillingNotice.message}
           </p>
           <p className="mt-1 text-[11px] leading-relaxed text-amber-100/70">
-            Ordinary chat is free, and receiving calls does not use your plan minutes.
+            Ordinary calls, chat and voice notes stay free. Only Langpretation uses your allowance.
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <button
