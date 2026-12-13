@@ -1,8 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { getServerSupabase } from './supabaseServer.ts';
 import { AssistantError } from './assistant/redisStore.ts';
+import { hasComplimentaryAccess } from './complimentaryAccess.ts';
 
 export async function planUsageCommand(name: 'nanivio_paid_search' | 'nanivio_plan_storage', action: string, payload: Record<string, unknown>) {
+  if (name === 'nanivio_paid_search' && (action === 'RESERVE' || action === 'SETTLE') && await hasComplimentaryAccess(payload.userId)) {
+    return action === 'RESERVE' ? { success: true, reserved: 4, legacy: true } : { success: true, chargedQueries: 0, legacy: true };
+  }
   const db = getServerSupabase();
   if (!db) throw new AssistantError(503, 'PLAN_METER_UNAVAILABLE', 'Plan usage could not be confirmed. No new paid work was started.');
   const { data, error } = await db.rpc(name, { action, payload }).abortSignal(AbortSignal.timeout(8000));

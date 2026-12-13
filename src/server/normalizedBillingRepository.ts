@@ -2,6 +2,37 @@ import crypto from 'crypto';
 import { getServerSupabase } from './supabaseServer';
 import { communicationAccess } from './communicationAccess.ts';
 import { buildCommunicationMeter } from './langpretationMeter.ts';
+import { COMPLIMENTARY_SECONDS, complimentaryPeriod, hasComplimentaryAccess } from './complimentaryAccess.ts';
+import { MALVI_CAPABILITIES } from '../lib/malviCapabilities';
+
+const COMPLIMENTARY_MINUTES = COMPLIMENTARY_SECONDS / 60;
+const COMPLIMENTARY_PLAN_NAME = 'Super Admin complimentary access';
+function complimentaryCommunicationSubscription(userId: string) {
+  const { start, end } = complimentaryPeriod();
+  return {
+    id: `complimentary_${userId}`, userId, planId: 'complimentary_super_admin', tier: 'langpretation_pro',
+    planName: COMPLIMENTARY_PLAN_NAME, billingCycle: 'ANNUAL' as const, status: 'ACTIVE' as const, startedAt: start,
+    currentPeriodStart: start, currentPeriodEnd: end, nextBillingAt: end, autoRenew: false, pricePaid: 0, currency: 'USD',
+    langpretationMinutesQuota: COMPLIMENTARY_MINUTES, langpretationMinutesUsed: 0, langpretationMinutesRemaining: COMPLIMENTARY_MINUTES,
+    voiceMinutesQuota: COMPLIMENTARY_MINUTES, voiceMinutesUsed: 0, malviUnitsQuota: COMPLIMENTARY_MINUTES, malviUnitsUsed: 0,
+    complimentary: true,
+  };
+}
+function complimentaryMalviSubscription(userId: string) {
+  const { start, end } = complimentaryPeriod();
+  return {
+    id: `complimentary_${userId}`, userId, planId: 'complimentary_super_admin', tier: 'malvi_business', planName: COMPLIMENTARY_PLAN_NAME,
+    billingCycle: 'ANNUAL' as const, status: 'ACTIVE' as const, startedAt: start, currentPeriodStart: start, currentPeriodEnd: end, nextBillingAt: end,
+    pricePaid: 0, currency: 'USD', purchasedCapabilities: [...MALVI_CAPABILITIES.malvi_business] as string[] | null,
+    subscriptionVideoMinutesAllowed: COMPLIMENTARY_MINUTES, subscriptionVoiceMinutesAllowed: COMPLIMENTARY_MINUTES,
+    videoMinutesAllowed: COMPLIMENTARY_MINUTES, videoMinutesUsed: 0, videoMinutesRemaining: COMPLIMENTARY_MINUTES,
+    voiceMinutesAllowed: COMPLIMENTARY_MINUTES, voiceMinutesUsed: 0, voiceMinutesRemaining: COMPLIMENTARY_MINUTES,
+    autoRenew: false, complimentary: true,
+  };
+}
+const complimentaryMalviCredit = (userId: string) => ({
+  user_id: userId, credit_balance: COMPLIMENTARY_MINUTES, voiceAddonMinutes: 0, avatarAddonMinutes: 0, complimentary: true,
+});
 
 function db() {
   const client = getServerSupabase();
@@ -59,6 +90,7 @@ export async function activatePaystackSubscriptionPersistent(payload: Record<str
 
 export async function recordLangpretationUsagePersistent(payload: Record<string, unknown>) {
   if (!normalizedBillingEnabled()) throw new Error('Normalized billing database is not configured.');
+  if (await hasComplimentaryAccess(payload.userId)) return { success: true, complimentary: true, remainingAllowance: COMPLIMENTARY_MINUTES, minutesUsed: 0 } as any;
   const request = { ...payload, eventId: payload.eventId || `use_${crypto.randomUUID()}` };
   const { data, error } = await db().rpc('nanivio_langpretation_usage', { payload: request });
   if (error) throw new Error(`Langpretation usage recording failed: ${error.message}`);
@@ -83,6 +115,7 @@ export async function getPersistentWallet(userId: string, accountType: string, c
 }
 
 export async function getPersistentSubscription(userId: string) {
+  if (await hasComplimentaryAccess(userId)) return complimentaryCommunicationSubscription(userId);
   await refreshBalancedTerms(userId);
   const database = db();
   const { data: active, error: activeError } = await database
@@ -230,6 +263,7 @@ export async function getPersistentUsageMeter(userId:string, subscription?: Awai
   return buildCommunicationMeter(userId, access, currentSubscription, Date.now(), trialSeconds / 60);
 }
 export async function getPersistentMalviSubscription(userId:string){
+  if (await hasComplimentaryAccess(userId)) return complimentaryMalviSubscription(userId);
   await refreshBalancedTerms(userId);
   const database=db(),now=new Date().toISOString();
   const current=await database.from('nanivio_malvi_subscriptions').select('*').eq('user_id',userId)
@@ -280,6 +314,7 @@ export async function getPersistentMalviSubscription(userId:string){
 }
 
 export async function ensureMalviEntitlement(userId:string){
+  if (await hasComplimentaryAccess(userId)) return complimentaryMalviCredit(userId);
   let sub=await getPersistentMalviSubscription(userId);
   if(!sub){
     const now=new Date(); const end=new Date(now.getTime()+30*86400000);
@@ -304,6 +339,7 @@ export async function ensureMalviEntitlement(userId:string){
   return getMalviCreditAccount(userId);
 }
 export async function getMalviCreditAccount(userId:string){
+  if (await hasComplimentaryAccess(userId)) return complimentaryMalviCredit(userId);
   const dbx=db();
   const {data,error}=await dbx.from('malvi_credit_accounts').select('*').eq('user_id',userId).maybeSingle();
   if(error)throw new Error(error.message);
@@ -318,5 +354,5 @@ export async function getMalviCreditAccount(userId:string){
     avatarAddonMinutes:Number(packs?.remaining?.avatarSeconds||0)/60};
 }
 export async function creditMalviAccount(userId:string,amount:number,reference:string,source:string,creditType='MALVI_USAGE',metadata:any={}){if(!(amount>0))throw new Error('Credit amount must be positive.');const {data,error}=await db().rpc('nanivio_malvi_credit_command',{command_name:'CREDIT',payload:{userId,amount,reference,source,creditType,metadata}});if(error)throw new Error(error.message);return getMalviCreditAccount(userId);}
-export async function consumeMalviCredit(userId:string,amount:number,reference:string,source:string,creditType='MALVI_USAGE',metadata:any={}){if(!(amount>0))throw new Error('Usage amount must be positive.');const {data,error}=await db().rpc('nanivio_malvi_credit_command',{command_name:'DEBIT',payload:{userId,amount,reference,source,creditType,metadata}});if(error)throw new Error(error.message);return getMalviCreditAccount(userId);}
-export async function recordMalviUsagePersistent(userId:string,seconds:number,metadata:any={}){await ensureMalviEntitlement(userId);const credits=Math.max(0,Number((seconds/60).toFixed(6)));const ref=`malvi_usage_${crypto.randomUUID()}`;const account=await consumeMalviCredit(userId,credits,ref,'MALVI_USAGE','MALVI_MINUTES',metadata);const {error}=await db().from('nanivio_usage_events').insert({event_id:ref,user_id:userId,service:'MALVI_AI',session_id:metadata.sessionId||null,source_language:metadata.sourceLang||null,target_language:metadata.targetLang||null,provider:metadata.provider||'gemini',input_units:seconds,audio_seconds:seconds,credits_consumed:credits,status:'COMPLETED',metadata});if(error)throw new Error(error.message);return {success:true,creditsConsumed:credits,remainingCredit:Number(account.credit_balance)};}
+export async function consumeMalviCredit(userId:string,amount:number,reference:string,source:string,creditType='MALVI_USAGE',metadata:any={}){if(!(amount>0))throw new Error('Usage amount must be positive.');if(await hasComplimentaryAccess(userId))return complimentaryMalviCredit(userId);const {data,error}=await db().rpc('nanivio_malvi_credit_command',{command_name:'DEBIT',payload:{userId,amount,reference,source,creditType,metadata}});if(error)throw new Error(error.message);return getMalviCreditAccount(userId);}
+export async function recordMalviUsagePersistent(userId:string,seconds:number,metadata:any={}){if(await hasComplimentaryAccess(userId))return {success:true,creditsConsumed:0,remainingCredit:COMPLIMENTARY_MINUTES};await ensureMalviEntitlement(userId);const credits=Math.max(0,Number((seconds/60).toFixed(6)));const ref=`malvi_usage_${crypto.randomUUID()}`;const account=await consumeMalviCredit(userId,credits,ref,'MALVI_USAGE','MALVI_MINUTES',metadata);const {error}=await db().from('nanivio_usage_events').insert({event_id:ref,user_id:userId,service:'MALVI_AI',session_id:metadata.sessionId||null,source_language:metadata.sourceLang||null,target_language:metadata.targetLang||null,provider:metadata.provider||'gemini',input_units:seconds,audio_seconds:seconds,credits_consumed:credits,status:'COMPLETED',metadata});if(error)throw new Error(error.message);return {success:true,creditsConsumed:credits,remainingCredit:Number(account.credit_balance)};}

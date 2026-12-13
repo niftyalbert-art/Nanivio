@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { GoogleGenAI } from '@google/genai';
 import { getServerSupabase } from '../supabaseServer';
 import { generateAgoraRtcToken } from '../agoraService';
-import { liveUsage, claimMalviRequest } from './liveUsage';
+import { liveUsage, claimMalviRequest, complimentaryLiveLease, activeComplimentaryRoomLease } from './liveUsage';
 import { AssistantError } from './redisStore';
 import { getMalviLanguage } from '../../lib/malviLanguages';
 import type { BusinessRoom } from '../../types/malviBusiness';
@@ -16,11 +16,16 @@ export async function businessMediaLease(user: string, room: BusinessRoom, lease
   if (typeof leaseId !== 'string' || !leaseId.startsWith(`biz:${room.id}:`) || leaseId.length > 100) {
     throw new AssistantError(400, 'BUSINESS_LEASE_INVALID', 'Invalid meeting allowance.');
   }
-  const database = getServerSupabase();
-  if (!database) return unavailable();
-  const { data, error } = await database.from('nanivio_malvi_live_leases')
-    .select('lease_id,user_id,mode,ends_at,settled_at,started_at')
-    .eq('lease_id', leaseId).eq('user_id', room.ownerId).abortSignal(AbortSignal.timeout(5000)).maybeSingle();
+  const free = complimentaryLiveLease(leaseId);
+  const { data, error } = free
+    ? { data: free.user_id === room.ownerId ? free : null, error: null }
+    : await (async () => {
+      const database = getServerSupabase();
+      if (!database) return unavailable();
+      return database.from('nanivio_malvi_live_leases')
+        .select('lease_id,user_id,mode,ends_at,settled_at,started_at')
+        .eq('lease_id', leaseId).eq('user_id', room.ownerId).abortSignal(AbortSignal.timeout(5000)).maybeSingle();
+    })();
   if (error) return unavailable();
   if (!data || data.mode !== 'avatar' || (!allowSettled && (data.settled_at || Date.parse(data.ends_at) <= Date.now()))) {
     throw new AssistantError(402, 'BUSINESS_LEASE_EXPIRED', 'Your conference allowance has ended. Review Malvi billing before rejoining.');
@@ -41,7 +46,8 @@ export async function issueBusinessMedia(user: string, room: BusinessRoom, previ
   } else {
     const db = database();
     if (!db) return unavailable();
-    const existing = await db.from('nanivio_malvi_live_leases')
+    const free = activeComplimentaryRoomLease(room.ownerId, room.id);
+    const existing = free ? { data: free, error: null } : await db.from('nanivio_malvi_live_leases')
       .select('lease_id,ends_at').eq('user_id', room.ownerId)
       .like('lease_id', `biz:${room.id}:%`).is('settled_at', null)
       .gt('ends_at', new Date().toISOString()).order('ends_at', { ascending: false }).limit(1)
