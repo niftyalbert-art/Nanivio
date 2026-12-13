@@ -3,7 +3,31 @@ import { ensureMalviEntitlement } from '../normalizedBillingRepository.ts';
 import { AssistantError } from './redisStore.ts';
 import { hasComplimentaryAccess } from '../complimentaryAccess.ts';
 
-const complimentaryLeases = new Set<string>();
+type ComplimentaryLease = {
+  lease_id: string; user_id: string; mode: 'voice' | 'avatar'; started_at: string; ends_at: string; settled_at: string | null;
+};
+// Leases for complimentary (Super Admin) sessions never touch the billing ledger.
+const complimentaryLeases = new Map<string, ComplimentaryLease>();
+export function complimentaryLiveLease(id: unknown) {
+  return typeof id === 'string' ? complimentaryLeases.get(id) ?? null : null;
+}
+export function activeComplimentaryRoomLease(userId: string, roomId: string) {
+  const now = Date.now();
+  let best: ComplimentaryLease | null = null;
+  for (const lease of complimentaryLeases.values()) {
+    if (lease.user_id !== userId || !lease.lease_id.startsWith(`biz:${roomId}:`) || lease.settled_at
+      || Date.parse(lease.ends_at) <= now) continue;
+    if (!best || lease.ends_at > best.ends_at) best = lease;
+  }
+  return best;
+}
+function addComplimentaryLease(user: string, id: string, mode: 'voice' | 'avatar') {
+  const now = Date.now();
+  for (const [key, lease] of complimentaryLeases) if (Date.parse(lease.ends_at) < now - 3_600_000) complimentaryLeases.delete(key);
+  complimentaryLeases.set(id, { lease_id: id, user_id: user, mode, started_at: new Date(now).toISOString(),
+    ends_at: new Date(now + 600_000).toISOString(), settled_at: null });
+  return 600;
+}
 
 export interface LiveUsage {
   reserve(user: string, id: string, mode: 'voice' | 'avatar'): Promise<number>;
@@ -37,7 +61,7 @@ export async function claimMalviRequest(user: string, kind: 'research' | 'analys
 
 export const liveUsage: LiveUsage = {
   async reserve(user, id, mode) {
-    if (await hasComplimentaryAccess(user)) { complimentaryLeases.add(id); return 600; }
+    if (await hasComplimentaryAccess(user)) return addComplimentaryLease(user, id, mode);
     // Existing purchased amounts and periods are authoritative, never current
     // catalogue prices or client-supplied counters.
     await ensureMalviEntitlement(user);
@@ -55,7 +79,8 @@ export const liveUsage: LiveUsage = {
     }
   },
   async finish(id, cancel = false) {
-    if (complimentaryLeases.delete(id)) return;
+    const free = complimentaryLeases.get(id);
+    if (free) { free.settled_at ??= new Date().toISOString(); return; }
     await command('nanivio_finish_malvi_live', { p_lease: id, p_cancel: cancel, p_reconcile: false });
   },
 };

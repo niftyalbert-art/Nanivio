@@ -70,6 +70,8 @@ import { requireMalviCapability } from "./src/server/assistant/planAccess.ts";
 import { malviInferenceQueue } from "./src/server/assistant/inferenceQueue.ts";
 import { createMalviTextDiagnostics } from "./src/server/assistant/textDiagnostics.ts";
 import { businessMediaLease } from "./src/server/assistant/businessMedia.ts";
+import { activeComplimentaryRoomLease } from "./src/server/assistant/liveUsage.ts";
+import { hasComplimentaryAccess } from "./src/server/complimentaryAccess.ts";
 import { liveAvatarService } from "./src/server/assistant/liveAvatarService.ts";
 import { endBusinessTranslation } from "./src/server/realtimeServer.ts";
 import { createMalviRuntimeRouter } from "./src/server/malviRuntimeLimits.ts";
@@ -2123,6 +2125,8 @@ async function saleCatalogue(input: Record<string, any>) {
 }
 async function requireBalancedBillingSetup(product: any, userId?: string) {
   if (!product?.billingTerms) return;
+  if (userId && await hasComplimentaryAccess(userId))
+    throw new Error('This account already has complimentary access to every feature. No payment was started.');
   const client = getServerSupabase();
   if (!client) throw new Error('Persistent billing setup is required before starting payment.');
   const { data, error } = await client.rpc('nanivio_balanced_billing_ready');
@@ -3977,7 +3981,8 @@ async function startServer() {
         if (target && target !== language) throw new PalabraError(409, 'Use the meeting listening language.');
         const db = getServerSupabase();
         if (!db) throw new PalabraError(503, 'Meeting allowance could not be confirmed.');
-        const lease = await db.from('nanivio_malvi_live_leases').select('lease_id,ends_at')
+        const freeLease = activeComplimentaryRoomLease(userId, room.id);
+        const lease = freeLease ? { data: freeLease, error: null } : await db.from('nanivio_malvi_live_leases').select('lease_id,ends_at')
           .eq('user_id', userId).like('lease_id', `biz:${room.id}:%`).is('settled_at', null)
           .gt('ends_at', new Date().toISOString()).limit(1).abortSignal(AbortSignal.timeout(5000)).maybeSingle();
         if (lease.error || !lease.data) throw new PalabraError(402, 'Join the meeting with available minutes before enabling Langpretation.');

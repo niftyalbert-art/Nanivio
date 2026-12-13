@@ -1,5 +1,6 @@
 import { getServerSupabase } from '../supabaseServer.ts';
 import { AssistantError } from './redisStore.ts';
+import { complimentaryLiveLease } from './liveUsage.ts';
 
 type Lease = {
   mode: 'voice' | 'avatar';
@@ -53,6 +54,11 @@ export async function readMalviLiveAllowance(
   userId: string, sessionId: string, mode: 'voice' | 'avatar', hardDeadline: number,
   options: { database?: ReturnType<typeof getServerSupabase>; now?: () => number } = {},
 ) {
+  const free = complimentaryLiveLease(sessionId);
+  if (free && free.user_id === userId) {
+    const now = (options.now ?? Date.now)();
+    return { remainingSeconds: Math.max(0, Math.floor((hardDeadline - now) / 1000)), serverNow: now };
+  }
   const database = options.database ?? getServerSupabase();
   if (!database) throw unavailable();
   async function row<T>(table: string, columns: string, key?: string, value?: string): Promise<T> {
