@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Users,
   Search,
@@ -55,6 +55,8 @@ export const AdminUserDirectory: React.FC = () => {
   const [grantNotes, setGrantNotes] = useState<string>('');
   const [grantSuccessMsg, setGrantSuccessMsg] = useState<string | null>(null);
   const [grantErrorMsg, setGrantErrorMsg] = useState<string | null>(null);
+  const grantRequestId = useRef('');
+  useEffect(() => { grantRequestId.current = crypto.randomUUID(); }, [subscriptionTargetUser, grantPlanType, customMinutes]);
 
   useEffect(() => {
     loadUsers();
@@ -134,7 +136,8 @@ export const AdminUserDirectory: React.FC = () => {
         grantPlanType,
         customMinutes,
         false,
-        grantNotes || `Admin granted ${grantPlanType} with ${customMinutes} Langpretation minutes`
+        grantNotes || `Admin granted ${grantPlanType} with ${customMinutes} Langpretation minutes`,
+        grantRequestId.current
       );
       setGrantSuccessMsg(res.message || 'Subscription updated successfully.');
       setTimeout(() => {
