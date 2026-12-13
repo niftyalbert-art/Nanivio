@@ -1305,7 +1305,7 @@ export const NanivioProvider: React.FC<{ children: React.ReactNode }> = ({ child
       const endsActiveCall = activeTranslationCall.current?.id === data.callId;
       if (!endsActiveCall && incomingCallRef.current?.callId !== data.callId) return;
       // An unanswered invitation can end while another call is live; leave that call's media alone.
-      const ownsMedia = endsActiveCall || !activeTranslationCall.current;
+      const ownsMedia = endsActiveCall || !activeTranslationCall.current || activeTranslationCall.current.status === 'ended';
       if (ownsMedia && callConnectTimerRef.current) {
         clearTimeout(callConnectTimerRef.current);
         callConnectTimerRef.current = null;
