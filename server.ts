@@ -698,39 +698,50 @@ app.post("/api/admin/users/status", requireAdmin, async (req, res) => {
 });
 
 // D2. Grant Subscription & Langpretation Time to User (Starting from Free Trial)
-app.post("/api/admin/users/grant-subscription", requireAdmin, (req, res) => {
+app.post("/api/admin/users/grant-subscription", requireAdmin, async (req, res) => {
   try {
     const admin = (req as any).adminUser;
-    const { userId, nvId, tier, minutes, isTrial, notes } = req.body;
+    const { userId, tier, minutes, isTrial, notes } = req.body || {};
+    if (!normalizedBillingEnabled()) return res.status(503).json({ success: false, error: "Persistent billing database is required. Nothing was granted." });
+    if (typeof userId !== "string" || !userId.trim() || userId.length > 128) return res.status(400).json({ success: false, error: "Select a valid account." });
+    if (isTrial) return res.status(400).json({ success: false, error: "Free trials start automatically. Grant a plan or minutes instead." });
+    const amount = Number(minutes);
+    if (!Number.isInteger(amount) || amount < 1 || amount > 100000) return res.status(400).json({ success: false, error: "Enter whole Langpretation minutes from 1 to 100,000." });
+    const reason = (typeof notes === "string" && notes.trim().length >= 3 ? notes.trim() : "Administrator complimentary grant").slice(0, 500);
+    const target = await persistentAuth.findById(userId.trim());
+    if (!target) return res.status(404).json({ success: false, error: "Target subscriber account not found." });
+    const label = `${target.displayName || target.email || target.nvId} (${target.nvId})`;
 
-    let targetUser = userId ? authDb.getUserById(userId) : null;
-    if (!targetUser && nvId) {
-      targetUser = authDb.getUserByNvId(nvId);
+    if (tier === "bonus_minutes") {
+      const { communicationCommand } = await import("./src/server/communicationAccess.ts");
+      const result = await communicationCommand("ADMIN_ADJUST", { userId: target.id, actorId: admin.id, resource: "live", delta: amount, reason, requestId: crypto.randomUUID() });
+      if (!result?.success) return res.status(409).json({ success: false, error: `${result?.error || "Minutes could not be added."} Grant a Communication plan first.` });
+      return res.json({ success: true, message: `${amount} Langpretation minutes added for ${label}.`, user: target, subscription: await getPersistentSubscription(target.id) });
     }
-    if (!targetUser) {
-      return res.status(404).json({ success: false, error: "Target subscriber account not found." });
+
+    const plan = (await communicationSalePlans()).find((item: any) => item.tier === tier && item.tier !== "free" && item.isActive !== false);
+    if (!plan) return res.status(400).json({ success: false, error: "Choose Individual Premium, Langpretation Pro or a minutes top-up." });
+    const current = await getPersistentSubscription(target.id);
+    if (current && current.tier !== "free" && current.status === "ACTIVE" && current.currentPeriodEnd > Date.now()) {
+      return res.status(409).json({ success: false, error: `${label} already has ${current.planName} until ${new Date(current.currentPeriodEnd).toISOString().slice(0, 10)}. Use the minutes top-up instead.` });
     }
-
-    const result = authDb.grantSubscriptionOrMinutes(
-      targetUser.id,
-      tier || 'free',
-      Number(minutes) || (isTrial ? 15 : 90),
-      !!isTrial,
-      {
-        id: admin.id,
-        nvId: admin.nvId,
-        name: admin.displayName,
-      },
-      notes
-    );
-
-    return res.json({
-      success: true,
-      message: isTrial
-        ? `15-Minute Free Trial activated for ${targetUser.displayName} (${targetUser.nvId}).`
-        : `Subscription plan ${tier} granted with ${minutes} minutes for ${targetUser.displayName}.`,
-      ...result,
+    const db = getServerSupabase();
+    if (!db) return res.status(503).json({ success: false, error: "Persistent billing database is required. Nothing was granted." });
+    const now = new Date(), end = new Date(now.getTime() + 30 * 86400000);
+    const subscriptionId = `admin_grant_${crypto.randomUUID()}`;
+    const inserted = await db.from("nanivio_subscriptions").insert({
+      subscription_id: subscriptionId, user_id: target.id, plan_id: plan.id, tier: plan.tier, plan_name: plan.name,
+      billing_cycle: "MONTHLY", status: "ACTIVE", started_at: now.toISOString(), current_period_start: now.toISOString(),
+      current_period_end: end.toISOString(), next_billing_at: end.toISOString(), auto_renew: false, price_paid: 0, currency: "GHS",
+      langpretation_minutes_quota: amount, langpretation_minutes_used: 0, langpretation_minutes_remaining: amount,
+      voice_minutes_quota: Number(plan.includedVoiceMinutes || 0), malvi_units_quota: Number(plan.includedMalviRequests || 0),
     });
+    if (inserted.error) return res.status(502).json({ success: false, error: "The plan could not be saved. Nothing was granted." });
+    await db.from("nanivio_billing_audit_logs").insert({
+      actor_user_id: admin.id, action: "ADMIN_COMMUNICATION_PLAN_GRANTED", entity_type: "SUBSCRIPTION", entity_id: subscriptionId,
+      metadata: { userId: target.id, tier: plan.tier, langpretationMinutes: amount, pricePaid: 0, reason },
+    });
+    return res.json({ success: true, message: `${plan.name} granted with ${amount} Langpretation minutes for ${label}, valid 30 days.`, user: target, subscription: await getPersistentSubscription(target.id) });
   } catch (err: any) {
     return res.status(400).json({ success: false, error: err.message });
   }

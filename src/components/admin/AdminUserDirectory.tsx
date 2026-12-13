@@ -50,8 +50,8 @@ export const AdminUserDirectory: React.FC = () => {
 
   // Admin Subscription & Minutes Granting State
   const [subscriptionTargetUser, setSubscriptionTargetUser] = useState<NanivioUser | null>(null);
-  const [grantPlanType, setGrantPlanType] = useState<'free_trial' | 'individual_premium' | 'langpretation_pro' | 'business_b2b' | 'bonus_minutes'>('free_trial');
-  const [customMinutes, setCustomMinutes] = useState<number>(15);
+  const [grantPlanType, setGrantPlanType] = useState<'individual_premium' | 'langpretation_pro' | 'bonus_minutes'>('individual_premium');
+  const [customMinutes, setCustomMinutes] = useState<number>(200);
   const [grantNotes, setGrantNotes] = useState<string>('');
   const [grantSuccessMsg, setGrantSuccessMsg] = useState<string | null>(null);
   const [grantErrorMsg, setGrantErrorMsg] = useState<string | null>(null);
@@ -129,15 +129,12 @@ export const AdminUserDirectory: React.FC = () => {
     setGrantSuccessMsg(null);
     setGrantErrorMsg(null);
     try {
-      const isTrial = grantPlanType === 'free_trial';
-      const tier = isTrial ? 'free' : grantPlanType;
-      const mins = isTrial ? 15 : customMinutes;
       const res = await adminGrantUserSubscriptionOrMinutes(
         subscriptionTargetUser.id,
-        tier,
-        mins,
-        isTrial,
-        grantNotes || (isTrial ? 'Admin granted 15-min free trial' : `Admin granted ${tier} with ${mins} mins`)
+        grantPlanType,
+        customMinutes,
+        false,
+        grantNotes || `Admin granted ${grantPlanType} with ${customMinutes} Langpretation minutes`
       );
       setGrantSuccessMsg(res.message || 'Subscription updated successfully.');
       setTimeout(() => {
@@ -343,14 +340,14 @@ export const AdminUserDirectory: React.FC = () => {
                         <button
                           onClick={() => {
                             setSubscriptionTargetUser(user);
-                            setGrantPlanType('free_trial');
-                            setCustomMinutes(15);
+                            setGrantPlanType('individual_premium');
+                            setCustomMinutes(200);
                             setGrantNotes('');
                             setGrantSuccessMsg(null);
                             setGrantErrorMsg(null);
                           }}
                           className="px-2.5 py-1 rounded-lg bg-emerald-950/40 hover:bg-emerald-900/60 text-emerald-300 border border-emerald-500/40 text-[11px] font-medium transition-all flex items-center gap-1"
-                          title="Grant monthly subscription, 15-min free trial, or live minutes"
+                          title="Grant a complimentary Communication plan or Langpretation minutes"
                         >
                           <Zap className="w-3 h-3 text-amber-400" />
                           <span>Plan &amp; Time</span>
@@ -495,8 +492,8 @@ export const AdminUserDirectory: React.FC = () => {
                     onClick={() => {
                       setIsDossierOpen(false);
                       setSubscriptionTargetUser(selectedDossier.user);
-                      setGrantPlanType('free_trial');
-                      setCustomMinutes(15);
+                      setGrantPlanType('individual_premium');
+                      setCustomMinutes(200);
                       setGrantNotes('');
                       setGrantSuccessMsg(null);
                       setGrantErrorMsg(null);
@@ -504,7 +501,7 @@ export const AdminUserDirectory: React.FC = () => {
                     className="px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-xs flex items-center gap-1 transition-all"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
-                    <span>Grant Plan / Free Trial</span>
+                    <span>Grant Plan / Minutes</span>
                   </button>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
@@ -659,35 +656,16 @@ export const AdminUserDirectory: React.FC = () => {
 
             <div className="space-y-3">
               <label className="text-xs font-semibold text-slate-300 block">
-                Select Subscription Tier or Trial Package:
+                Select a complimentary plan or a minutes top-up:
               </label>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setGrantPlanType('free_trial');
-                    setCustomMinutes(15);
-                  }}
-                  className={`p-3 rounded-2xl border text-left transition-all ${
-                    grantPlanType === 'free_trial'
-                      ? 'bg-emerald-950/60 border-emerald-500 text-white'
-                      : 'bg-slate-900/50 border-slate-800 text-slate-400 hover:bg-slate-900'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-emerald-400">Free Trial</span>
-                    <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-                  </div>
-                  <div className="text-[11px] text-slate-300 font-medium mt-1">15 Minutes Live Trial</div>
-                  <div className="text-[10px] text-slate-500">For new users to test AI interpretation</div>
-                </button>
 
                 <button
                   type="button"
                   onClick={() => {
                     setGrantPlanType('individual_premium');
-                    setCustomMinutes(90);
+                    setCustomMinutes(200);
                   }}
                   className={`p-3 rounded-2xl border text-left transition-all ${
                     grantPlanType === 'individual_premium'
@@ -699,15 +677,15 @@ export const AdminUserDirectory: React.FC = () => {
                     <span className="text-xs font-bold text-amber-400">Individual Premium</span>
                     <Clock className="w-3.5 h-3.5 text-amber-400" />
                   </div>
-                  <div className="text-[11px] text-slate-300 font-medium mt-1">90 Minutes / Month</div>
-                  <div className="text-[10px] text-slate-500">Standard monthly quota (GH₵ 130)</div>
+                  <div className="text-[11px] text-slate-300 font-medium mt-1">30-day plan, complimentary</div>
+                  <div className="text-[10px] text-slate-500">No payment is taken</div>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => {
                     setGrantPlanType('langpretation_pro');
-                    setCustomMinutes(300);
+                    setCustomMinutes(600);
                   }}
                   className={`p-3 rounded-2xl border text-left transition-all ${
                     grantPlanType === 'langpretation_pro'
@@ -716,32 +694,13 @@ export const AdminUserDirectory: React.FC = () => {
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-cyan-400">Unlimited Pro</span>
+                    <span className="text-xs font-bold text-cyan-400">Langpretation Pro</span>
                     <Zap className="w-3.5 h-3.5 text-cyan-400" />
                   </div>
-                  <div className="text-[11px] text-slate-300 font-medium mt-1">300 Minutes / Month</div>
-                  <div className="text-[10px] text-slate-500">Heavy daily cross-border calls (GH₵ 290)</div>
+                  <div className="text-[11px] text-slate-300 font-medium mt-1">30-day plan, complimentary</div>
+                  <div className="text-[10px] text-slate-500">No payment is taken</div>
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setGrantPlanType('business_b2b');
-                    setCustomMinutes(1500);
-                  }}
-                  className={`p-3 rounded-2xl border text-left transition-all ${
-                    grantPlanType === 'business_b2b'
-                      ? 'bg-emerald-950/60 border-emerald-500 text-white'
-                      : 'bg-slate-900/50 border-slate-800 text-slate-400 hover:bg-slate-900'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-purple-400">B2B Enterprise</span>
-                    <Shield className="w-3.5 h-3.5 text-purple-400" />
-                  </div>
-                  <div className="text-[11px] text-slate-300 font-medium mt-1">1,500 Minutes / Month</div>
-                  <div className="text-[10px] text-slate-500">Multi-seat corporate teams (GH₵ 1,150)</div>
-                </button>
 
                 <button
                   type="button"
@@ -756,11 +715,11 @@ export const AdminUserDirectory: React.FC = () => {
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-emerald-400">Minutes Top-Up (Direct Credit)</span>
+                    <span className="text-xs font-bold text-emerald-400">Langpretation Minutes Top-Up</span>
                     <Zap className="w-3.5 h-3.5 text-emerald-400" />
                   </div>
-                  <div className="text-[11px] text-slate-300 font-medium mt-1">Top-Up Langpretation &amp; Call Minutes</div>
-                  <div className="text-[10px] text-slate-500">Adds live minutes to user's balance without changing their current subscription tier</div>
+                  <div className="text-[11px] text-slate-300 font-medium mt-1">Add Langpretation minutes to the user's current plan</div>
+                  <div className="text-[10px] text-slate-500">The user needs an active Communication plan. Grant one first if they have none.</div>
                 </button>
               </div>
 
@@ -776,7 +735,7 @@ export const AdminUserDirectory: React.FC = () => {
                   <input
                     type="number"
                     min="1"
-                    max="10000"
+                    max="100000"
                     value={customMinutes}
                     onChange={(e) => setCustomMinutes(Math.max(1, parseInt(e.target.value) || 0))}
                     className="flex-1 px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white font-mono focus:outline-none focus:border-emerald-500"
