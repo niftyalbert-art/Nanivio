@@ -1302,13 +1302,15 @@ export const NanivioProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const unsubEnded = realtimeClient.on('call:ended', (data?: any) => {
       if (!data?.callId) return;
       callLifecycle.current.end(data.callId);
-      if (activeTranslationCall.current?.id !== data.callId &&
-        incomingCallRef.current?.callId !== data.callId) return;
-      if (callConnectTimerRef.current) {
+      const endsActiveCall = activeTranslationCall.current?.id === data.callId;
+      if (!endsActiveCall && incomingCallRef.current?.callId !== data.callId) return;
+      // An unanswered invitation can end while another call is live; leave that call's media alone.
+      const ownsMedia = endsActiveCall || !activeTranslationCall.current;
+      if (ownsMedia && callConnectTimerRef.current) {
         clearTimeout(callConnectTimerRef.current);
         callConnectTimerRef.current = null;
       }
-      if (activeRingtoneRef.current) {
+      if (ownsMedia && activeRingtoneRef.current) {
         activeRingtoneRef.current.stop();
         activeRingtoneRef.current = null;
       }
@@ -1317,7 +1319,7 @@ export const NanivioProvider: React.FC<{ children: React.ReactNode }> = ({ child
         incomingRingtoneRef.current = null;
       }
       playCallEndedTone();
-      agoraClient.leaveChannel();
+      if (ownsMedia) agoraClient.leaveChannel();
       setActiveCall(prev => prev?.id === data.callId
         ? (prev.mediaError ? { ...prev, status: 'ended' } : null) : prev);
       if (incomingCallRef.current?.callId === data.callId) incomingCallRef.current = null;
