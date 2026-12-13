@@ -1,6 +1,9 @@
 import { getServerSupabase } from '../supabaseServer.ts';
 import { ensureMalviEntitlement } from '../normalizedBillingRepository.ts';
 import { AssistantError } from './redisStore.ts';
+import { hasComplimentaryAccess } from '../complimentaryAccess.ts';
+
+const complimentaryLeases = new Set<string>();
 
 export interface LiveUsage {
   reserve(user: string, id: string, mode: 'voice' | 'avatar'): Promise<number>;
@@ -27,12 +30,14 @@ async function command(name: string, args: Record<string, unknown>) {
 }
 
 export async function claimMalviRequest(user: string, kind: 'research' | 'analysis', bytes = 0) {
+  if (await hasComplimentaryAccess(user)) return;
   await ensureMalviEntitlement(user);
   await command('nanivio_claim_malvi_request', { p_user: user, p_kind: kind, p_bytes: bytes });
 }
 
 export const liveUsage: LiveUsage = {
   async reserve(user, id, mode) {
+    if (await hasComplimentaryAccess(user)) { complimentaryLeases.add(id); return 600; }
     // Existing purchased amounts and periods are authoritative, never current
     // catalogue prices or client-supplied counters.
     await ensureMalviEntitlement(user);
@@ -44,11 +49,13 @@ export const liveUsage: LiveUsage = {
     return seconds;
   },
   async confirm(id) {
+    if (complimentaryLeases.has(id)) return;
     if (await command('nanivio_confirm_malvi_live', { p_lease: id }) !== true) {
       throw new AssistantError(410, 'MALVI_ALLOWANCE_ENDED', 'The reserved conversation time has ended. Open Billing to review your allowance.');
     }
   },
   async finish(id, cancel = false) {
+    if (complimentaryLeases.delete(id)) return;
     await command('nanivio_finish_malvi_live', { p_lease: id, p_cancel: cancel, p_reconcile: false });
   },
 };

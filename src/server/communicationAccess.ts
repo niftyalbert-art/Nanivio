@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { getServerSupabase } from './supabaseServer.ts';
+import { COMPLIMENTARY_SECONDS, COMPLIMENTARY_SOURCE, complimentaryPeriod, hasComplimentaryAccess } from './complimentaryAccess.ts';
 
 export class CommunicationAccessError extends Error {
   constructor(public status: number, message: string, public code = 'COMMUNICATION_ACCESS_UNAVAILABLE') { super(message); }
@@ -12,7 +13,7 @@ export interface CommunicationAccess {
   policy: Omit<CommunicationPolicy, 'plans'>; trialStartedAt: string | null; trialEndsAt: string | null;
   callSecondsRemaining: number | null; liveTrialSecondsRemaining: number; textCharactersRemaining: number;
   translatedSecondsRemaining: number; paid: boolean; paidUntil: string | null; sharedCallMinutes: number;
-  translationQuotaMinutes?: number;
+  translationQuotaMinutes?: number; complimentary?: boolean;
 }
 export type UsageReservation = { eventId: string; amount: number; source: string; userId: string };
 
@@ -33,10 +34,26 @@ export async function communicationCommand(action: string, payload: Record<strin
   if (!data?.success) throw new CommunicationAccessError(402, data?.error || 'A subscription with available allowance is required.', data?.code || 'SUBSCRIPTION_REQUIRED');
   return data;
 }
+async function complimentaryCommunicationAccess(): Promise<CommunicationAccess> {
+  let policy: Omit<CommunicationPolicy, 'plans'> = { callTrialDays: 0, liveTrialMinutes: 0, paidTextCharacters: 0, warningSeconds: 30 };
+  try { const { plans: _plans, ...rest } = await communicationAccess.policy(); policy = rest; } catch { /* defaults above */ }
+  return {
+    policy, trialStartedAt: null, trialEndsAt: null, callSecondsRemaining: null, liveTrialSecondsRemaining: 0,
+    textCharactersRemaining: COMPLIMENTARY_SECONDS, translatedSecondsRemaining: COMPLIMENTARY_SECONDS,
+    paid: true, paidUntil: new Date(complimentaryPeriod().end).toISOString(),
+    sharedCallMinutes: COMPLIMENTARY_SECONDS / 60, translationQuotaMinutes: COMPLIMENTARY_SECONDS / 60, complimentary: true,
+  };
+}
 export const communicationAccess = {
   async policy(): Promise<CommunicationPolicy> { return (await communicationCommand('POLICY')).config; },
-  async access(userId: string): Promise<CommunicationAccess> { return communicationCommand('ACCESS', { userId }); },
-  async connected(userId: string): Promise<CommunicationAccess> { return communicationCommand('CONNECT', { userId }); },
+  async access(userId: string): Promise<CommunicationAccess> {
+    if (await hasComplimentaryAccess(userId)) return complimentaryCommunicationAccess();
+    return communicationCommand('ACCESS', { userId });
+  },
+  async connected(userId: string): Promise<CommunicationAccess> {
+    if (await hasComplimentaryAccess(userId)) return complimentaryCommunicationAccess();
+    return communicationCommand('CONNECT', { userId });
+  },
   async mayCall(userId: string) {
     const access = await this.access(userId);
     if ((!access.trialStartedAt && access.policy.callTrialDays > 0) || (access.trialEndsAt && Date.parse(access.trialEndsAt) > Date.now()) || access.sharedCallMinutes > 0) return access;
@@ -44,13 +61,16 @@ export const communicationAccess = {
   },
   async reserve(userId: string, resource: 'call' | 'live' | 'note' | 'text', amount: number): Promise<UsageReservation> {
     const eventId = `comm_${randomUUID()}`;
+    if (await hasComplimentaryAccess(userId)) return { eventId, amount, source: COMPLIMENTARY_SOURCE, userId };
     const result = await communicationCommand('RESERVE', { userId, resource, amount, eventId });
     return { ...result, userId, eventId };
   },
   async commit(reservation: UsageReservation, used = reservation.amount) {
+    if (reservation.source === COMPLIMENTARY_SOURCE) return;
     await communicationCommand('COMMIT', { userId: reservation.userId, eventId: reservation.eventId, used });
   },
   async release(reservation: UsageReservation) {
+    if (reservation.source === COMPLIMENTARY_SOURCE) return;
     await communicationCommand('RELEASE', { userId: reservation.userId, eventId: reservation.eventId });
   },
 };
