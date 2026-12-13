@@ -369,12 +369,13 @@ export class AuthClient {
     tier: string,
     minutes: number,
     isTrial: boolean,
-    notes?: string
+    notes?: string,
+    requestId?: string
   ): Promise<{ success: boolean; message: string; user: NanivioUser; subscription: any }> {
     const res = await fetch('/api/admin/users/grant-subscription', {
       method: 'POST',
       headers: this.getHeaders(),
-      body: JSON.stringify({ userId, tier, minutes, isTrial, notes }),
+      body: JSON.stringify({ userId, tier, minutes, isTrial, notes, requestId }),
     });
     const data = await res.json();
     if (!res.ok || !data.success) {

@@ -144,7 +144,8 @@ interface NanivioContextType {
     tier: string,
     minutes: number,
     isTrial: boolean,
-    notes?: string
+    notes?: string,
+    requestId?: string
   ) => Promise<{ success: boolean; message: string; user: NanivioUser; subscription: any }>;
   fetchAdminExperts: (status?: VerificationStatus) => Promise<void>;
   reviewExpert: (appId: string, action: 'APPROVE' | 'REJECT' | 'REQUEST_INFO' | 'SUSPEND', notes?: string) => Promise<void>;
@@ -672,9 +673,10 @@ export const NanivioProvider: React.FC<{ children: React.ReactNode }> = ({ child
     tier: string,
     minutes: number,
     isTrial: boolean,
-    notes?: string
+    notes?: string,
+    requestId?: string
   ) => {
-    const res = await authClient.grantUserSubscriptionOrMinutes(userId, tier, minutes, isTrial, notes);
+    const res = await authClient.grantUserSubscriptionOrMinutes(userId, tier, minutes, isTrial, notes, requestId);
     if (authUser && (authUser.id === userId || authUser.nvId === userId) && res.subscription) {
       setCurrentPlan((prev) => ({
         ...prev,
