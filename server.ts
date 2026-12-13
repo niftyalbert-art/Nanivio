@@ -2538,7 +2538,7 @@ app.post("/api/billing/malvi-subscription/change", requireAuthenticatedUser, asy
     }
     const now=Date.now();
     const quote = quotePaystackOrder({purpose:'MALVI_SUBSCRIPTION',planTier:tier,billingCycle,currency,catalogVersion:plan.catalogVersion},{malviPlans:[plan],subscriptionPlans:[],communicationMinutePackages:[]});
-    await requireBalancedBillingSetup(quote.product);
+    await requireBalancedBillingSetup(quote.product, userId);
     const result=await activateMalviSubscriptionFromWalletPersistent({userId,tier,billingCycle,price,currency,paymentMethod:"Nanivio credit",planId:plan.id,planName:plan.name,videoMinutesAllowed:plan.videoInteractionMinutesLimit,voiceMinutesAllowed:plan.voiceInteractionMinutesLimit,referenceId:`REF-NV-MALVI-${now}-${crypto.randomBytes(4).toString("hex")}`,transactionId:`tx_malvi_${crypto.randomBytes(8).toString("hex")}`,metadata:{source:"malvi_subscription",catalogVersion:plan.catalogVersion,billingTerms:quote.product.billingTerms,planSnapshot:quote.product.planSnapshot}});
     return res.json({success:true,result});
   }catch(error:any){return res.status(400).json({success:false,error:error.message||"Malvi subscription change failed"});}
