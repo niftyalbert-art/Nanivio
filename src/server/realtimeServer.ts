@@ -31,16 +31,17 @@ import { malviLiveBrainController } from './assistant/liveBrain.ts';
 import { createNanivioMicGateway } from './assistant/nanivioMicGateway.ts';
 const nanivioMicGateway = createNanivioMicGateway(malviLiveBrainController);
 import { PalabraLiveGateway, type LangpretationAuthorizer } from './palabraLiveStream.ts';
+import { GeminiLiveGateway } from './geminiLiveStream.ts';
 import { BusinessTranslationAudience, type BusinessTranslationAuthorization } from './businessTranslationAudience';
 import { normalizeAgoraUid } from './agoraService';
-import { PalabraError } from './palabraSpeech.ts';
+import { PalabraError, palabraConfigured } from './palabraSpeech.ts';
 import { RealtimeMediaLane } from './realtimeMediaLane.ts';
 import { LEGACY_PCM_BASE64_LENGTH } from '../shared/palabraLiveProtocol.ts';
 import { participantLanguage } from '../shared/participantLanguage.ts';
 import { buildPeerCallCaption } from '../shared/callCaption.ts';
 import { CommunicationCallMeter, CommunicationAccessError, withCommunicationUsage } from './communicationAccess.ts';
 import { SUPPORTED_LANGUAGES } from '../types';
-let langpretationGateway:PalabraLiveGateway|null=null;
+let langpretationGateway:PalabraLiveGateway|GeminiLiveGateway|null=null;
 let closeBusinessAudience: ((callId: string) => void) | null = null;
 export function endBusinessTranslation(roomId: string) {
   const callId = `business:${roomId}`;
@@ -404,7 +405,8 @@ export function setupRealtimeServer(httpServer: HttpServer,options?:{
   const businessAudience = new BusinessTranslationAudience(options?.authorizeBusinessTranslation
     || (async () => { throw new Error('Business live Langpretation is unavailable.'); }), normalizeAgoraUid);
   closeBusinessAudience = id => businessAudience.closeRoom(id);
-  langpretationGateway=new PalabraLiveGateway({
+  const GatewayClass = palabraConfigured() ? PalabraLiveGateway : GeminiLiveGateway;
+  langpretationGateway = new GatewayClass({
     authorize: async (user, callId, source, target) => {
       if (callId.startsWith('business:')) {
         if (!options?.authorizeBusinessTranslation) throw new Error('Business live Langpretation is unavailable.');
