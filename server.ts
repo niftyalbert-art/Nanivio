@@ -1355,7 +1355,7 @@ app.post("/api/langpretation/voice-note/process-audio", requireAuthenticatedUser
           throw new SpeechProviderError(403,'One of the selected languages is disabled.');
       }
        reservation = await communicationAccess.reserve(authenticatedUserId(req),'note',input.seconds);
-    if(supportsPalabraPair(sourceLang,targetLang)){
+    if(supportsPalabraPair(sourceLang,targetLang)&&palabraConfigured()){
       release=reservePalabraCapacity(authenticatedUserId(req));
       const spoken=await translatePalabraAudio(audio,sourceLang,targetLang,controller.signal,60);
       await communicationAccess.commit(reservation);

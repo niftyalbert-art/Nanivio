@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {participantLanguage} from '../src/shared/participantLanguage.ts';
-import {parsePalabraWav} from '../src/server/palabraSpeech.ts';
+import {parsePalabraWav, palabraConfigured} from '../src/server/palabraSpeech.ts';
 
 test('selected French replaces an old English profile without trusting arbitrary language values',()=>{
   assert.equal(participantLanguage('fr','en'),'fr');
@@ -34,6 +34,7 @@ test('international voice notes authorize allowance before their integrated audi
   const allowanceReservation = route.indexOf("communicationAccess.reserve(authenticatedUserId(req),'note',input.seconds)");
   assert.ok(allowanceReservation>=0&&allowanceReservation<providerStart,
     'Reserve the actual recorded input before opening the paid provider');
+  assert.match(route,/if\(supportsPalabraPair\(sourceLang,targetLang\)&&palabraConfigured\(\)\)/);
   assert.match(route,/parsePalabraWav\(audio,60\)/);
   assert.match(branch,/reservePalabraCapacity/);
   assert.match(branch,/await communicationAccess.commit\(reservation\)/);
@@ -48,4 +49,19 @@ test('authenticated presence changes language preference but cannot replace acco
   assert.match(server,/userId: String\(user\.id\)/);
   assert.match(server,/role: String\(user\.role/);
   assert.doesNotMatch(server,/userId:.*payload.*userId/);
+});
+
+test('Palabra stays disabled by default even when a legacy key is present, so Gemini handles Langpretation',()=>{
+  const prevKey = process.env.PALABRA_API_KEY;
+  const prevFlag = process.env.LANGPRETATION_ENABLE_PALABRA;
+  try {
+    process.env.PALABRA_API_KEY = 'legacy-key';
+    delete process.env.LANGPRETATION_ENABLE_PALABRA;
+    assert.equal(palabraConfigured(), false);
+    process.env.LANGPRETATION_ENABLE_PALABRA = 'true';
+    assert.equal(palabraConfigured(), true);
+  } finally {
+    if (prevKey === undefined) delete process.env.PALABRA_API_KEY; else process.env.PALABRA_API_KEY = prevKey;
+    if (prevFlag === undefined) delete process.env.LANGPRETATION_ENABLE_PALABRA; else process.env.LANGPRETATION_ENABLE_PALABRA = prevFlag;
+  }
 });
