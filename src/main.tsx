@@ -9,6 +9,9 @@ import './styles/nanivio-aurora.css';
 import './styles/nanivio-neon.css';
 import './styles/nanivio-reference-theme.css';
 import './i18n';
+import { installStaleChunkReload } from './lib/staleChunkReload';
+
+installStaleChunkReload();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
