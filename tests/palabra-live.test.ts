@@ -25,7 +25,7 @@ function serverFixture(){
     terminate(){this.terminated=true;this.readyState=3;this.emit('close');}
   }
   const context=vm.createContext({
-    module:{exports:{}},Buffer,MockSocket,console:{warn(){}},process:{env:{PALABRA_API_KEY:'test-only-key'}},
+    module:{exports:{}},Buffer,MockSocket,console:{warn(){}},process:{env:{PALABRA_API_KEY:'test-only-key',LANGPRETATION_ENABLE_PALABRA:'true'}},
     Date:class extends Date{static now(){return now;}},
     require:(name:string)=>{assert.equal(name,'node:crypto');return {randomUUID:()=> 'fixture-id'};},
     setInterval:(fn:()=>void)=>{intervals.add(fn);return fn;},clearInterval:(fn:()=>void)=>intervals.delete(fn),

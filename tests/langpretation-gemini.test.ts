@@ -139,7 +139,7 @@ test('HTTP rejection diagnostics survive speech error wrapping without leaking u
     assert.equal(error.diagnostic.providerStatus, 'PERMISSION_DENIED');
     assert.equal(error.diagnostic.reason, 'API_KEY_SERVICE_BLOCKED');
     assert.equal(error.diagnostic.apiVersion, 'v1beta');
-    assert.equal(error.diagnostic.model, 'gemini-3.8-flash');
+    assert.equal(error.diagnostic.model, 'gemini-3.5-flash-lite');
     assert.doesNotMatch(JSON.stringify(error), /fixture-only|private text|Do not log/);
     return true;
   });
@@ -188,7 +188,7 @@ test('translation and recognition use supported low thinking without changing sp
     if(bundle===translationBundle)await f.api.translateWithProductionProviders('Hello.','en','fr');
     else await f.api.transcribeProviderAudio(wav(),'en');
     const config=f.requests[0].json.generationConfig;
-    assert.equal(config.thinkingConfig.thinkingLevel,'low');
+    assert.equal(config.thinkingConfig.thinkingLevel,'minimal');
     assert.equal(config.thinkingConfig.thinkingBudget,undefined);
     assert.equal(config.temperature,undefined);
     assert.equal(config.responseMimeType,'application/json');

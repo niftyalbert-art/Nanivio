@@ -95,8 +95,8 @@ async function generate(operation: 'text' | 'speech', contents: unknown[], gener
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new LangpretationGeminiError(503, 'Nanivio language services are not configured.');
   const model = operation === 'speech'
-    ? process.env.LANGPRETATION_GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts'
-    : process.env.LANGPRETATION_GEMINI_MODEL || 'gemini-3.8-flash';
+    ? process.env.LANGPRETATION_GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts'
+    : process.env.LANGPRETATION_GEMINI_MODEL || 'gemini-3.5-flash-lite';
   if (!/^[a-zA-Z0-9._-]+$/.test(model)) throw new LangpretationGeminiError(503, 'Nanivio language model configuration is invalid.');
   const deadline = AbortSignal.any([AbortSignal.timeout(20_000), ...(signal ? [signal] : [])]);
   function requestFailure(error:unknown) {

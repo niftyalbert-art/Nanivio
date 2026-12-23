@@ -5,7 +5,8 @@ import { supportsPalabraPair } from '../shared/palabraLanguages.ts';
 export class PalabraError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
-export const palabraConfigured = () => Boolean(process.env.PALABRA_API_KEY);
+export const palabraConfigured = () =>
+  process.env.LANGPRETATION_ENABLE_PALABRA === 'true' && Boolean(process.env.PALABRA_API_KEY);
 
 /** Only recorded PCM16 mono WAV, 16–48kHz, at most nine seconds per phrase. */
 export function parsePalabraWav(audio: Buffer, maximumSeconds:9|60=9) {
