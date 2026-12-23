@@ -91,6 +91,7 @@ import { verifyPaystackTransaction, paystackVerificationDiagnostic } from "./src
 import { buildLangpretationReadiness } from "./src/shared/langpretationReadiness.ts";
 import { supportsPalabraPair, supportsPalabraLivePair } from "./src/shared/palabraLanguages.ts";
 import { palabraConfigured, PalabraError, parsePalabraWav, translatePalabraAudio } from "./src/server/palabraSpeech.ts";
+import { geminiLiveConfigured, supportsGeminiLivePair } from "./src/server/geminiLiveStream.ts";
 import { reservePalabraCapacity } from "./src/server/palabraCapacity.ts";
 import {processStagedVoiceNote,VoiceNoteProcessingError} from "./src/server/voiceNotePipeline.ts";
 import { createPalabraCallHandler, stagedCallPairConfigured } from "./src/server/palabraCallRoute.ts";
@@ -1425,8 +1426,9 @@ app.get("/api/langpretation/call/readiness", requireAuthenticatedUser, async (re
     requireLanguage(source); requireLanguage(target);
     if (!callId || callId.length > 160) return res.status(400).json({ success:false, error:'A connected call is required.' });
     await authorizeLiveLangpretation(authenticatedUserId(req), callId, source, target);
-    // Without a Palabra key, live pairs use the staged speech pipeline instead.
-    return res.json({ success:true, live: supportsPalabraLivePair(source, target) && palabraConfigured() });
+    const live = (supportsPalabraLivePair(source, target) && palabraConfigured())
+      || (supportsGeminiLivePair(source, target) && geminiLiveConfigured());
+    return res.json({ success:true, live, provider: palabraConfigured() ? 'palabra' : 'gemini' });
   } catch (error) {
     return res.status(error instanceof PalabraError ? error.status : 400).json({
       success:false, error:error instanceof PalabraError ? error.message : 'Choose a supported Langpretation language pair.',
@@ -1444,7 +1446,8 @@ app.get("/api/langpretation/speech-readiness",requireAuthenticatedUser,(req,res)
   try{
     const language=String(req.query.language||'en');requireLanguage(language);
     const target=String(req.query.targetLang||language);requireLanguage(target);
-    if (supportsPalabraLivePair(language,target) && palabraConfigured()) return res.json({
+    if ((supportsPalabraLivePair(language,target) && palabraConfigured())
+      || (supportsGeminiLivePair(language,target) && geminiLiveConfigured())) return res.json({
       success:true,language,target,provider:'nanivio-live',asrConfigured:true,
       ttsConfigured:true,integratedSpeech:true,liveVerified:false
     });
