@@ -61,7 +61,12 @@ function visit(node: ts.Node) {
 }
 visit(server);
 
-async function requestReadiness(options: { rows?: { code: string; active: boolean }[]; error?: boolean } = {}) {
+async function requestReadiness(options: {
+  rows?: { code: string; active: boolean }[];
+  error?: boolean;
+  speech?: () => boolean;
+  translation?: () => boolean;
+} = {}) {
   assert.ok(route);
   const context = vm.createContext({
     buildLangpretationReadiness, getLanguageCapability,
@@ -70,8 +75,8 @@ async function requestReadiness(options: { rows?: { code: string; active: boolea
     getServerSupabase: () => ({ from: () => ({ select: async () => ({
       data: options.rows || [], error: options.error ? { message: 'database fixture unavailable' } : null,
     }) }) }),
-    speechConfigured: () => false,
-    translationProviderConfigured: () => false,
+    speechConfigured: options.speech || (() => false),
+    translationProviderConfigured: options.translation || (() => false),
     supportsPalabraPair,
     supportsPalabraLivePair,
     palabraConfigured: () => false,
@@ -116,4 +121,12 @@ test('readiness does not show stale or default success if saved settings cannot 
   assert.equal(response.code, 503);
   assert.equal(response.body.success, false);
   assert.equal(response.body.report, undefined);
+});
+
+test('admin readiness evaluates staged Gemini providers for international pairs when Palabra is disabled', async () => {
+  const response = await requestReadiness({ speech: () => true, translation: () => true });
+  assert.equal(response.code, 200);
+  const enFr = response.body.report.pairs.find((p: any) => p.source === 'en' && p.target === 'fr');
+  assert.equal(enFr.configured, true);
+  assert.deepEqual(enFr.blockers, []);
 });

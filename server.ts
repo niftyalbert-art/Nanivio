@@ -1083,7 +1083,7 @@ app.get("/api/langpretation/admin/readiness", requireAdmin, async (_req, res) =>
       active: code => serverLanguageOverrides.get(code)?.active ?? persisted.get(code) ?? getLanguageCapability(code).active,
       speech: speechConfigured,
       translation: translationProviderConfigured,
-      integratedSpeech: (source,target) => supportsPalabraLivePair(source,target) ? palabraConfigured() : undefined,
+      integratedSpeech: (source,target) => supportsPalabraLivePair(source,target) && palabraConfigured() ? true : undefined,
     });
     res.json({ success: true, report });
   } catch {
