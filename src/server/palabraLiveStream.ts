@@ -1,6 +1,6 @@
 import WebSocket from 'ws';
 import { randomUUID } from 'node:crypto';
-import { supportsPalabraLivePair, supportsPalabraVoiceCloning } from '../shared/palabraLanguages.ts';
+import { supportsPalabraLivePair } from '../shared/palabraLanguages.ts';
 import {LIVE_PCM_FRAME_SAMPLES,LIVE_PCM_FRAME_BYTES,LEGACY_PCM_FRAME_BYTES,LIVE_PCM_BASE64_LENGTH,LEGACY_PCM_BASE64_LENGTH} from '../shared/palabraLiveProtocol.ts';
 import {palabraLiveTask} from './palabraLiveSettings.ts';
 import { PalabraError, palabraConfigured } from './palabraSpeech.ts';
@@ -34,8 +34,6 @@ export class PalabraLiveGateway {
       ||typeof input.streamId!=='string'||!/^[a-zA-Z0-9-]{8,80}$/.test(input.streamId)
       ||!supportsPalabraLivePair(input.sourceLang,input.targetLang)||typeof input.voiceConsent!=='boolean')
       throw new PalabraError(400,'Choose a supported language pair and your voice permission.');
-    if(input.voiceConsent&&!supportsPalabraVoiceCloning(input.sourceLang,input.targetLang))
-      throw new PalabraError(400,'Voice preservation is unavailable for this language pair. Turn it off to use a standard translated voice.');
     if(!palabraConfigured())throw new PalabraError(503,'Nanivio live translation is not configured.');
     if(this.users.size>=8)throw new PalabraError(429,'Live translation is busy. Please try again later.');
     this.starts=this.starts.filter(t=>Date.now()-t<60000);
@@ -65,7 +63,7 @@ export class PalabraLiveGateway {
       // Repeat only the readiness notice on this SAME paid stream, never open
       // another provider session or send microphone data before the peer ACK.
       if(session.upstreamReady&&!session.ready) {
-        this.remote(session,'langpretation:remote_start',{voiceConsent:session.voiceConsent});
+        this.remote(session,'langpretation:remote_start',{voiceConsent:false,voiceMode:'standard'});
       }
       if(Date.now()-session.started>10*60000)return fail('Translation session ended. Tap Listen to start again.');
       if(session.ready&&Date.now()-session.lastFrame>4000)return fail('Microphone audio stopped. Tap Listen to reconnect.');
@@ -87,7 +85,7 @@ export class PalabraLiveGateway {
       if(type==='error')return fail('Nanivio live translation is unavailable. Please try again later.');
       if(type==='task_status'&&data?.command==='set_task'&&data.task_status==='running'&&!session.upstreamReady){
         session.upstreamReady=true;
-        this.remote(session,'langpretation:remote_start',{voiceConsent:input.voiceConsent});
+        this.remote(session,'langpretation:remote_start',{voiceConsent:false,voiceMode:'standard'});
       }
       if(type==='output_audio_data'&&session.ready){
         if(typeof data?.language!=='string'||data.language.split('-')[0]!==input.targetLang
@@ -121,12 +119,12 @@ export class PalabraLiveGateway {
       if(session.callId!==callId||session.userId!==speakerId||session.streamId!==streamId||listenerId===speakerId
         ||!session.upstreamReady||session.ready||session.closed)continue;
       session.ready=true;session.started=Date.now();session.lastFrame=Date.now();clearTimeout(session.deadline);
-      session.peer.send('langpretation:ready',{callId,streamId,voiceConsent:session.voiceConsent,audioFrameSamples:LIVE_PCM_FRAME_SAMPLES});
+      session.peer.send('langpretation:ready',{callId,streamId,voiceConsent:false,voiceMode:'standard',audioFrameSamples:LIVE_PCM_FRAME_SAMPLES});
     }
   }
   announce(callId:string) {
     for (const session of this.sessions.values()) if (session.callId === callId && session.upstreamReady && !session.closed) {
-      this.remote(session, 'langpretation:remote_start', { voiceConsent: session.voiceConsent, sequence: session.outputSequence });
+      this.remote(session, 'langpretation:remote_start', { voiceConsent: false, voiceMode: 'standard', sequence: session.outputSequence });
     }
   }
 
