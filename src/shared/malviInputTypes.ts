@@ -26,9 +26,34 @@ export interface MalviInputResult {
   processed?: { name: string; kind: string };
   research?: unknown;
 }
+export type MalviVoiceAction =
+  | {
+      kind: 'call';
+      recipient: string;
+      nvId?: string;
+      callType: 'audio' | 'video';
+      enableLangpretation?: boolean;
+      targetLanguage?: string;
+    }
+  | {
+      kind: 'chat';
+      recipient: string;
+      nvId?: string;
+      message: string;
+      targetLanguage?: string;
+    }
+  | {
+      kind: 'mediate_call';
+      languageA: string;
+      languageB: string;
+      participantA: string;
+      participantB: string;
+    };
+
 export interface MalviAssetResult {
   media?: MalviMediaItem[];
   map?: { url: string; destination: string; origin?: string };
+  voiceAction?: MalviVoiceAction;
   limitation?: string;
 }
 export function parseMalviAssets(value: unknown): MalviAssetResult | null {
@@ -51,8 +76,37 @@ export function parseMalviAssets(value: unknown): MalviAssetResult | null {
       url, destination: a.map.destination.slice(0,200),
       ...(typeof a.map.origin === 'string' ? { origin: a.map.origin.slice(0,200) } : {}) };
   }
+  if (a.voiceAction && typeof a.voiceAction === 'object') {
+    const va = a.voiceAction as Record<string, unknown>;
+    if (va.kind === 'call' && typeof va.recipient === 'string' && (va.callType === 'audio' || va.callType === 'video')) {
+      result.voiceAction = {
+        kind: 'call',
+        recipient: va.recipient.slice(0, 120),
+        ...(typeof va.nvId === 'string' ? { nvId: va.nvId.slice(0, 32) } : {}),
+        callType: va.callType,
+        ...(typeof va.enableLangpretation === 'boolean' ? { enableLangpretation: va.enableLangpretation } : {}),
+        ...(typeof va.targetLanguage === 'string' ? { targetLanguage: va.targetLanguage.slice(0, 16) } : {}),
+      };
+    } else if (va.kind === 'chat' && typeof va.recipient === 'string' && typeof va.message === 'string') {
+      result.voiceAction = {
+        kind: 'chat',
+        recipient: va.recipient.slice(0, 120),
+        ...(typeof va.nvId === 'string' ? { nvId: va.nvId.slice(0, 32) } : {}),
+        message: va.message.slice(0, 1000),
+        ...(typeof va.targetLanguage === 'string' ? { targetLanguage: va.targetLanguage.slice(0, 16) } : {}),
+      };
+    } else if (va.kind === 'mediate_call' && typeof va.languageA === 'string' && typeof va.languageB === 'string') {
+      result.voiceAction = {
+        kind: 'mediate_call',
+        languageA: va.languageA.slice(0, 16),
+        languageB: va.languageB.slice(0, 16),
+        participantA: typeof va.participantA === 'string' ? va.participantA.slice(0, 80) : 'Speaker A',
+        participantB: typeof va.participantB === 'string' ? va.participantB.slice(0, 80) : 'Speaker B',
+      };
+    }
+  }
   if (typeof a.limitation === 'string') result.limitation = a.limitation.slice(0,1000);
-  return result.media || result.map ? result : null;
+  return result.media || result.map || result.voiceAction ? result : null;
 }
 export function validateSharedLocation(value: unknown): MalviSharedLocation {
   const v = value as Partial<MalviSharedLocation> | null;

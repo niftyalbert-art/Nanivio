@@ -21,6 +21,7 @@ import { requireMalviCapability } from './planAccess.ts';
 import { WEB_TOOL } from './webResearch.ts';
 import { MEDIA_TOOL } from './mediaResearch.ts';
 import { MAPS_TOOL } from './mapTools.ts';
+import { VOICE_COMMAND_TOOLS } from './voiceCommandTools.ts';
 import { VISION_INSTRUCTION } from './visionInput.ts';
 import { AssistantError } from './redisStore.ts';
 import { getNanivioAppKnowledge } from './nanivioAppKnowledge.ts';
@@ -331,7 +332,7 @@ async function connectGemini(
       },
       tools: [{ functionDeclarations: [{
         name: REFERENCE_TOOL_NAME, description: REFERENCE_TOOL_DESCRIPTION, parametersJsonSchema: REFERENCE_TOOL_PARAMETERS,
-      }, MEMORY_TOOL, WEB_TOOL, MEDIA_TOOL, MAPS_TOOL, createLanguageControlTool(malviVoiceSetup(process.env, connection.speechProvider).supportedLanguages)] }],
+      }, MEMORY_TOOL, WEB_TOOL, MEDIA_TOOL, MAPS_TOOL, ...VOICE_COMMAND_TOOLS, createLanguageControlTool(malviVoiceSetup(process.env, connection.speechProvider).supportedLanguages)] }],
     },
     callbacks: {
       onmessage(message) {
@@ -508,7 +509,7 @@ async function connectOpenAI(
             ...(process.env.MALVI_OPENAI_REASONING_MODEL ? { model: process.env.MALVI_OPENAI_REASONING_MODEL } : {}),
             instructions: buildMalviLiveInstructions(connection.language, connection.provider) + '\n' + connection.productKnowledge + conversationMemoryContext(connection.memory),
             tools: [{ type: 'function', name: REFERENCE_TOOL_NAME, description: REFERENCE_TOOL_DESCRIPTION, parameters: REFERENCE_TOOL_PARAMETERS, strict: true },
-              ...[MEMORY_TOOL, WEB_TOOL, MEDIA_TOOL, MAPS_TOOL, createLanguageControlTool(malviVoiceSetup(process.env, connection.speechProvider).supportedLanguages)].map(tool => ({ type: 'function', name: tool.name, description: tool.description, parameters: tool.parametersJsonSchema, strict: true }))],
+              ...[MEMORY_TOOL, WEB_TOOL, MEDIA_TOOL, MAPS_TOOL, ...VOICE_COMMAND_TOOLS, createLanguageControlTool(malviVoiceSetup(process.env, connection.speechProvider).supportedLanguages)].map(tool => ({ type: 'function', name: tool.name, description: tool.description, parameters: tool.parametersJsonSchema, strict: true }))],
             tool_choice: 'auto', parallel_tool_calls: false,
           },
         },
@@ -626,6 +627,11 @@ function createConnection(socket: WebSocket, userId: string, sessionId: string, 
           instruction: `${malviLanguageInstruction(selection.language.code, connection.provider)}\n${connection.speechProvider === 'gemini' ? malviGeminiVoiceDirection(selection.language.code) : ''}\n${selection.interpreterPair ? 'Interpret faithfully into the selected listener language; do not answer the translated content as a question to you.' : 'Interpretation mode is off. Continue normal conversation in the confirmed language.'}` };
       },
       () => Boolean(connection.interpreterPair),
+      ({ languageA, languageB }) => {
+        if (!connection.closed) {
+          applyConversationLanguage(connection, languageA, [languageA, languageB], 'voice');
+        }
+      },
     ),
   };
   const providerConfig = getLiveBrainProviderConfig();
