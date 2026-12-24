@@ -65,9 +65,21 @@ const MediaPreview: React.FC<{ item: MalviMediaItem }> = ({ item }) => {
 
 export const MalviAssetResults: React.FC<Props> = ({ media = [], map, voiceAction, limitation }) => {
   const [actionConfirmed, setActionConfirmed] = useState(false);
+  const [actionFeedback, setActionFeedback] = useState<string | null>(null);
   useEffect(() => {
     setActionConfirmed(false);
+    setActionFeedback(null);
   }, [voiceAction]);
+  useEffect(() => {
+    const onResult = (event: Event) => {
+      const detail = (event as CustomEvent<{ ok?: boolean; message?: string }>).detail;
+      if (!detail) return;
+      setActionFeedback(typeof detail.message === 'string' ? detail.message : null);
+      if (detail.ok === false) setActionConfirmed(false);
+    };
+    window.addEventListener('nanivio:voice-action-result', onResult);
+    return () => window.removeEventListener('nanivio:voice-action-result', onResult);
+  }, []);
   const validMedia = media.filter((item): item is MalviMediaItem => !!item
     && (item.kind === 'image' || item.kind === 'video')
     && typeof item.url === 'string');
@@ -75,6 +87,7 @@ export const MalviAssetResults: React.FC<Props> = ({ media = [], map, voiceActio
   if (!validMedia.length && !mapUrl && !voiceAction && !limitation) return null;
   const triggerVoiceAction = (action: MalviVoiceAction) => {
     setActionConfirmed(true);
+    setActionFeedback(null);
     window.dispatchEvent(new CustomEvent('nanivio:voice-action', { detail: action }));
   };
   return (
@@ -118,9 +131,12 @@ export const MalviAssetResults: React.FC<Props> = ({ media = [], map, voiceActio
         <div className="flex items-start gap-2 rounded-xl border border-[#b89a5a]/25 bg-[#b89a5a]/[.06] p-3">
           <Languages size={15} className="mt-0.5 shrink-0 text-[#d5bf80]" />
           <p className="text-[11px] leading-relaxed text-[#e0ded6]">
-            <strong>Live two-user mediation active</strong> between <strong>{voiceAction.participantA} ({voiceAction.languageA.toUpperCase()})</strong> and <strong>{voiceAction.participantB} ({voiceAction.languageB.toUpperCase()})</strong>. Private account memory is paused.
+            <strong>Shared-mic / speakerphone interpretation active</strong> between <strong>{voiceAction.participantA} ({voiceAction.languageA.toUpperCase()})</strong> and <strong>{voiceAction.participantB} ({voiceAction.languageB.toUpperCase()})</strong>. Keep both speakers audible to this microphone (remote call channels are not joined automatically); private account memory is paused.
           </p>
         </div>
+      )}
+      {actionFeedback && (
+        <p role="status" className="text-[11px] text-[#d5bf80]">{actionFeedback}</p>
       )}
       {limitation && <p className="text-[10px] leading-relaxed text-[#bdb9ac]">{malviPublicCopy(limitation)}</p>}
       {validMedia.length > 0 && <ul className="grid gap-3 sm:grid-cols-2">{validMedia.map((item, index) => <MediaPreview key={`${item.url}-${index}`} item={item} />)}</ul>}

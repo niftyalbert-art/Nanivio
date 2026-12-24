@@ -2749,11 +2749,19 @@ export const NanivioProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   }, []);
 
-  const sendMessage = async (text: string) => {
+  const sendMessage = async (text: string, conversationIdOverride?: string, recipientOverride?: Participant) => {
     if (!text.trim()) return;
 
-    let targetConvId = activeConversationId;
+    let targetConvId = conversationIdOverride || activeConversationId;
     let activeConv = conversations.find(c => c.id === targetConvId);
+    if (!activeConv && conversationIdOverride && recipientOverride) {
+      activeConv = {
+        id: conversationIdOverride,
+        type: 'direct',
+        participants: [currentUser, recipientOverride],
+        unreadCount: 0,
+      };
+    }
     if (!activeConv) {
       throw new ChatSendError('conversation');
     }
@@ -3607,6 +3615,77 @@ export const NanivioProvider: React.FC<{ children: React.ReactNode }> = ({ child
     myLanguage,
     activeTab,
   ]);
+
+  useEffect(() => {
+    const emitResult = (ok: boolean, message: string) => {
+      window.dispatchEvent(new CustomEvent('nanivio:voice-action-result', { detail: { ok, message } }));
+    };
+    const resolveParticipant = async (recipient: string, nvId?: string): Promise<Participant | null> => {
+      const cleanNv = nvId ? normalizeNanivioNumber(nvId) : '';
+      if (cleanNv) {
+        const byNv = contacts.find((c) => c.nvId && normalizeNanivioNumber(c.nvId) === cleanNv);
+        if (byNv) return byNv;
+        const looked = await lookupNanivioUser(cleanNv).catch(() => null);
+        if (looked) return looked;
+      }
+      const needle = recipient.trim().toLowerCase();
+      if (!needle) return null;
+      return (
+        contacts.find((c) => c.name.trim().toLowerCase() === needle) ||
+        contacts.find((c) => c.name.trim().toLowerCase().includes(needle)) ||
+        null
+      );
+    };
+    const handleVoiceAction = (event: Event) => {
+      const action = (event as CustomEvent<{
+        kind?: string;
+        recipient?: string;
+        nvId?: string;
+        callType?: 'audio' | 'video';
+        message?: string;
+      }>).detail;
+      if (!action || typeof action !== 'object') return;
+      void (async () => {
+        if (action.kind === 'call') {
+          const target = await resolveParticipant(action.recipient || '', action.nvId);
+          if (!target) {
+            setActiveTab('contacts');
+            emitResult(false, `Could not find "${action.recipient || action.nvId || 'contact'}". Select or add them in Contacts.`);
+            return;
+          }
+          start1on1Call(target, action.callType === 'video' ? 'video' : 'audio');
+          emitResult(true, `Starting ${action.callType === 'video' ? 'video' : 'audio'} call with ${target.name}.`);
+          return;
+        }
+        if (action.kind === 'chat') {
+          const text = (action.message || '').trim();
+          if (!text) {
+            emitResult(false, 'No message text was provided.');
+            return;
+          }
+          const target = await resolveParticipant(action.recipient || '', action.nvId);
+          if (!target) {
+            setActiveTab('chat');
+            emitResult(false, `Could not find "${action.recipient || action.nvId || 'contact'}". Open their chat to send.`);
+            return;
+          }
+          const convId = startDirectChatWithUser(target);
+          if (!convId) {
+            emitResult(false, 'Could not open a direct chat with this contact.');
+            return;
+          }
+          setActiveConversationId(convId);
+          setActiveTab('chat');
+          await sendMessage(text, convId, target);
+          emitResult(true, `Sent message to ${target.name}.`);
+        }
+      })().catch(() => {
+        emitResult(false, 'Could not complete the voice action. Please try manually.');
+      });
+    };
+    window.addEventListener('nanivio:voice-action', handleVoiceAction);
+    return () => window.removeEventListener('nanivio:voice-action', handleVoiceAction);
+  });
 
   return (
     <NanivioContext.Provider
