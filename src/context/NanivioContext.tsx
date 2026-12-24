@@ -1961,7 +1961,6 @@ export const NanivioProvider: React.FC<{ children: React.ReactNode }> = ({ child
     type: 'audio' | 'video',
     isExpert = false,
     expert?: ExpertProvider,
-    enableLangpretation = false,
   ) => {
     if (featureSettingsStatus !== 'ready') {
       alert(featureSettingsStatus === 'loading'
@@ -2009,8 +2008,8 @@ export const NanivioProvider: React.FC<{ children: React.ReactNode }> = ({ child
       participants: [currentUser, contact],
       startedAt: Date.now(),
       durationSeconds: 0,
-      langpretationEnabled: enableLangpretation,
-      langpretationState: enableLangpretation ? 'ON' : 'OFF',
+      langpretationEnabled: false,
+      langpretationState: 'OFF',
       isPaidServiceCall: isExpert,
       expertId: expert?.id,
       expertRatePerMin: rate,
@@ -3674,27 +3673,36 @@ export const NanivioProvider: React.FC<{ children: React.ReactNode }> = ({ child
       if (!action || typeof action !== 'object') return;
       void (async () => {
         if (action.kind === 'call') {
+          const requestedType = action.callType === 'video' ? 'video' : 'audio';
+          if (featureSettingsStatus !== 'ready') {
+            emitResult(
+              false,
+              featureSettingsStatus === 'loading'
+                ? 'Calling settings are still loading. Please try again in a moment.'
+                : 'Calling settings could not be loaded. Please check your connection and try again.',
+            );
+            return;
+          }
+          if (requestedType === 'audio' && adminFeatures.audioCallsEnabled === false) {
+            emitResult(false, 'Audio calling is currently turned OFF by system administration.');
+            return;
+          }
+          if (requestedType === 'video' && adminFeatures.videoCallsEnabled === false) {
+            emitResult(false, 'Video calling is currently turned OFF by system administration.');
+            return;
+          }
           const { participant: target, error } = await resolveParticipant(action.recipient || '', action.nvId);
           if (!target) {
             setActiveTab('contacts');
             emitResult(false, error || 'Contact not found.');
             return;
           }
-          if (action.enableLangpretation) {
-            setGlobalLangpretationEnabled(true);
-            if (action.targetLanguage) {
-              setTranslationLanguage(action.targetLanguage);
-            }
-          }
+          start1on1Call(target, requestedType);
           window.dispatchEvent(new CustomEvent('nanivio:malvi-close'));
-          start1on1Call(
-            target,
-            action.callType === 'video' ? 'video' : 'audio',
-            false,
-            undefined,
-            Boolean(action.enableLangpretation),
-          );
-          emitResult(true, `Starting ${action.callType === 'video' ? 'video' : 'audio'} call with ${target.name}.`);
+          const langNote = action.enableLangpretation
+            ? ' Tap Langpretation once connected to confirm translation.'
+            : '';
+          emitResult(true, `Starting ${requestedType} call with ${target.name}.${langNote}`);
           return;
         }
         if (action.kind === 'chat') {
