@@ -1634,19 +1634,6 @@ app.get("/api/agora/config", (_req, res) => {
   });
 });
 
-app.get("/api/langpretation/azure-speech-token", requireAuthenticatedUser, async (_req, res) => {
-  try {
-    const key = process.env.AZURE_SPEECH_KEY;
-    const region = process.env.AZURE_SPEECH_REGION;
-    if (!key || !region) return res.status(503).json({ error: 'Azure Speech credentials are not configured.' });
-    const r = await fetch(`https://${region}.api.cognitive.microsoft.com/sts/v1.0/issueToken`, {
-      method:'POST', headers:{'Ocp-Apim-Subscription-Key':key}, signal:AbortSignal.timeout(5000)
-    });
-    if (!r.ok) return res.status(502).json({error:`Azure Speech token request failed (${r.status})`});
-    res.json({ token: await r.text(), region, expiresInSeconds:540 });
-  } catch (e:any) { res.status(500).json({error:e.message || 'Unable to issue Azure Speech token'}); }
-});
-
 app.post("/api/agora/token", callStartupTracing.begin('token'), requireAuthenticatedUser, callStartupTracing.authenticated, async (req, res) => {
   let stage: 'authorization' | 'allowance' | 'signing' = 'authorization';
   try {
