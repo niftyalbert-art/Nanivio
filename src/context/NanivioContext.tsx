@@ -529,6 +529,27 @@ export const NanivioProvider: React.FC<{ children: React.ReactNode }> = ({ child
     checkSession();
   }, [syncCurrentUserFromAuth]);
 
+  // Keep signed-in sessions alive indefinitely until the user explicitly signs out.
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const refreshIfNeeded = () => {
+      void authClient.ensureFreshSession().then((refreshedUser) => {
+        if (refreshedUser) syncCurrentUserFromAuth(refreshedUser);
+      }).catch(() => {});
+    };
+    const interval = window.setInterval(refreshIfNeeded, 4 * 60 * 1000);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') refreshIfNeeded();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('online', refreshIfNeeded);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('online', refreshIfNeeded);
+    };
+  }, [isAuthenticated, syncCurrentUserFromAuth]);
+
   // Auth Operations
   const acceptSocialSignIn = useCallback((user: NanivioUser) => {
     syncCurrentUserFromAuth(user);
@@ -2762,16 +2783,8 @@ export const NanivioProvider: React.FC<{ children: React.ReactNode }> = ({ child
     // A saved conversation can predate the recipient's language change.
     activeConv=linkedPrivateConversation(activeConv,await privateConversationChannel(activeConv,currentUser.id));
     setConversations(previous=>previous.map(conversation=>conversation.id===targetConvId?activeConv!:conversation));
-    // Realtime translation if recipient speaks a different language
-    const otherParticipant = activeConv.participants.find(p => p.id !== currentUser.id);
-    const translation = await prepareChatTranslation(
-      text, myLanguage, otherParticipant?.myLanguage, globalLangpretationEnabled,
-      (input, source, target) => NanivioTranslatorEngine.getInstance().translateText(input, source, target),
-    );
-    if (translation.translationStatus === 'translated') {
-      recordLangpretationUsage('TEXT_CHAT', 0.2, myLanguage, otherParticipant!.myLanguage).catch(() => {});
-    }
-
+    // Text chat messages are delivered as written without auto-translation;
+    // Langpretation translation applies to voice notes and live calls only.
     const newMsg: ChatMessage = {
       id: `msg_${Date.now()}`,
       senderId: currentUser.id,
@@ -2779,7 +2792,6 @@ export const NanivioProvider: React.FC<{ children: React.ReactNode }> = ({ child
       senderAvatar: currentUser.avatar,
       senderLang: myLanguage,
       text,
-      ...translation,
       timestamp: Date.now(),
       status: 'sending',
       replyTo: replyingToMessage ? {

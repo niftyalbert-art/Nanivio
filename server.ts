@@ -572,6 +572,34 @@ app.get("/api/auth/session", async (req, res) => {
   return res.json({ success: true, user, authenticated: true });
 });
 
+// 6b. Refresh Persistent Session Token (keeps users signed in until explicit sign-out)
+app.post("/api/auth/refresh", async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  try {
+    const refreshToken = typeof req.body?.refreshToken === "string" ? req.body.refreshToken.trim() : "";
+    if (!refreshToken) {
+      return res.status(400).json({ success: false, error: "Refresh token is required." });
+    }
+    if (await persistentAuth.persistentAuthConfigured()) {
+      const session = await persistentAuth.refreshSession(refreshToken);
+      return res.json({ success: true, user: session.user, session });
+    }
+    const user = await getAuthUser(req);
+    if (!user) {
+      return res.status(401).json({ success: false, error: "Session expired." });
+    }
+    const authHeader = req.headers.authorization;
+    const token = authHeader?.startsWith("Bearer ") ? authHeader.substring(7) : "";
+    return res.json({
+      success: true,
+      user,
+      session: { token, refreshToken, user, expiresAt: Date.now() + 30 * 86400000 },
+    });
+  } catch (err: any) {
+    return res.status(401).json({ success: false, error: err?.message || "Unable to refresh session." });
+  }
+});
+
 // Recovery uses purpose-bound, single-use authority, never an ordinary login token.
 registerPasswordRecoveryRoutes(app, {
   find: persistentAuth.findByIdentifier,

@@ -52,6 +52,8 @@ export function finishSocialSignIn(code: string) {
     if (result.needsRegistration) sessionStorage.setItem(PENDING, JSON.stringify({ token, provider, email: result.email }));
     else {
       authClient.setToken(result.token);
+      if (data.session.refresh_token) authClient.setRefreshToken(data.session.refresh_token);
+      if (data.session.expires_in) authClient.setExpiresAt(Date.now() + data.session.expires_in * 1000);
       authClient.setStoredUser(result.user);
       clearSocialSignup();
     }

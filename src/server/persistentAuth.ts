@@ -67,7 +67,12 @@ async function issueSession(email:string,password:string,user:NanivioUser):Promi
   const cutoff = await passwordEpoch(user.id);
   if (cutoff && tokenIssuedAtMs(data.session.access_token) <= cutoff)
     throw Error('Your password was just changed. Please sign in again in a moment.');
-  return {token:data.session.access_token,user,expiresAt:Date.now()+data.session.expires_in*1000};
+  return {
+    token: data.session.access_token,
+    refreshToken: data.session.refresh_token || undefined,
+    user,
+    expiresAt: Date.now() + data.session.expires_in * 1000,
+  };
 }
 type SocialSignup = { token: string; provider: string } | undefined;
 async function createAccount(input:any,role:any,application?:any,social?:SocialSignup){
@@ -127,6 +132,27 @@ export async function signIn(identifier:string,password:string){
   const {data,error}=await q.maybeSingle(); if(error) throw new Error(error.message); if(!data) throw new Error('No account found with this identifier.');
   assertAccountMaySignIn(data.status);
   const session=await issueSession(data.email,password,rowToUser(data)); return {user:session.user,session};
+}
+export async function refreshSession(refreshToken:string):Promise<AuthSession>{
+  const trimmed = typeof refreshToken === 'string' ? refreshToken.trim() : '';
+  if (!trimmed) throw new Error('Refresh token is required.');
+  const { data, error } = await publicDb().auth.refreshSession({ refresh_token: trimmed });
+  if (error || !data.session || !data.user) {
+    throw new Error(error?.message || 'Session could not be refreshed. Please sign in again.');
+  }
+  const profile = await profileByAuthId(data.user.id);
+  if (!profile) throw new Error('Account profile not found.');
+  assertAccountMaySignIn(profile.accountStatus);
+  const cutoff = await passwordEpoch(profile.id);
+  if (cutoff && tokenIssuedAtMs(data.session.access_token) <= cutoff) {
+    throw new Error('Your password was changed. Please sign in again.');
+  }
+  return {
+    token: data.session.access_token,
+    refreshToken: data.session.refresh_token || trimmed,
+    user: profile,
+    expiresAt: Date.now() + data.session.expires_in * 1000,
+  };
 }
 export async function userFromToken(token:string){
   if(!token)return null;
