@@ -3,7 +3,7 @@ import { requireLanguage } from '../../lib/translator-engine/languagePlan.ts';
 export const PREPARE_CALL_TOOL = {
   name: 'prepare_call_command',
   description:
-    'Prepare a Nanivio audio or video call to a named contact or NV-ID explicitly requested by the user. Does not place the call silently; returns a confirmation action card for the user to tap and start the call.',
+    'Prepare a Nanivio audio or video call to a named contact or NV-ID explicitly requested by the user. Does not place the call silently; returns a confirmation action card for the user to tap and start the call. Pass empty string "" for nvId or targetLanguage when not provided.',
   parametersJsonSchema: {
     type: 'object',
     additionalProperties: false,
@@ -14,14 +14,14 @@ export const PREPARE_CALL_TOOL = {
       enableLangpretation: { type: 'boolean' },
       targetLanguage: { type: 'string', maxLength: 16 },
     },
-    required: ['recipient', 'callType'],
+    required: ['recipient', 'nvId', 'callType', 'enableLangpretation', 'targetLanguage'],
   },
 };
 
 export const PREPARE_CHAT_TOOL = {
   name: 'prepare_chat_command',
   description:
-    'Prepare a Nanivio chat message to a named contact or NV-ID explicitly requested by the user. Does not send the message silently; returns a confirmation action card for the user to review and tap Send.',
+    'Prepare a Nanivio chat message to a named contact or NV-ID explicitly requested by the user. Does not send the message silently; returns a confirmation action card for the user to review and tap Send. Pass empty string "" for nvId or targetLanguage when not provided.',
   parametersJsonSchema: {
     type: 'object',
     additionalProperties: false,
@@ -31,14 +31,14 @@ export const PREPARE_CHAT_TOOL = {
       message: { type: 'string', minLength: 1, maxLength: 1000 },
       targetLanguage: { type: 'string', maxLength: 16 },
     },
-    required: ['recipient', 'message'],
+    required: ['recipient', 'nvId', 'message', 'targetLanguage'],
   },
 };
 
 export const START_CALL_MEDIATION_TOOL = {
   name: 'start_call_mediation',
   description:
-    'Start live two-user call mediation / shared turn-by-turn interpretation between two distinct supported Nanivio languages. Private account memory is disabled during shared mediation.',
+    'Start live shared-microphone / speakerphone two-user interpretation between two distinct supported Nanivio languages. Both speakers must be audible to this device microphone; this does not join a remote Agora call channel automatically. Private account memory is disabled during shared interpretation. Pass empty string "" for participantA or participantB when unnamed.',
   parametersJsonSchema: {
     type: 'object',
     additionalProperties: false,
@@ -48,7 +48,7 @@ export const START_CALL_MEDIATION_TOOL = {
       participantA: { type: 'string', maxLength: 80 },
       participantB: { type: 'string', maxLength: 80 },
     },
-    required: ['languageA', 'languageB'],
+    required: ['languageA', 'languageB', 'participantA', 'participantB'],
   },
 };
 
@@ -150,6 +150,6 @@ export function prepareCallMediation(args: unknown) {
       participantB,
     },
     mediationActive: true,
-    note: `Shared two-user mediation active between ${languageA} and ${languageB}. Translate each turn faithfully into the other participant's language only; private account memory is paused.`,
+    note: `Shared-microphone / speakerphone two-user interpretation active between ${languageA} and ${languageB}. Keep both speakers audible to this microphone (remote call-channel audio is not joined automatically). Translate each turn faithfully into the other participant's language only; private account memory is paused.`,
   };
 }

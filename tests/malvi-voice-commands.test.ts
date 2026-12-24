@@ -4,12 +4,24 @@ import {
   PREPARE_CALL_TOOL,
   PREPARE_CHAT_TOOL,
   START_CALL_MEDIATION_TOOL,
+  VOICE_COMMAND_TOOLS,
   prepareCallCommand,
   prepareChatCommand,
   prepareCallMediation,
 } from '../src/server/assistant/voiceCommandTools.ts';
 import { createConversationTools } from '../src/server/assistant/conversationTools.ts';
 import { MEMORY_TOOL_NAME } from '../src/server/assistant/conversationMemory.ts';
+
+test('all voice command tool schemas list every property in required for OpenAI strict mode', () => {
+  for (const tool of VOICE_COMMAND_TOOLS) {
+    const props = Object.keys(tool.parametersJsonSchema.properties);
+    const req = new Set<string>(tool.parametersJsonSchema.required);
+    assert.equal(tool.parametersJsonSchema.additionalProperties, false);
+    for (const p of props) {
+      assert.ok(req.has(p), `${tool.name} is missing "${p}" in required`);
+    }
+  }
+});
 
 test('prepareCallCommand validates recipient, callType, and optional targetLanguage', () => {
   const res = prepareCallCommand({
