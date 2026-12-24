@@ -26,6 +26,7 @@ const REFRESH_BUFFER_MS = 5 * 60 * 1000;
 
 export class AuthClient {
   private refreshInFlight: Promise<{ session: AuthSession; user: NanivioUser } | null> | null = null;
+  private authEpoch = 0;
 
   public getToken(): string | null {
     try {
@@ -114,6 +115,7 @@ export class AuthClient {
     if (!refreshToken) return null;
     if (this.refreshInFlight) return this.refreshInFlight;
 
+    const epoch = this.authEpoch;
     this.refreshInFlight = (async () => {
       try {
         const res = await fetch('/api/auth/refresh', {
@@ -121,7 +123,9 @@ export class AuthClient {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ refreshToken }),
         });
+        if (epoch !== this.authEpoch) return null;
         const data = await res.json().catch(() => null);
+        if (epoch !== this.authEpoch) return null;
         if (res.ok && data?.success && data.session?.token && data.user) {
           this.storeSession(data.session, data.user);
           return { session: data.session as AuthSession, user: data.user as NanivioUser };
@@ -338,6 +342,7 @@ export class AuthClient {
   }
 
   public async signOut(): Promise<void> {
+    this.authEpoch += 1;
     const token = this.getToken();
     try {
       if (token) {

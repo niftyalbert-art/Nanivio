@@ -558,7 +558,8 @@ app.post("/api/auth/signout", async (req, res) => {
   const authHeader = req.headers.authorization;
   const token = authHeader?.startsWith("Bearer ") ? authHeader.substring(7) : req.body?.token;
   if (token) {
-    if (!(await persistentAuth.persistentAuthConfigured())) authDb.signOut(token);
+    if (await persistentAuth.persistentAuthConfigured()) await persistentAuth.revokeSession(token);
+    else authDb.signOut(token);
   }
   return res.json({ success: true, message: "Signed out successfully." });
 });
@@ -596,7 +597,8 @@ app.post("/api/auth/refresh", async (req, res) => {
       session: { token, refreshToken, user, expiresAt: Date.now() + 30 * 86400000 },
     });
   } catch (err: any) {
-    return res.status(401).json({ success: false, error: err?.message || "Unable to refresh session." });
+    const status = err instanceof persistentAuth.SessionRefreshError ? err.status : 503;
+    return res.status(status).json({ success: false, error: err?.message || "Unable to refresh session." });
   }
 });
 

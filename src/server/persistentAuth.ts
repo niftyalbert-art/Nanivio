@@ -133,19 +133,51 @@ export async function signIn(identifier:string,password:string){
   assertAccountMaySignIn(data.status);
   const session=await issueSession(data.email,password,rowToUser(data)); return {user:session.user,session};
 }
+export class SessionRefreshError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
+
+export async function revokeSession(token: string): Promise<void> {
+  if (!token) return;
+  try {
+    await serverDb().auth.admin.signOut(token, 'local');
+  } catch {
+    // Best-effort revocation; local client still clears credentials.
+  }
+}
+
 export async function refreshSession(refreshToken:string):Promise<AuthSession>{
   const trimmed = typeof refreshToken === 'string' ? refreshToken.trim() : '';
-  if (!trimmed) throw new Error('Refresh token is required.');
+  if (!trimmed) throw new SessionRefreshError(400, 'Refresh token is required.');
   const { data, error } = await publicDb().auth.refreshSession({ refresh_token: trimmed });
-  if (error || !data.session || !data.user) {
-    throw new Error(error?.message || 'Session could not be refreshed. Please sign in again.');
+  if (error) {
+    const status = typeof (error as any).status === 'number' ? (error as any).status : 0;
+    if (status === 0 || status >= 500 || status === 429) {
+      throw new SessionRefreshError(503, 'Authentication service is temporarily unavailable.');
+    }
+    throw new SessionRefreshError(401, error.message || 'Session could not be refreshed. Please sign in again.');
   }
-  const profile = await profileByAuthId(data.user.id);
-  if (!profile) throw new Error('Account profile not found.');
-  assertAccountMaySignIn(profile.accountStatus);
+  if (!data.session || !data.user) {
+    throw new SessionRefreshError(401, 'Session could not be refreshed. Please sign in again.');
+  }
+  let profile: NanivioUser | null;
+  try {
+    profile = await profileByAuthId(data.user.id);
+  } catch {
+    throw new SessionRefreshError(503, 'Account profile is temporarily unavailable.');
+  }
+  if (!profile) throw new SessionRefreshError(401, 'Account profile not found.');
+  try {
+    assertAccountMaySignIn(profile.accountStatus);
+  } catch (err: any) {
+    throw new SessionRefreshError(403, err?.message || 'Account is not active.');
+  }
   const cutoff = await passwordEpoch(profile.id);
-  if (cutoff && tokenIssuedAtMs(data.session.access_token) <= cutoff) {
-    throw new Error('Your password was changed. Please sign in again.');
+  const lastSignInMs = data.user.last_sign_in_at ? Date.parse(data.user.last_sign_in_at) : 0;
+  if (cutoff && (!Number.isFinite(lastSignInMs) || lastSignInMs <= cutoff)) {
+    throw new SessionRefreshError(401, 'Your password was changed. Please sign in again.');
   }
   return {
     token: data.session.access_token,

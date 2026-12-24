@@ -533,9 +533,7 @@ export const NanivioProvider: React.FC<{ children: React.ReactNode }> = ({ child
   useEffect(() => {
     if (!isAuthenticated) return;
     const refreshIfNeeded = () => {
-      void authClient.ensureFreshSession().then((refreshedUser) => {
-        if (refreshedUser) syncCurrentUserFromAuth(refreshedUser);
-      }).catch(() => {});
+      void authClient.ensureFreshSession().catch(() => {});
     };
     const interval = window.setInterval(refreshIfNeeded, 4 * 60 * 1000);
     const onVisibility = () => {
@@ -548,7 +546,7 @@ export const NanivioProvider: React.FC<{ children: React.ReactNode }> = ({ child
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('online', refreshIfNeeded);
     };
-  }, [isAuthenticated, syncCurrentUserFromAuth]);
+  }, [isAuthenticated]);
 
   // Auth Operations
   const acceptSocialSignIn = useCallback((user: NanivioUser) => {
