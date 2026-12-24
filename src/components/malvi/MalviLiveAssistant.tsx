@@ -790,6 +790,13 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
     window.addEventListener('pagehide', leave);
     return () => window.removeEventListener('pagehide', leave);
   }, [cleanup, disarmWake]);
+  useEffect(() => {
+    const onClose = () => {
+      if (phase !== 'idle') close();
+    };
+    window.addEventListener('nanivio:malvi-close', onClose);
+    return () => window.removeEventListener('nanivio:malvi-close', onClose);
+  }, [phase, close]);
   const interrupt = () => {
     stopOutput(true);
     const id = sessionId.current;

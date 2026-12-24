@@ -4,12 +4,21 @@ import { claimResearch, researchAccountWeb, WEB_TOOL_NAME } from './webResearch.
 import { createReferenceToolRunner } from './referenceTools.ts';
 import { MEDIA_TOOL, researchPublicMedia } from './mediaResearch.ts';
 import { MAPS_TOOL, prepareDrivingRoute } from './mapTools.ts';
+import {
+  PREPARE_CALL_TOOL,
+  PREPARE_CHAT_TOOL,
+  START_CALL_MEDIATION_TOOL,
+  prepareCallCommand,
+  prepareChatCommand,
+  prepareCallMediation,
+} from './voiceCommandTools.ts';
 import { claimMalviRequest } from './liveUsage.ts';
 import { requireMalviCapability } from './planAccess.ts';
 import { LANGUAGE_TOOL } from './languageControl.ts';
 
 export function createConversationTools(owner: string, notify: (payload: Record<string, unknown>) => void, closed: () => boolean,
-  languageControl?: (args: unknown) => Promise<unknown>, sharedInterpretation: () => boolean = () => false) {
+  languageControl?: (args: unknown) => Promise<unknown>, sharedInterpretation: () => boolean = () => false,
+  onMediationStart?: (mediation: { languageA: string; languageB: string }) => void) {
   const reference = createReferenceToolRunner(notify, closed);
   let active = false, used = 0, startedAt = 0, changingLanguage = false;
   return async (name: string | undefined, args: unknown) => {
@@ -25,6 +34,31 @@ export function createConversationTools(owner: string, notify: (payload: Record<
       try {
         const result = prepareDrivingRoute(args);
         notify({ status: 'complete', results: [], assets: result });
+        return result;
+      } catch (error) { return { error: (error as Error).message }; }
+    }
+    if (name === PREPARE_CALL_TOOL.name) {
+      try {
+        const result = prepareCallCommand(args);
+        notify({ status: 'complete', results: [], assets: { voiceAction: result.voiceAction } });
+        return result;
+      } catch (error) { return { error: (error as Error).message }; }
+    }
+    if (name === PREPARE_CHAT_TOOL.name) {
+      try {
+        const result = prepareChatCommand(args);
+        notify({ status: 'complete', results: [], assets: { voiceAction: result.voiceAction } });
+        return result;
+      } catch (error) { return { error: (error as Error).message }; }
+    }
+    if (name === START_CALL_MEDIATION_TOOL.name) {
+      try {
+        const result = prepareCallMediation(args);
+        onMediationStart?.({
+          languageA: result.voiceAction.languageA,
+          languageB: result.voiceAction.languageB,
+        });
+        notify({ status: 'complete', results: [], assets: { voiceAction: result.voiceAction } });
         return result;
       } catch (error) { return { error: (error as Error).message }; }
     }

@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { malviPublicCopy } from '../../lib/malviPublicCopy';
-import { ExternalLink, Image as ImageIcon, MapPinned, Video } from 'lucide-react';
-import type { MalviMediaItem } from '../../shared/malviInputTypes';
+import { ExternalLink, Image as ImageIcon, Languages, MapPinned, MessageSquare, PhoneCall, Video } from 'lucide-react';
+import type { MalviMediaItem, MalviVoiceAction } from '../../shared/malviInputTypes';
 
 export type MalviAssetPayload = {
   media?: MalviMediaItem[];
   map?: { url: string; destination: string; origin?: string };
+  voiceAction?: MalviVoiceAction;
   limitation?: string;
 };
 
@@ -62,18 +63,81 @@ const MediaPreview: React.FC<{ item: MalviMediaItem }> = ({ item }) => {
   );
 };
 
-export const MalviAssetResults: React.FC<Props> = ({ media = [], map, limitation }) => {
+export const MalviAssetResults: React.FC<Props> = ({ media = [], map, voiceAction, limitation }) => {
+  const [actionConfirmed, setActionConfirmed] = useState(false);
+  const [actionFeedback, setActionFeedback] = useState<string | null>(null);
+  useEffect(() => {
+    setActionConfirmed(false);
+    setActionFeedback(null);
+  }, [voiceAction]);
+  useEffect(() => {
+    const onResult = (event: Event) => {
+      const detail = (event as CustomEvent<{ ok?: boolean; message?: string }>).detail;
+      if (!detail) return;
+      setActionFeedback(typeof detail.message === 'string' ? detail.message : null);
+      if (detail.ok === false) setActionConfirmed(false);
+    };
+    window.addEventListener('nanivio:voice-action-result', onResult);
+    return () => window.removeEventListener('nanivio:voice-action-result', onResult);
+  }, []);
   const validMedia = media.filter((item): item is MalviMediaItem => !!item
     && (item.kind === 'image' || item.kind === 'video')
     && typeof item.url === 'string');
   const mapUrl = map ? safeMapsUrl(map.url) : null;
-  if (!validMedia.length && !mapUrl && !limitation) return null;
+  if (!validMedia.length && !mapUrl && !voiceAction && !limitation) return null;
+  const triggerVoiceAction = (action: MalviVoiceAction) => {
+    setActionConfirmed(true);
+    setActionFeedback(null);
+    window.dispatchEvent(new CustomEvent('nanivio:voice-action', { detail: action }));
+  };
   return (
-    <section aria-label="Malvi maps and media results" className="space-y-3 rounded-2xl border border-[#b89a5a]/25 bg-[#10130f] p-3.5">
+    <section aria-label="Malvi actions, maps and media results" className="space-y-3 rounded-2xl border border-[#b89a5a]/25 bg-[#10130f] p-3.5">
       <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[.14em] text-[#d5bf80]">
-        {validMedia.some(item => item.kind === 'video') ? <Video size={13} /> : <ImageIcon size={13} />}
-        Related media and travel
+        {voiceAction ? <PhoneCall size={13} /> : validMedia.some(item => item.kind === 'video') ? <Video size={13} /> : <ImageIcon size={13} />}
+        {voiceAction ? 'Malvi voice action' : 'Related media and travel'}
       </div>
+      {voiceAction?.kind === 'call' && (
+        <div className="flex flex-col gap-2 rounded-xl border border-[#b89a5a]/25 bg-[#b89a5a]/[.06] p-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-2">
+            {voiceAction.callType === 'video' ? <Video size={15} className="mt-0.5 shrink-0 text-[#d5bf80]" /> : <PhoneCall size={15} className="mt-0.5 shrink-0 text-[#d5bf80]" />}
+            <p className="text-[11px] leading-relaxed text-[#e0ded6]">
+              Ready to place a <strong>{voiceAction.callType} call</strong> to <strong>{voiceAction.recipient}</strong>
+              {voiceAction.nvId ? ` (NV ${voiceAction.nvId})` : ''}
+              {voiceAction.enableLangpretation ? ` with Langpretation${voiceAction.targetLanguage ? ` (${voiceAction.targetLanguage.toUpperCase()})` : ''}` : ''}.
+            </p>
+          </div>
+          <button type="button" disabled={actionConfirmed} onClick={() => triggerVoiceAction(voiceAction)}
+            className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#d4bd7d] px-3 text-[10px] font-semibold text-[#171918] hover:bg-[#e2d09f] disabled:opacity-60">
+            {actionConfirmed ? 'Opening call…' : 'Start Call'}
+          </button>
+        </div>
+      )}
+      {voiceAction?.kind === 'chat' && (
+        <div className="flex flex-col gap-2 rounded-xl border border-[#b89a5a]/25 bg-[#b89a5a]/[.06] p-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-2">
+            <MessageSquare size={15} className="mt-0.5 shrink-0 text-[#d5bf80]" />
+            <p className="text-[11px] leading-relaxed text-[#e0ded6]">
+              Message to <strong>{voiceAction.recipient}</strong>{voiceAction.nvId ? ` (NV ${voiceAction.nvId})` : ''}: “{voiceAction.message}”
+              {voiceAction.targetLanguage ? ` · Translate to ${voiceAction.targetLanguage.toUpperCase()}` : ''}
+            </p>
+          </div>
+          <button type="button" disabled={actionConfirmed} onClick={() => triggerVoiceAction(voiceAction)}
+            className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#d4bd7d] px-3 text-[10px] font-semibold text-[#171918] hover:bg-[#e2d09f] disabled:opacity-60">
+            {actionConfirmed ? 'Sending…' : 'Send Message'}
+          </button>
+        </div>
+      )}
+      {voiceAction?.kind === 'mediate_call' && (
+        <div className="flex items-start gap-2 rounded-xl border border-[#b89a5a]/25 bg-[#b89a5a]/[.06] p-3">
+          <Languages size={15} className="mt-0.5 shrink-0 text-[#d5bf80]" />
+          <p className="text-[11px] leading-relaxed text-[#e0ded6]">
+            <strong>Shared-mic / speakerphone interpretation active</strong> between <strong>{voiceAction.participantA} ({voiceAction.languageA.toUpperCase()})</strong> and <strong>{voiceAction.participantB} ({voiceAction.languageB.toUpperCase()})</strong>. Keep both speakers audible to this microphone (remote call channels are not joined automatically); private account memory is paused.
+          </p>
+        </div>
+      )}
+      {actionFeedback && (
+        <p role="status" className="text-[11px] text-[#d5bf80]">{actionFeedback}</p>
+      )}
       {limitation && <p className="text-[10px] leading-relaxed text-[#bdb9ac]">{malviPublicCopy(limitation)}</p>}
       {validMedia.length > 0 && <ul className="grid gap-3 sm:grid-cols-2">{validMedia.map((item, index) => <MediaPreview key={`${item.url}-${index}`} item={item} />)}</ul>}
       {mapUrl && map && (
