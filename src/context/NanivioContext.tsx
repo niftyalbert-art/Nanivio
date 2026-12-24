@@ -1956,7 +1956,13 @@ export const NanivioProvider: React.FC<{ children: React.ReactNode }> = ({ child
   // -------------------------------------------------------------
   // CALLING LOGIC & REAL-TIME LANGPRETATION (AGORA RTC POWERED)
   // -------------------------------------------------------------
-  const start1on1Call = (contact: Participant, type: 'audio' | 'video', isExpert = false, expert?: ExpertProvider) => {
+  const start1on1Call = (
+    contact: Participant,
+    type: 'audio' | 'video',
+    isExpert = false,
+    expert?: ExpertProvider,
+    enableLangpretation = false,
+  ) => {
     if (featureSettingsStatus !== 'ready') {
       alert(featureSettingsStatus === 'loading'
         ? 'Calling settings are still loading. Please try again in a moment.'
@@ -2003,8 +2009,8 @@ export const NanivioProvider: React.FC<{ children: React.ReactNode }> = ({ child
       participants: [currentUser, contact],
       startedAt: Date.now(),
       durationSeconds: 0,
-      langpretationEnabled: false,
-      langpretationState: 'OFF',
+      langpretationEnabled: enableLangpretation,
+      langpretationState: enableLangpretation ? 'ON' : 'OFF',
       isPaidServiceCall: isExpert,
       expertId: expert?.id,
       expertRatePerMin: rate,
@@ -2749,7 +2755,12 @@ export const NanivioProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   }, []);
 
-  const sendMessage = async (text: string, conversationIdOverride?: string, recipientOverride?: Participant) => {
+  const sendMessage = async (
+    text: string,
+    conversationIdOverride?: string,
+    recipientOverride?: Participant,
+    options?: { skipReplyQuote?: boolean; targetLanguageOverride?: string },
+  ) => {
     if (!text.trim()) return;
 
     let targetConvId = conversationIdOverride || activeConversationId;
@@ -2772,14 +2783,16 @@ export const NanivioProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setConversations(previous=>previous.map(conversation=>conversation.id===targetConvId?activeConv!:conversation));
     // Realtime translation if recipient speaks a different language
     const otherParticipant = activeConv.participants.find(p => p.id !== currentUser.id);
+    const effectiveTargetLang = options?.targetLanguageOverride || otherParticipant?.myLanguage;
     const translation = await prepareChatTranslation(
-      text, myLanguage, otherParticipant?.myLanguage, globalLangpretationEnabled,
+      text, myLanguage, effectiveTargetLang, globalLangpretationEnabled || Boolean(options?.targetLanguageOverride),
       (input, source, target) => NanivioTranslatorEngine.getInstance().translateText(input, source, target),
     );
-    if (translation.translationStatus === 'translated') {
-      recordLangpretationUsage('TEXT_CHAT', 0.2, myLanguage, otherParticipant!.myLanguage).catch(() => {});
+    if (translation.translationStatus === 'translated' && effectiveTargetLang) {
+      recordLangpretationUsage('TEXT_CHAT', 0.2, myLanguage, effectiveTargetLang).catch(() => {});
     }
 
+    const activeReply = options?.skipReplyQuote ? null : replyingToMessage;
     const newMsg: ChatMessage = {
       id: `msg_${Date.now()}`,
       senderId: currentUser.id,
@@ -2790,14 +2803,16 @@ export const NanivioProvider: React.FC<{ children: React.ReactNode }> = ({ child
       ...translation,
       timestamp: Date.now(),
       status: 'sending',
-      replyTo: replyingToMessage ? {
-        id: replyingToMessage.id,
-        senderName: replyingToMessage.senderName,
-        text: replyingToMessage.text,
+      replyTo: activeReply ? {
+        id: activeReply.id,
+        senderName: activeReply.senderName,
+        text: activeReply.text,
       } : undefined,
     };
 
-    setReplyingToMessage(null);
+    if (!options?.skipReplyQuote) {
+      setReplyingToMessage(null);
+    }
 
     setMessages(prev => ({
       ...prev,
@@ -3620,21 +3635,31 @@ export const NanivioProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const emitResult = (ok: boolean, message: string) => {
       window.dispatchEvent(new CustomEvent('nanivio:voice-action-result', { detail: { ok, message } }));
     };
-    const resolveParticipant = async (recipient: string, nvId?: string): Promise<Participant | null> => {
+    const resolveParticipant = async (
+      recipient: string,
+      nvId?: string,
+    ): Promise<{ participant: Participant | null; error?: string }> => {
       const cleanNv = nvId ? normalizeNanivioNumber(nvId) : '';
       if (cleanNv) {
         const byNv = contacts.find((c) => c.nvId && normalizeNanivioNumber(c.nvId) === cleanNv);
-        if (byNv) return byNv;
+        if (byNv) return { participant: byNv };
         const looked = await lookupNanivioUser(cleanNv).catch(() => null);
-        if (looked) return looked;
+        if (looked) return { participant: looked };
+        return { participant: null, error: `No Nanivio account matched NV ${cleanNv}.` };
       }
       const needle = recipient.trim().toLowerCase();
-      if (!needle) return null;
-      return (
-        contacts.find((c) => c.name.trim().toLowerCase() === needle) ||
-        contacts.find((c) => c.name.trim().toLowerCase().includes(needle)) ||
-        null
-      );
+      if (!needle) return { participant: null, error: 'No recipient was specified.' };
+      const exactMatches = contacts.filter((c) => c.name.trim().toLowerCase() === needle);
+      if (exactMatches.length === 1) return { participant: exactMatches[0] };
+      if (exactMatches.length > 1) {
+        return { participant: null, error: `Multiple contacts match "${recipient}". Please specify their NV-ID.` };
+      }
+      const partialMatches = contacts.filter((c) => c.name.trim().toLowerCase().includes(needle));
+      if (partialMatches.length === 1) return { participant: partialMatches[0] };
+      if (partialMatches.length > 1) {
+        return { participant: null, error: `Multiple contacts match "${recipient}". Please specify their NV-ID.` };
+      }
+      return { participant: null, error: `Could not find "${recipient}". Select or add them in Contacts.` };
     };
     const handleVoiceAction = (event: Event) => {
       const action = (event as CustomEvent<{
@@ -3642,18 +3667,33 @@ export const NanivioProvider: React.FC<{ children: React.ReactNode }> = ({ child
         recipient?: string;
         nvId?: string;
         callType?: 'audio' | 'video';
+        enableLangpretation?: boolean;
+        targetLanguage?: string;
         message?: string;
       }>).detail;
       if (!action || typeof action !== 'object') return;
       void (async () => {
         if (action.kind === 'call') {
-          const target = await resolveParticipant(action.recipient || '', action.nvId);
+          const { participant: target, error } = await resolveParticipant(action.recipient || '', action.nvId);
           if (!target) {
             setActiveTab('contacts');
-            emitResult(false, `Could not find "${action.recipient || action.nvId || 'contact'}". Select or add them in Contacts.`);
+            emitResult(false, error || 'Contact not found.');
             return;
           }
-          start1on1Call(target, action.callType === 'video' ? 'video' : 'audio');
+          if (action.enableLangpretation) {
+            setGlobalLangpretationEnabled(true);
+            if (action.targetLanguage) {
+              setTranslationLanguage(action.targetLanguage);
+            }
+          }
+          window.dispatchEvent(new CustomEvent('nanivio:malvi-close'));
+          start1on1Call(
+            target,
+            action.callType === 'video' ? 'video' : 'audio',
+            false,
+            undefined,
+            Boolean(action.enableLangpretation),
+          );
           emitResult(true, `Starting ${action.callType === 'video' ? 'video' : 'audio'} call with ${target.name}.`);
           return;
         }
@@ -3663,10 +3703,10 @@ export const NanivioProvider: React.FC<{ children: React.ReactNode }> = ({ child
             emitResult(false, 'No message text was provided.');
             return;
           }
-          const target = await resolveParticipant(action.recipient || '', action.nvId);
+          const { participant: target, error } = await resolveParticipant(action.recipient || '', action.nvId);
           if (!target) {
             setActiveTab('chat');
-            emitResult(false, `Could not find "${action.recipient || action.nvId || 'contact'}". Open their chat to send.`);
+            emitResult(false, error || 'Contact not found.');
             return;
           }
           const convId = startDirectChatWithUser(target);
@@ -3676,7 +3716,10 @@ export const NanivioProvider: React.FC<{ children: React.ReactNode }> = ({ child
           }
           setActiveConversationId(convId);
           setActiveTab('chat');
-          await sendMessage(text, convId, target);
+          await sendMessage(text, convId, target, {
+            skipReplyQuote: true,
+            targetLanguageOverride: action.targetLanguage,
+          });
           emitResult(true, `Sent message to ${target.name}.`);
         }
       })().catch(() => {
