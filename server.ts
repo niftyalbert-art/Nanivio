@@ -558,7 +558,8 @@ app.post("/api/auth/signout", async (req, res) => {
   const authHeader = req.headers.authorization;
   const token = authHeader?.startsWith("Bearer ") ? authHeader.substring(7) : req.body?.token;
   if (token) {
-    if (!(await persistentAuth.persistentAuthConfigured())) authDb.signOut(token);
+    if (await persistentAuth.persistentAuthConfigured()) await persistentAuth.revokeSession(token);
+    else authDb.signOut(token);
   }
   return res.json({ success: true, message: "Signed out successfully." });
 });
@@ -570,6 +571,35 @@ app.get("/api/auth/session", async (req, res) => {
     return res.status(401).json({ success: false, user: null, authenticated: false });
   }
   return res.json({ success: true, user, authenticated: true });
+});
+
+// 6b. Refresh Persistent Session Token (keeps users signed in until explicit sign-out)
+app.post("/api/auth/refresh", async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  try {
+    const refreshToken = typeof req.body?.refreshToken === "string" ? req.body.refreshToken.trim() : "";
+    if (!refreshToken) {
+      return res.status(400).json({ success: false, error: "Refresh token is required." });
+    }
+    if (await persistentAuth.persistentAuthConfigured()) {
+      const session = await persistentAuth.refreshSession(refreshToken);
+      return res.json({ success: true, user: session.user, session });
+    }
+    const user = await getAuthUser(req);
+    if (!user) {
+      return res.status(401).json({ success: false, error: "Session expired." });
+    }
+    const authHeader = req.headers.authorization;
+    const token = authHeader?.startsWith("Bearer ") ? authHeader.substring(7) : "";
+    return res.json({
+      success: true,
+      user,
+      session: { token, refreshToken, user, expiresAt: Date.now() + 30 * 86400000 },
+    });
+  } catch (err: any) {
+    const status = err instanceof persistentAuth.SessionRefreshError ? err.status : 503;
+    return res.status(status).json({ success: false, error: err?.message || "Unable to refresh session." });
+  }
 });
 
 // Recovery uses purpose-bound, single-use authority, never an ordinary login token.
@@ -1602,19 +1632,6 @@ app.get("/api/agora/config", (_req, res) => {
     supportedCodecs: ["H264", "VP8", "Opus"],
     activeChannelsCount: getActiveAgoraChannels().length,
   });
-});
-
-app.get("/api/langpretation/azure-speech-token", requireAuthenticatedUser, async (_req, res) => {
-  try {
-    const key = process.env.AZURE_SPEECH_KEY;
-    const region = process.env.AZURE_SPEECH_REGION;
-    if (!key || !region) return res.status(503).json({ error: 'Azure Speech credentials are not configured.' });
-    const r = await fetch(`https://${region}.api.cognitive.microsoft.com/sts/v1.0/issueToken`, {
-      method:'POST', headers:{'Ocp-Apim-Subscription-Key':key}, signal:AbortSignal.timeout(5000)
-    });
-    if (!r.ok) return res.status(502).json({error:`Azure Speech token request failed (${r.status})`});
-    res.json({ token: await r.text(), region, expiresInSeconds:540 });
-  } catch (e:any) { res.status(500).json({error:e.message || 'Unable to issue Azure Speech token'}); }
 });
 
 app.post("/api/agora/token", callStartupTracing.begin('token'), requireAuthenticatedUser, callStartupTracing.authenticated, async (req, res) => {

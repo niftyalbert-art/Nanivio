@@ -67,7 +67,12 @@ async function issueSession(email:string,password:string,user:NanivioUser):Promi
   const cutoff = await passwordEpoch(user.id);
   if (cutoff && tokenIssuedAtMs(data.session.access_token) <= cutoff)
     throw Error('Your password was just changed. Please sign in again in a moment.');
-  return {token:data.session.access_token,user,expiresAt:Date.now()+data.session.expires_in*1000};
+  return {
+    token: data.session.access_token,
+    refreshToken: data.session.refresh_token || undefined,
+    user,
+    expiresAt: Date.now() + data.session.expires_in * 1000,
+  };
 }
 type SocialSignup = { token: string; provider: string } | undefined;
 async function createAccount(input:any,role:any,application?:any,social?:SocialSignup){
@@ -127,6 +132,59 @@ export async function signIn(identifier:string,password:string){
   const {data,error}=await q.maybeSingle(); if(error) throw new Error(error.message); if(!data) throw new Error('No account found with this identifier.');
   assertAccountMaySignIn(data.status);
   const session=await issueSession(data.email,password,rowToUser(data)); return {user:session.user,session};
+}
+export class SessionRefreshError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
+
+export async function revokeSession(token: string): Promise<void> {
+  if (!token) return;
+  try {
+    await serverDb().auth.admin.signOut(token, 'local');
+  } catch {
+    // Best-effort revocation; local client still clears credentials.
+  }
+}
+
+export async function refreshSession(refreshToken:string):Promise<AuthSession>{
+  const trimmed = typeof refreshToken === 'string' ? refreshToken.trim() : '';
+  if (!trimmed) throw new SessionRefreshError(400, 'Refresh token is required.');
+  const { data, error } = await publicDb().auth.refreshSession({ refresh_token: trimmed });
+  if (error) {
+    const status = typeof (error as any).status === 'number' ? (error as any).status : 0;
+    if (status === 0 || status >= 500 || status === 429) {
+      throw new SessionRefreshError(503, 'Authentication service is temporarily unavailable.');
+    }
+    throw new SessionRefreshError(401, error.message || 'Session could not be refreshed. Please sign in again.');
+  }
+  if (!data.session || !data.user) {
+    throw new SessionRefreshError(401, 'Session could not be refreshed. Please sign in again.');
+  }
+  let profile: NanivioUser | null;
+  try {
+    profile = await profileByAuthId(data.user.id);
+  } catch {
+    throw new SessionRefreshError(503, 'Account profile is temporarily unavailable.');
+  }
+  if (!profile) throw new SessionRefreshError(401, 'Account profile not found.');
+  try {
+    assertAccountMaySignIn(profile.accountStatus);
+  } catch (err: any) {
+    throw new SessionRefreshError(403, err?.message || 'Account is not active.');
+  }
+  const cutoff = await passwordEpoch(profile.id);
+  const lastSignInMs = data.user.last_sign_in_at ? Date.parse(data.user.last_sign_in_at) : 0;
+  if (cutoff && (!Number.isFinite(lastSignInMs) || lastSignInMs <= cutoff)) {
+    throw new SessionRefreshError(401, 'Your password was changed. Please sign in again.');
+  }
+  return {
+    token: data.session.access_token,
+    refreshToken: data.session.refresh_token || trimmed,
+    user: profile,
+    expiresAt: Date.now() + data.session.expires_in * 1000,
+  };
 }
 export async function userFromToken(token:string){
   if(!token)return null;

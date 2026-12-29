@@ -216,6 +216,7 @@ export type AuditLogEntry = AdminAuditLogEntry;
 
 export interface AuthSession {
   token: string;
+  refreshToken?: string;
   user: NanivioUser;
   expiresAt: number;
 }

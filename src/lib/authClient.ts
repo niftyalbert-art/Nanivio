@@ -19,9 +19,15 @@ import type { PhoneVerificationDiagnostics } from '../types/phoneVerification';
 import { socialSignupHeaders, clearSocialSignup } from './socialAuthClient';
 
 const TOKEN_KEY = 'nanivio_auth_token';
+const REFRESH_TOKEN_KEY = 'nanivio_auth_refresh_token';
+const EXPIRES_AT_KEY = 'nanivio_auth_expires_at';
 const USER_KEY = 'nanivio_auth_user';
+const REFRESH_BUFFER_MS = 5 * 60 * 1000;
 
 export class AuthClient {
+  private refreshInFlight: Promise<{ session: AuthSession; user: NanivioUser } | null> | null = null;
+  private authEpoch = 0;
+
   public getToken(): string | null {
     try {
       return localStorage.getItem(TOKEN_KEY);
@@ -40,6 +46,113 @@ export class AuthClient {
     try {
       localStorage.removeItem(TOKEN_KEY);
     } catch {}
+  }
+
+  public getRefreshToken(): string | null {
+    try {
+      return localStorage.getItem(REFRESH_TOKEN_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  public setRefreshToken(token: string | undefined | null) {
+    try {
+      if (token) localStorage.setItem(REFRESH_TOKEN_KEY, token);
+      else localStorage.removeItem(REFRESH_TOKEN_KEY);
+    } catch {}
+  }
+
+  public clearRefreshToken() {
+    try {
+      localStorage.removeItem(REFRESH_TOKEN_KEY);
+    } catch {}
+  }
+
+  public getExpiresAt(): number | null {
+    try {
+      const raw = localStorage.getItem(EXPIRES_AT_KEY);
+      const parsed = raw ? Number(raw) : NaN;
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+
+  public setExpiresAt(expiresAt: number | undefined | null) {
+    try {
+      if (typeof expiresAt === 'number' && Number.isFinite(expiresAt) && expiresAt > 0) {
+        localStorage.setItem(EXPIRES_AT_KEY, String(expiresAt));
+      } else {
+        localStorage.removeItem(EXPIRES_AT_KEY);
+      }
+    } catch {}
+  }
+
+  public clearExpiresAt() {
+    try {
+      localStorage.removeItem(EXPIRES_AT_KEY);
+    } catch {}
+  }
+
+  public storeSession(session: AuthSession, user: NanivioUser) {
+    this.setToken(session.token);
+    if (session.refreshToken) this.setRefreshToken(session.refreshToken);
+    if (session.expiresAt) this.setExpiresAt(session.expiresAt);
+    this.setStoredUser(user);
+  }
+
+  public shouldRefreshSoon(): boolean {
+    const refreshToken = this.getRefreshToken();
+    if (!refreshToken) return false;
+    const expiresAt = this.getExpiresAt();
+    if (!expiresAt) return false;
+    return Date.now() + REFRESH_BUFFER_MS >= expiresAt;
+  }
+
+  public async refreshSession(): Promise<{ session: AuthSession; user: NanivioUser } | null> {
+    const refreshToken = this.getRefreshToken();
+    if (!refreshToken) return null;
+    if (this.refreshInFlight) return this.refreshInFlight;
+
+    const epoch = this.authEpoch;
+    this.refreshInFlight = (async () => {
+      try {
+        const res = await fetch('/api/auth/refresh', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refreshToken }),
+        });
+        if (epoch !== this.authEpoch) return null;
+        const data = await res.json().catch(() => null);
+        if (epoch !== this.authEpoch) return null;
+        if (res.ok && data?.success && data.session?.token && data.user) {
+          this.storeSession(data.session, data.user);
+          return { session: data.session as AuthSession, user: data.user as NanivioUser };
+        }
+        if (res.status === 401 || res.status === 403) {
+          // Only clear stored refresh token if the server explicitly rejected it.
+          this.clearRefreshToken();
+        }
+        return null;
+      } catch {
+        // Network error: keep stored session intact so offline/background users stay signed in.
+        return null;
+      } finally {
+        this.refreshInFlight = null;
+      }
+    })();
+
+    return this.refreshInFlight;
+  }
+
+  public async ensureFreshSession(): Promise<NanivioUser | null> {
+    if (!this.getToken()) return null;
+    if (this.shouldRefreshSoon()) {
+      const refreshed = await this.refreshSession();
+      if (refreshed) return refreshed.user;
+    }
+    return this.getStoredUser();
   }
 
   public getStoredUser(): NanivioUser | null {
@@ -150,8 +263,7 @@ export class AuthClient {
     if (!res.ok || !data.success) {
       throw new Error(data.error || 'Failed to sign in.');
     }
-    this.setToken(data.session.token);
-    this.setStoredUser(data.user);
+    this.storeSession(data.session, data.user);
     return data;
   }
 
@@ -165,8 +277,7 @@ export class AuthClient {
     if (!res.ok || !data.success) {
       throw new Error(data.error || 'Invalid administrative authorization key.');
     }
-    this.setToken(data.session.token);
-    this.setStoredUser(data.user);
+    this.storeSession(data.session, data.user);
     return data;
   }
 
@@ -180,8 +291,7 @@ export class AuthClient {
     if (!res.ok || !json.success) {
       throw new Error(json.error || 'Registration failed.');
     }
-    this.setToken(json.session.token);
-    this.setStoredUser(json.user);
+    this.storeSession(json.session, json.user);
     clearSocialSignup();
     return json;
   }
@@ -196,8 +306,7 @@ export class AuthClient {
     if (!res.ok || !json.success) {
       throw new Error(json.error || 'Expert application submission failed.');
     }
-    this.setToken(json.session.token);
-    this.setStoredUser(json.user);
+    this.storeSession(json.session, json.user);
     clearSocialSignup();
     return json;
   }
@@ -212,8 +321,7 @@ export class AuthClient {
     if (!res.ok || !json.success) {
       throw new Error(json.error || 'Business registration failed.');
     }
-    this.setToken(json.session.token);
-    this.setStoredUser(json.user);
+    this.storeSession(json.session, json.user);
     clearSocialSignup();
     return json;
   }
@@ -228,13 +336,13 @@ export class AuthClient {
     if (!res.ok || !json.success) {
       throw new Error(json.error || 'Driver registration failed.');
     }
-    this.setToken(json.session.token);
-    this.setStoredUser(json.user);
+    this.storeSession(json.session, json.user);
     clearSocialSignup();
     return json;
   }
 
   public async signOut(): Promise<void> {
+    this.authEpoch += 1;
     const token = this.getToken();
     try {
       if (token) {
@@ -246,24 +354,43 @@ export class AuthClient {
       }
     } catch {}
     this.clearToken();
+    this.clearRefreshToken();
+    this.clearExpiresAt();
     this.clearStoredUser();
   }
 
   public async getSession(): Promise<NanivioUser | null> {
     const token = this.getToken();
-    if (!token) return null;
+    if (!token) {
+      const refreshed = await this.refreshSession();
+      return refreshed ? refreshed.user : null;
+    }
+    if (this.shouldRefreshSoon()) {
+      const refreshed = await this.refreshSession();
+      if (refreshed) return refreshed.user;
+    }
     try {
       const res = await fetch('/api/auth/session', {
         headers: this.getHeaders(),
       });
+      if (res.status === 401) {
+        const refreshed = await this.refreshSession();
+        if (refreshed) return refreshed.user;
+        // Keep stored user if offline/transient; clear only when refresh token was absent or rejected.
+        if (!this.getRefreshToken()) {
+          this.clearToken();
+          this.clearExpiresAt();
+          this.clearStoredUser();
+          return null;
+        }
+        return this.getStoredUser();
+      }
       const data = await res.json();
       if (data.success && data.user) {
         this.setStoredUser(data.user);
         return data.user;
       }
-      this.clearToken();
-      this.clearStoredUser();
-      return null;
+      return this.getStoredUser();
     } catch {
       return this.getStoredUser();
     }
