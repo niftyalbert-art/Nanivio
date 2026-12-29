@@ -10,7 +10,7 @@ export class SustainedSpeechGate {
     if (!Number.isFinite(rms) || rms < 0) { this.reset(); return false; }
     const threshold = Math.max(0.018, this.noiseFloor * 3);
     if (rms < threshold) {
-      this.noiseFloor = this.noiseFloor * 0.95 + Math.min(rms, 0.02) * 0.05;
+      this.noiseFloor = this.noiseFloor * 0.95 + Math.min(rms, 0.01) * 0.05;
       this.candidates = 0;
       return false;
     }

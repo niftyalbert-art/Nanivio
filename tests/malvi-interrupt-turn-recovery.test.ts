@@ -209,3 +209,12 @@ test('SustainedSpeechGate ignores faint speaker echo while keeping normal speech
   assert.equal(gate.update(0.04, true), false);
   assert.equal(gate.update(0.04, true), true, 'Sustained human speech still triggers barge-in');
 });
+
+test('SustainedSpeechGate caps noise floor under steady 0.015 RMS background noise so 0.04 speech still interrupts', () => {
+  const gate = new SustainedSpeechGate();
+  for (let i = 0; i < 120; i++) {
+    assert.equal(gate.update(0.015, true), false, 'Steady background noise must not self-interrupt');
+  }
+  assert.equal(gate.update(0.04, true), false);
+  assert.equal(gate.update(0.04, true), true, 'Speech at 0.04 RMS must still trigger barge-in under steady 0.015 noise');
+});
