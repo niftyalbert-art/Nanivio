@@ -377,14 +377,18 @@ interface NanivioContextType {
     subTab?: 'overview' | 'flow' | 'plans' | 'transfer' | 'calculator' | 'invoices' | 'disputes' | 'b2b' | 'malvi';
     planTier?: string;
     cycle?: 'MONTHLY' | 'ANNUAL';
-    purpose?: 'SUBSCRIPTION' | 'MALVI_SUBSCRIPTION' | 'COMMUNICATION_MINUTES';
+    purpose?: 'SUBSCRIPTION' | 'MALVI_SUBSCRIPTION' | 'COMMUNICATION_MINUTES' | 'COMMUNICATION_TOPUP';
+    amount?: number;
+    currency?: 'GHS' | 'USD';
   } | null;
   setPendingBillingAction: React.Dispatch<React.SetStateAction<{
     paymentMethod?: 'PAYSTACK' | 'USDT' | 'NANIVIO_CREDIT';
     subTab?: 'overview' | 'flow' | 'plans' | 'transfer' | 'calculator' | 'invoices' | 'disputes' | 'b2b' | 'malvi';
     planTier?: string;
     cycle?: 'MONTHLY' | 'ANNUAL';
-    purpose?: 'SUBSCRIPTION' | 'MALVI_SUBSCRIPTION' | 'COMMUNICATION_MINUTES';
+    purpose?: 'SUBSCRIPTION' | 'MALVI_SUBSCRIPTION' | 'COMMUNICATION_MINUTES' | 'COMMUNICATION_TOPUP';
+    amount?: number;
+    currency?: 'GHS' | 'USD';
   } | null>>;
   openBillingWithPlan: (tier: string, purpose?: 'SUBSCRIPTION' | 'MALVI_SUBSCRIPTION', cycle?: 'MONTHLY' | 'ANNUAL', paymentMethod?: 'PAYSTACK' | 'USDT' | 'NANIVIO_CREDIT') => void;
 
@@ -1812,7 +1816,9 @@ export const NanivioProvider: React.FC<{ children: React.ReactNode }> = ({ child
     subTab?: 'overview' | 'flow' | 'plans' | 'transfer' | 'calculator' | 'invoices' | 'disputes' | 'b2b' | 'malvi';
     planTier?: string;
     cycle?: 'MONTHLY' | 'ANNUAL';
-    purpose?: 'SUBSCRIPTION' | 'MALVI_SUBSCRIPTION' | 'COMMUNICATION_MINUTES';
+    purpose?: 'SUBSCRIPTION' | 'MALVI_SUBSCRIPTION' | 'COMMUNICATION_MINUTES' | 'COMMUNICATION_TOPUP';
+    amount?: number;
+    currency?: 'GHS' | 'USD';
   } | null>(null);
 
   const openBillingWithPlan = useCallback((

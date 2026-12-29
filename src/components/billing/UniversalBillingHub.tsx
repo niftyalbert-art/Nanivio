@@ -212,6 +212,14 @@ export const UniversalBillingHub: React.FC = () => {
           });
           setIsPaystackModalOpen(true);
         }
+      } else if (pendingBillingAction.purpose === 'COMMUNICATION_TOPUP') {
+        setExternalPaymentMethod(pendingBillingAction.paymentMethod || 'PAYSTACK');
+        setPaystackConfig({
+          purpose: 'COMMUNICATION_TOPUP',
+          amount: pendingBillingAction.amount,
+          currency: pendingBillingAction.currency || 'GHS',
+        });
+        setIsPaystackModalOpen(true);
       }
       setPendingBillingAction(null);
     }

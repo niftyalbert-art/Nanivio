@@ -54,6 +54,7 @@ export const AccountView: React.FC = () => {
     billingPlans,
     upgradeSubscriptionPlan,
     openBillingWithPlan,
+    setPendingBillingAction,
     billingSummary,
     billingSyncError,
     langpretationMeter,
@@ -148,6 +149,12 @@ export const AccountView: React.FC = () => {
       if (!res.ok || data?.success === false) {
         setShowIncreaseValueModal(false);
         if (res.status === 410 || data?.code === 'DIRECT_CREDIT_DISABLED') {
+          setPendingBillingAction({
+            subTab: 'overview',
+            purpose: 'COMMUNICATION_TOPUP',
+            amount: increaseAmount,
+            currency: 'GHS',
+          });
           setActiveTab('billing');
           return;
         }

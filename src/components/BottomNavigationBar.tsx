@@ -252,7 +252,7 @@ export const BottomNavigationBar: React.FC = () => {
             aria-expanded={showMore}
             aria-haspopup="menu"
             onClick={() => { setShowMore((value) => !value); setShowCreate(false); }}
-            className={`nv-tab relative group ${showMore || !PRIMARY_TABS.includes(activeTab) ? 'is-active' : ''}`}
+            className={`nv-tab relative group ${!PRIMARY_TABS.includes(activeTab) ? 'is-active' : ''}`}
           >
             <span className="nv-tab-icon"><MoreHorizontal className="w-5 h-5" strokeWidth={1.9} /></span>
             <span>More</span>
