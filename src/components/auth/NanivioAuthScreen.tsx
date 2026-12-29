@@ -402,14 +402,38 @@ export const NanivioAuthScreen: React.FC<NanivioAuthScreenProps> = ({ onSuccess 
       setErrorMessage(contactError);
       return;
     }
-    if (isDrive && (
-      !bizRepName.trim() || !driverLicenseNumber.trim() || !driverVehicleMake.trim()
-      || !driverVehicleModel.trim() || !driverVehicleYear || !driverVehicleColor.trim()
-      || !driverPlateNumber.trim() || !driverSeats
-      || (driverOffersRental && !driverRentalRatePerDay)
-    )) {
-      setErrorMessage('Complete your driver, vehicle, and registration details before continuing.');
-      return;
+    if (isDrive) {
+      if (
+        !bizRepName.trim() || !driverLicenseNumber.trim() || !driverVehicleMake.trim()
+        || !driverVehicleModel.trim() || !driverVehicleYear || !driverVehicleColor.trim()
+        || !driverPlateNumber.trim() || !driverSeats
+        || (driverOffersRental && !driverRentalRatePerDay)
+      ) {
+        setErrorMessage('Complete your driver, vehicle, and registration details before continuing.');
+        return;
+      }
+      if (!bizPayoutAccount.trim()) {
+        setErrorMessage('Enter your payout account details before continuing.');
+        return;
+      }
+      const vehicleYear = Number(driverVehicleYear);
+      const currentYear = new Date().getFullYear();
+      if (!Number.isInteger(vehicleYear) || vehicleYear < 1950 || vehicleYear > currentYear) {
+        setErrorMessage(`Enter a whole vehicle year between 1950 and ${currentYear}.`);
+        return;
+      }
+      const seats = Number(driverSeats);
+      if (!Number.isInteger(seats) || seats < 1 || seats > 8) {
+        setErrorMessage('Enter a whole number of passenger seats between 1 and 8.');
+        return;
+      }
+      if (driverOffersRental) {
+        const rentalRate = Number(driverRentalRatePerDay);
+        if (!Number.isInteger(rentalRate) || rentalRate < 1) {
+          setErrorMessage('Enter a whole daily rental rate of at least 1.');
+          return;
+        }
+      }
     }
     const verificationToken = proofFor(bizEmail, bizPhone, bizCallingCode, bizCountry);
     if (!verificationToken) { setErrorMessage('Verify your email before completing signup.'); return; }
