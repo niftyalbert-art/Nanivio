@@ -334,6 +334,15 @@ export const NanivioAuthScreen: React.FC<NanivioAuthScreenProps> = ({ onSuccess 
       setErrorMessage(contactError);
       return;
     }
+    const ghsRate = Number(expertRateGHS);
+    const usdRate = Number(expertRateUSD);
+    if (
+      !Number.isFinite(ghsRate) || ghsRate <= 0 || Math.abs(Math.round(ghsRate * 2) - ghsRate * 2) > 1e-6
+      || !Number.isFinite(usdRate) || usdRate <= 0 || Math.abs(Math.round(usdRate * 20) - usdRate * 20) > 1e-6
+    ) {
+      setErrorMessage('Expert rates must be positive numbers in 0.50 GHS and 0.05 USD increments.');
+      return;
+    }
     const verificationToken = proofFor(expertEmail, expertPhone, expertCallingCode, expertCountry);
     if (!verificationToken) { setErrorMessage('Verify your email before completing signup.'); return; }
 
