@@ -300,7 +300,7 @@ export const CommunicationMinutesModal: React.FC<CommunicationMinutesModalProps>
                   <Wallet className="w-4 h-4" />
                   <span>
                     {isBalanceSufficient
-                      ? `Nanivio credit · P2P (${currency === 'USD' ? `$${pkgCost.toFixed(2)}` : `GH₵ ${pkgCost.toFixed(2)}`})`
+                      ? `Nanivio credit (${currency === 'USD' ? `$${pkgCost.toFixed(2)}` : `GH₵ ${pkgCost.toFixed(2)}`})`
                       : 'Insufficient Nanivio credit'}
                   </span>
                 </button>

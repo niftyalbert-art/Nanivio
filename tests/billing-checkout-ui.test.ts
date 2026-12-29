@@ -93,9 +93,9 @@ test('actual overview shows service credit, not legacy bank funds or demonstrati
   const Hub=await loadHub(),value=fixture();
   (value.billingSummary.accounts as any).fintechAccount={wallets:[{currency:'GHS',available:918273.49}]};
   const html=renderHub(Hub,value);
-  assert.match(html,/P2P Nanivio credit/);assert.match(html,/USD service credit/);
+  assert.match(html,/USD service credit/);
   assert.match(html,/View Malvi allowances/);assert.match(html,/Unavailable/);
-  assert.doesNotMatch(html,/918,273|Fintech Value|Banking &amp; MoMo|Withdrawable:|Malvi AI Requests|416|438|500 min|500 reqs/);
+  assert.doesNotMatch(html,/P2P Nanivio credit|Send Nanivio credits|Transfer Value|918,273|Fintech Value|Banking &amp; MoMo|Withdrawable:|Malvi AI Requests|416|438|500 min|500 reqs/);
 });
 
 test('actual paid-plan overview shows real zero usage and zero allowance without a minimum filled bar',async()=>{
@@ -139,8 +139,8 @@ function renderHub(Hub: React.ComponentType, value: any, tab: any = 'overview', 
     const state=original(initial);
     calls++;
     if (calls === 1) return [tab, state[1]];
-    // Ninth state belongs to the selected invoice; leave other dialogs untouched.
-    if (selectedInvoice && calls === 9) return [selectedInvoice, state[1]];
+    // Seventh state belongs to the selected invoice; leave other dialogs untouched.
+    if (selectedInvoice && calls === 7) return [selectedInvoice, state[1]];
     return state;
   }) as typeof React.useState;
   try { return renderToStaticMarkup(React.createElement(Hub)); }

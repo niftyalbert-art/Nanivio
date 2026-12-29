@@ -78,7 +78,7 @@ try {
     await page.command('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width === 390 });
     await page.wait(`!![...document.querySelectorAll('button')].find(e=>e.innerText==='USDT'&&!e.disabled)`);
     let text = await page.evaluate('document.body.innerText');
-    assert.match(text,/Pay with:/);assert.match(text,/Paystack/);assert.match(text,/Nanivio credit · P2P/);
+    assert.match(text,/Pay with:/);assert.match(text,/Paystack/);assert.match(text,/Nanivio credit/);
     assert.doesNotMatch(text,/Paystack or USDT/);
     await page.evaluate(`[...document.querySelectorAll('button')].find(e=>e.innerText==='USDT').click();true`);
     await page.wait(`document.body.innerText.includes('Create USDT invoice')`);
@@ -112,7 +112,7 @@ try {
     assert.equal(await page.evaluate(`document.body.innerText.includes('Create USDT invoice')`),false);
     await page.evaluate(`window.showMethods('COMMUNICATION_TOPUP');true`);
     await page.wait(`document.body.innerText.includes('Pay with:')`);
-    assert.doesNotMatch(await page.evaluate('document.body.innerText'),/Nanivio credit · P2P/);
+    assert.doesNotMatch(await page.evaluate('document.body.innerText'),/Nanivio credit/);
     assert.equal(await page.evaluate(`window.calls.some(call=>call.method==='POST')`), false);
   }
   console.log(JSON.stringify({ passed: true, viewports: [390, 1440], separateMethods: true, publicAndLegacy: true, explicitDenial: true, visibleError: true, cryptoDialog: true, topUpsAndMinutes: true, oldDatabaseFailsClosed:true, paymentWrites: 0 }));

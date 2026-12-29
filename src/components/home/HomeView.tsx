@@ -12,7 +12,6 @@ import {
   Eye,
   EyeOff,
   MoreHorizontal,
-  Send,
   Wallet,
 } from 'lucide-react';
 import { useNanivio } from '../../context/NanivioContext';
@@ -74,7 +73,6 @@ export const HomeView: React.FC = () => {
     { title: 'Chat', description: 'Messages', icon: MessageCircle, action: () => setActiveTab('chat'), accent: 'cyan' },
     { title: 'Call', description: 'Audio or video', icon: AudioLines, action: () => setActiveTab('calls'), accent: 'violet' },
     { title: 'Langpretation', description: 'Translate', icon: LangpretationIcon, action: () => setActiveTab('chat'), accent: 'cream' },
-    { title: 'Send credits', description: 'To a friend', icon: Send, action: () => { setPendingBillingAction({ subTab: 'transfer' }); setActiveTab('billing'); }, accent: 'violet' },
     { title: 'My credits', description: 'Balance', icon: Wallet, action: goToWallet, accent: 'cyan' },
     { title: 'More', description: 'All features', icon: MoreHorizontal, action: () => setMoreOpen((open) => !open), accent: 'cream' },
   ];

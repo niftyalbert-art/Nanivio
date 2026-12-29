@@ -279,7 +279,7 @@ try {
   assert.ok(await page.evaluate(`document.querySelectorAll('.home-wallet-amount strong')[1].textContent.includes('12.50')`));
   for (const [label, destination, billingTab] of [
     ['Chat','chat'],['Call','calls'],['Langpretation','chat'],
-    ['Send credits','billing','transfer'],['My credits','billing','overview'],
+    ['My credits','billing','overview'],
     ['Contacts','contacts'],['NV Number','nvnumber'],['Services','services'],['Malvi','malvi'],
   ]) {
     await page.evaluate(`window.__renderHomeCallsFixture('home');true`);
