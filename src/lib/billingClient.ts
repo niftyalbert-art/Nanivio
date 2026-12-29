@@ -209,9 +209,7 @@ export const billingClient = {
 
   // 1D. Get Supported Payment Gateways
   async getPaymentGateways(): Promise<PaymentGatewayConfig[]> {
-    const res = await fetch('/api/billing/gateways');
-    if (!res.ok) throw new Error('Failed to fetch payment gateways');
-    const data = await res.json();
+    const data = await protectedBillingRequest('/api/billing/gateways');
     return data.gateways || [];
   },
 

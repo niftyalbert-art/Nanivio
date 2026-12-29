@@ -1450,8 +1450,8 @@ const MalviAccountWorkspace: React.FC<{ ownerId: string | null }> = ({ ownerId }
             </form>
 
             <div className="flex items-center justify-between text-[10px] text-slate-500 px-2">
-              <span>Web Speech API Real-Time STT/TTS • Hands-Free Conversational Voice Loop</span>
-              <span className="font-mono">v2.5 Voice Engine</span>
+              <span>Real-Time Voice Loop • Hands-Free Conversation</span>
+              <span className="font-mono">Voice Engine</span>
             </div>
           </div>
         </div>

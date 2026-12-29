@@ -133,9 +133,10 @@ export const AccountView: React.FC = () => {
 
   const handleExecuteIncreaseValue = async () => {
     setIsProcessingAction(true);
+    setPlanActionError('');
     try {
       const token = localStorage.getItem('nanivio_auth_token');
-      await fetch('/api/billing/topup', {
+      const res = await fetch('/api/billing/topup', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -143,12 +144,23 @@ export const AccountView: React.FC = () => {
         },
         body: JSON.stringify({ amount: increaseAmount, currency: 'GHS' }),
       });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || data?.success === false) {
+        setShowIncreaseValueModal(false);
+        if (res.status === 410 || data?.code === 'DIRECT_CREDIT_DISABLED') {
+          setActiveTab('billing');
+          return;
+        }
+        setPlanActionError(data?.error || 'Unable to add Nanivio credit right now. Complete payment in Billing.');
+        return;
+      }
       await refreshBilling();
       setActionSuccessMessage(`Successfully added GH₵ ${increaseAmount.toFixed(2)} to your Nanivio credit.`);
       setShowIncreaseValueModal(false);
       setTimeout(() => setActionSuccessMessage(null), 4000);
     } catch (e) {
       console.error(e);
+      setPlanActionError('Unable to add Nanivio credit right now. Check your connection and try again.');
     } finally {
       setIsProcessingAction(false);
     }
@@ -412,7 +424,7 @@ export const AccountView: React.FC = () => {
                 </button>
                 {!isCurrent && (Number(plan.priceMonthlyGHS) > 0 || Number(plan.priceMonthlyUSD) > 0) && <div className="mt-2 grid grid-cols-2 gap-2">
                   <button type="button" disabled={activatingPlanTier !== null} onClick={() => openBillingWithPlan(plan.tier, 'SUBSCRIPTION', 'MONTHLY', 'USDT')} className="min-h-11 rounded-xl border border-emerald-400/50 p-2 text-xs font-semibold text-emerald-200">USDT</button>
-                  <button type="button" disabled={activatingPlanTier !== null} onClick={() => openBillingWithPlan(plan.tier, 'SUBSCRIPTION', 'MONTHLY', 'NANIVIO_CREDIT')} className="min-h-11 rounded-xl border border-cyan-400/30 p-2 text-xs font-semibold text-cyan-100">Nanivio credit · P2P</button>
+                  <button type="button" disabled={activatingPlanTier !== null} onClick={() => openBillingWithPlan(plan.tier, 'SUBSCRIPTION', 'MONTHLY', 'NANIVIO_CREDIT')} className="min-h-11 rounded-xl border border-cyan-400/30 p-2 text-xs font-semibold text-cyan-100">Nanivio credit</button>
                 </div>}
               </div>
             );

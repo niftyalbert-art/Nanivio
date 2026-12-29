@@ -88,7 +88,7 @@ export const CommunicationMinutesModal: React.FC<CommunicationMinutesModalProps>
       if (onSuccess) onSuccess();
     } catch (err: any) {
       if (err.code === 'INSUFFICIENT_SERVICE_VALUE') {
-        setErrorMessage(err.message || 'Insufficient Nanivio credit. Add or receive credit, or choose Paystack or USDT.');
+        setErrorMessage(err.message || 'Insufficient Nanivio credit. Add credit, or choose Paystack or USDT.');
       } else {
         setErrorMessage(err.message || 'Failed to complete minute package purchase');
       }
@@ -131,7 +131,7 @@ export const CommunicationMinutesModal: React.FC<CommunicationMinutesModalProps>
                 Choose your add-on
               </h2>
               <p className="text-xs sm:text-sm text-slate-400">
-                Pay with Paystack, USDT on TRON, or Nanivio credit received from other users.
+                Pay with Paystack, USDT on TRON, or your Nanivio credit balance.
               </p>
             </div>
             <button
