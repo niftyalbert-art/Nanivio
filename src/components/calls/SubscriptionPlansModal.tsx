@@ -111,10 +111,6 @@ export const SubscriptionPlansModal: React.FC<SubscriptionPlansModalProps> = ({
                     </div>
                     <div className="flex items-center gap-1.5">
                       <Check className="w-3.5 h-3.5 text-emerald-400 stroke-[3]" />
-                      <span>P2P zero-fee remittance</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <Check className="w-3.5 h-3.5 text-emerald-400 stroke-[3]" />
                       <span>Multilateral translation core</span>
                     </div>
                   </div>
@@ -133,7 +129,7 @@ export const SubscriptionPlansModal: React.FC<SubscriptionPlansModalProps> = ({
                 </button>
                 {!isCurrent && (Number(plan.priceMonthlyGHS) > 0 || Number(plan.priceMonthlyUSD) > 0) && <div className="mt-2 grid grid-cols-2 gap-2">
                   <button type="button" disabled={activatingTier !== null} onClick={() => { openBillingWithPlan(plan.tier, 'SUBSCRIPTION', 'MONTHLY', 'USDT'); onClose(); }} className="min-h-11 rounded-xl border border-emerald-400/50 p-2 text-xs font-semibold text-emerald-200">USDT</button>
-                  <button type="button" disabled={activatingTier !== null} onClick={() => { openBillingWithPlan(plan.tier, 'SUBSCRIPTION', 'MONTHLY', 'NANIVIO_CREDIT'); onClose(); }} className="min-h-11 rounded-xl border border-cyan-400/30 p-2 text-xs font-semibold text-cyan-100">Nanivio credit · P2P</button>
+                  <button type="button" disabled={activatingTier !== null} onClick={() => { openBillingWithPlan(plan.tier, 'SUBSCRIPTION', 'MONTHLY', 'NANIVIO_CREDIT'); onClose(); }} className="min-h-11 rounded-xl border border-cyan-400/30 p-2 text-xs font-semibold text-cyan-100">Nanivio credit</button>
                 </div>}
               </div>
             );

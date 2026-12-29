@@ -72,10 +72,7 @@ export const AccountView: React.FC = () => {
 
   const [copiedId, setCopiedId] = useState(false);
   const [showIncreaseValueModal, setShowIncreaseValueModal] = useState(false);
-  const [showTransferValueModal, setShowTransferValueModal] = useState(false);
   const [increaseAmount, setIncreaseAmount] = useState<number>(50);
-  const [transferRecipient, setTransferRecipient] = useState('');
-  const [transferAmount, setTransferAmount] = useState<number>(20);
   const [isProcessingAction, setIsProcessingAction] = useState(false);
   const [actionSuccessMessage, setActionSuccessMessage] = useState<string | null>(null);
   const [planActionError, setPlanActionError] = useState<string | null>(null);
@@ -149,35 +146,6 @@ export const AccountView: React.FC = () => {
       await refreshBilling();
       setActionSuccessMessage(`Successfully added GH₵ ${increaseAmount.toFixed(2)} to your Nanivio credit.`);
       setShowIncreaseValueModal(false);
-      setTimeout(() => setActionSuccessMessage(null), 4000);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setIsProcessingAction(false);
-    }
-  };
-
-  const handleExecuteTransferValue = async () => {
-    if (!transferRecipient.trim() || transferAmount <= 0) return;
-    setIsProcessingAction(true);
-    try {
-      const token = localStorage.getItem('nanivio_auth_token');
-      await fetch('/api/billing/transfer', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: token ? `Bearer ${token}` : '',
-        },
-        body: JSON.stringify({
-          recipientNvId: transferRecipient.trim(),
-          amount: transferAmount,
-          currency: 'GHS',
-        }),
-      });
-      await refreshBilling();
-      setActionSuccessMessage(`Transferred GH₵ ${transferAmount.toFixed(2)} Nanivio credit to ${transferRecipient.trim()}.`);
-      setShowTransferValueModal(false);
-      setTransferRecipient('');
       setTimeout(() => setActionSuccessMessage(null), 4000);
     } catch (e) {
       console.error(e);
@@ -323,14 +291,6 @@ export const AccountView: React.FC = () => {
             >
               <Plus className="w-4 h-4" />
               <span>+ Increase Nanivio credit</span>
-            </button>
-
-            <button
-              onClick={() => setShowTransferValueModal(true)}
-              className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition-all border border-slate-700 flex items-center gap-1.5 cursor-pointer"
-            >
-              <Send className="w-4 h-4" />
-              <span>Transfer Value</span>
             </button>
           </div>
         </div>
@@ -575,66 +535,6 @@ export const AccountView: React.FC = () => {
               className="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-all shadow-md shadow-emerald-500/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {isProcessingAction ? 'Crediting Value...' : `Pay GH₵ ${increaseAmount.toFixed(2)} & Increase Nanivio credit`}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* ------------------------------------------------------------- */}
-      {/* MODAL 2: TRANSFER VALUE */}
-      {/* ------------------------------------------------------------- */}
-      {showTransferValueModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in">
-          <div className="bg-slate-900 border border-emerald-500/40 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Send className="w-5 h-5 text-emerald-400" />
-                <h3 className="text-lg font-bold text-white">Transfer Nanivio credit</h3>
-              </div>
-              <button
-                onClick={() => setShowTransferValueModal(false)}
-                className="text-slate-400 hover:text-white text-xs font-bold"
-              >
-                ✕ Close
-              </button>
-            </div>
-
-            <p className="text-xs text-slate-400 break-words">
-              Transfer Nanivio credit directly to any registered Nanivio user using their NV Number.
-            </p>
-
-            <div className="space-y-1.5">
-              <label className="text-xs text-slate-400">Recipient NV Number</label>
-              <input
-                type="text"
-                placeholder="e.g. 0486829104 or NV-839210"
-                value={transferRecipient}
-                onChange={(e) => setTransferRecipient(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl py-3 px-4 text-white font-mono text-sm focus:outline-none focus:border-emerald-500"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs text-slate-400">Amount to Transfer (GH₵)</label>
-              <input
-                type="number"
-                min="1"
-                max={availableServiceValue}
-                value={transferAmount}
-                onChange={(e) => setTransferAmount(Math.max(1, Number(e.target.value)))}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl py-3 px-4 text-white font-mono font-bold text-lg focus:outline-none focus:border-emerald-500"
-              />
-              <div className="text-[11px] text-slate-500">
-                Available Nanivio credit: {balanceAvailable ? `GH₵ ${availableServiceValue.toFixed(2)}` : 'Unavailable'}
-              </div>
-            </div>
-
-            <button
-              disabled={!balanceAvailable || isProcessingAction || !transferRecipient.trim() || transferAmount > availableServiceValue}
-              onClick={handleExecuteTransferValue}
-              className="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-all shadow-md shadow-emerald-500/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              {isProcessingAction ? 'Transferring Nanivio credit...' : `Transfer GH₵ ${transferAmount.toFixed(2)} Nanivio credit`}
             </button>
           </div>
         </div>

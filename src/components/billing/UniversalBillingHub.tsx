@@ -50,7 +50,6 @@ import { PlanResourceUsagePanel } from './PlanResourceUsagePanel';
 import type { PaymentMethod } from './PaymentMethodButtons';
 import { CommunicationCreditCheckout } from './CommunicationCreditCheckout';
 import { PaystackPaymentRecovery } from './PaystackPaymentRecovery';
-import { TransferValueModal } from './TransferValueModal';
 import { LiveLangpretationMeter } from './LiveLangpretationMeter';
 import { CommunicationMinutesModal } from './CommunicationMinutesModal';
 import { CommunicationAccessPanel } from './CommunicationAccessPanel';
@@ -91,7 +90,7 @@ export const UniversalBillingHub: React.FC = () => {
     subscribeMalviPlan,
   } = useNanivio();
 
-  const [activeSubTab, setActiveSubTab] = useState<'overview' | 'plans' | 'malvi' | 'transfer' | 'calculator' | 'invoices' | 'disputes' | 'b2b'>('overview');
+  const [activeSubTab, setActiveSubTab] = useState<'overview' | 'plans' | 'malvi' | 'calculator' | 'invoices' | 'disputes' | 'b2b'>('overview');
   const [isPaystackModalOpen, setIsPaystackModalOpen] = useState<boolean>(false);
   const [externalPaymentMethod, setExternalPaymentMethod] = useState<PaymentMethod>('PAYSTACK');
   const [creditPlanTier, setCreditPlanTier] = useState<string | null>(null);
@@ -105,8 +104,6 @@ export const UniversalBillingHub: React.FC = () => {
     minutes?: number;
   }>({});
   const [isMinutesModalOpen, setIsMinutesModalOpen] = useState<boolean>(false);
-  const [isTransferModalOpen, setIsTransferModalOpen] = useState<boolean>(false);
-  const [transferModalMode, setTransferModalMode] = useState<'P2P' | 'INTERNAL'>('P2P');
   const [selectedInvoice, setSelectedInvoice] = useState<BillingInvoice | null>(null);
   const [promoCodeInput, setPromoCodeInput] = useState('');
   const [promoStatus, setPromoStatus] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
@@ -142,7 +139,7 @@ export const UniversalBillingHub: React.FC = () => {
         return;
       }
       if (pendingBillingAction.subTab) {
-        setActiveSubTab(pendingBillingAction.subTab as any);
+        setActiveSubTab(pendingBillingAction.subTab === 'transfer' ? 'overview' : pendingBillingAction.subTab as any);
       }
       if (pendingBillingAction.cycle) {
         setBillingCycle(pendingBillingAction.cycle);
@@ -460,7 +457,6 @@ export const UniversalBillingHub: React.FC = () => {
           <div className="flex items-center overflow-x-auto scrollbar-none touch-pan-x gap-1 bg-slate-950/70 p-1 rounded-xl border border-slate-800 w-full sm:w-auto">
             {[
               { id: 'overview', label: 'Wallet & Quotas', icon: Layers },
-              { id: 'transfer', label: 'Transfer Value', icon: ArrowRightLeft },
               { id: 'plans', label: 'Communication Plans', icon: Zap },
               { id: 'malvi', label: 'Malvi AI Plans', icon: Sparkles },
               { id: 'calculator', label: 'Tariff Estimator', icon: Sliders },
@@ -538,7 +534,7 @@ export const UniversalBillingHub: React.FC = () => {
             <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold text-slate-300 uppercase tracking-wider">Billing &amp; service credit:</span>
-                <span className="text-[11px] text-slate-400">Top up service credit, buy add-ons, or transfer Nanivio credit</span>
+                <span className="text-[11px] text-slate-400">Top up service credit or buy add-ons</span>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button
@@ -560,23 +556,11 @@ export const UniversalBillingHub: React.FC = () => {
                   <Zap className="w-3.5 h-3.5" />
                   <span>Buy Communication Minutes</span>
                 </button>
-                <button
-                  type="button"
-                  id="btn_transfer_p2p_overview"
-                  onClick={() => {
-                    setTransferModalMode('P2P');
-                    setIsTransferModalOpen(true);
-                  }}
-                  className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition flex items-center gap-1.5 shadow-sm"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                  <span>Send Nanivio credits (P2P)</span>
-                </button>
               </div>
             </div>
 
-            {/* Nanivio service credit and P2P credit transfers, not bank funds. */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {/* Nanivio service credit balances (not cash or bank funds). */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {/* Primary Communication Balance */}
               <div className="p-5 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-950 border border-emerald-500/30 relative overflow-hidden">
                 <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
@@ -602,31 +586,6 @@ export const UniversalBillingHub: React.FC = () => {
                     Paystack
                   </button>
                   <button type="button" onClick={() => { setExternalPaymentMethod('USDT'); setPaystackConfig({ purpose: 'COMMUNICATION_TOPUP' }); setIsPaystackModalOpen(true); }} className="min-h-11 px-2 font-semibold text-emerald-200 hover:underline">USDT</button>
-                </div>
-              </div>
-
-              {/* P2P Nanivio service credit */}
-              <div className="p-5 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-950 border border-blue-500/30 relative overflow-hidden">
-                <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
-                  <span className="font-semibold uppercase tracking-wider text-blue-400">P2P Nanivio credit</span>
-                  <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">
-                    Service credit
-                  </span>
-                </div>
-                <div className="text-2xl font-black text-slate-100 font-mono tracking-tight">
-                  Credit for Nanivio services
-                </div>
-                <div className="mt-3 flex items-center justify-between text-[11px] text-slate-400 border-t border-slate-800/80 pt-2.5">
-                  <span>Transfer service credit, not cash or bank funds.</span>
-                  <button
-                    onClick={() => {
-                      setTransferModalMode('P2P');
-                      setIsTransferModalOpen(true);
-                    }}
-                    className="text-blue-400 font-bold hover:underline"
-                  >
-                    Send credit &rarr;
-                  </button>
                 </div>
               </div>
 
@@ -859,44 +818,6 @@ export const UniversalBillingHub: React.FC = () => {
         )}
 
         {/* ========================================================================= */}
-        {/* SUBTAB: TRANSFER VALUE (P2P & REBALANCE) */}
-        {/* ========================================================================= */}
-        {activeSubTab === 'transfer' && (
-          <div className="space-y-6">
-            <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800">
-              <h2 className="text-base font-bold text-slate-100 mb-1">Nanivio credit transfers</h2>
-              <p className="text-xs text-slate-400 mb-6">
-                Send Nanivio service credits directly to another Nanivio user. These are app credits, not cash or bank transfers.
-              </p>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center gap-2 mb-2 text-blue-400">
-                      <Send className="w-5 h-5" />
-                      <h3 className="font-bold text-sm text-slate-100">Peer-to-Peer Transfer (P2P)</h3>
-                    </div>
-                    <p className="text-xs text-slate-400 leading-relaxed mb-4">
-                      Send Nanivio credits to a recipient’s Nanivio ID, phone number, or email.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setTransferModalMode('P2P');
-                      setIsTransferModalOpen(true);
-                    }}
-                    className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition"
-                  >
-                    Send credits &rarr;
-                  </button>
-                </div>
-
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ========================================================================= */}
         {/* SUBTAB 2: PLANS & UPGRADES */}
         {/* ========================================================================= */}
         {activeSubTab === 'plans' && (
@@ -1031,7 +952,7 @@ export const UniversalBillingHub: React.FC = () => {
                       )}
                       {!isCurrent && (price > 0 || Number(billingCycle === 'ANNUAL' ? plan.priceAnnualUSD : plan.priceMonthlyUSD) > 0) && <div className="space-y-2">
                         <button type="button" disabled={upgradingTier !== null} onClick={() => void handleUpgradePlan(plan.tier, 'USDT')} className="min-h-11 w-full rounded-xl border border-emerald-400/50 p-2 text-xs font-semibold text-emerald-200">USDT</button>
-                        <button type="button" disabled={upgradingTier !== null} onClick={() => void handleUpgradePlan(plan.tier, 'NANIVIO_CREDIT')} className="min-h-11 w-full rounded-xl border border-cyan-400/30 p-2 text-xs font-semibold text-cyan-100">Nanivio credit · P2P</button>
+                        <button type="button" disabled={upgradingTier !== null} onClick={() => void handleUpgradePlan(plan.tier, 'NANIVIO_CREDIT')} className="min-h-11 w-full rounded-xl border border-cyan-400/30 p-2 text-xs font-semibold text-cyan-100">Nanivio credit</button>
                       </div>}
                     </div>
                   </div>
@@ -1282,7 +1203,7 @@ export const UniversalBillingHub: React.FC = () => {
                             onClick={() => handleSubscribeMalvi(plan.tier, false)}
                             className="w-full py-1.5 rounded-xl font-medium text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 transition flex items-center justify-center gap-1 cursor-pointer"
                           >
-                            <span>Nanivio credit · P2P</span>
+                            <span>Nanivio credit</span>
                           </button>
                         </>
                       )}
@@ -1949,19 +1870,6 @@ export const UniversalBillingHub: React.FC = () => {
         onSuccess={() => {
           refreshBilling();
         }}
-      />
-
-      {/* Peer-to-peer Nanivio service credit only; no legacy cash balances. */}
-      <TransferValueModal
-        isOpen={isTransferModalOpen}
-        onClose={() => setIsTransferModalOpen(false)}
-        onSuccess={() => {
-          refreshBilling();
-        }}
-        defaultMode={transferModalMode}
-        creditsOnly
-        communicationBalance={billingNumber(communicationAvailable) ?? 0}
-        currency="GHS"
       />
     </div>
   );
