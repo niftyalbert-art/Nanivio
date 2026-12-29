@@ -73,3 +73,24 @@ export function socialSignupHeaders(email?: string): Record<string, string> {
 export function clearSocialSignup() {
   try { sessionStorage.removeItem(PENDING); } catch { /* Storage may be disabled. */ }
 }
+
+export function shouldReturnToAndroidApp(): boolean {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
+  const isAndroidBrowser = /Android/i.test(navigator.userAgent);
+  const isCapacitorShell = Boolean((window as unknown as { Capacitor?: unknown }).Capacitor);
+  if (!isAndroidBrowser || isCapacitorShell) return false;
+  try {
+    const provider = sessionStorage.getItem(PROVIDER);
+    return provider !== 'google' && provider !== 'apple';
+  } catch {
+    return true;
+  }
+}
+
+export function buildAndroidAuthReturnUrl(code?: string | null, error?: string | null): string {
+  const params = new URLSearchParams();
+  if (code) params.set('code', code);
+  if (error) params.set('error', error);
+  const query = params.toString();
+  return query ? `nanivio://auth/callback?${query}` : 'nanivio://auth/callback';
+}

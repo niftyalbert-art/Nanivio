@@ -34,7 +34,7 @@ import { APPLE_SIGN_IN_ENABLED, APPLE_SIGN_IN_UNAVAILABLE } from '../../shared/s
 import { EmailVerification, type EmailProof } from './EmailVerification';
 import './nanivio-auth-luxury.css';
 import './nanivio-auth-review.css';
-import { startSocialSignIn, finishSocialSignIn, type SocialProvider } from '../../lib/socialAuthClient';
+import { startSocialSignIn, finishSocialSignIn, shouldReturnToAndroidApp, buildAndroidAuthReturnUrl, type SocialProvider } from '../../lib/socialAuthClient';
 
 interface NanivioAuthScreenProps {
   onSuccess?: () => void;
@@ -64,7 +64,8 @@ export const NanivioAuthScreen: React.FC<NanivioAuthScreenProps> = ({ onSuccess 
     : isNanivioJoinLink() ? 'personal' : (authMode || 'signin')
 );
   const [showLanding, setShowLanding] = useState(() =>
-    typeof window === 'undefined' || (window.location.pathname !== '/admin' && !isNanivioJoinLink())
+    typeof window === 'undefined'
+    || (window.location.pathname !== '/admin' && window.location.pathname !== '/auth/callback' && !isNanivioJoinLink())
   );
 
   // Common UI State
@@ -187,9 +188,46 @@ export const NanivioAuthScreen: React.FC<NanivioAuthScreenProps> = ({ onSuccess 
     setErrorMessage(null);
   };
 
+  const [androidReturnUrl, setAndroidReturnUrl] = useState<string | null>(null);
+  const socialLaunchTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    const clearStuckLoading = () => {
+      if (document.visibilityState === 'visible' && socialLaunchTimer.current !== null) {
+        window.clearTimeout(socialLaunchTimer.current);
+        socialLaunchTimer.current = null;
+        setIsLoading(false);
+      }
+    };
+    const handlePageShow = () => {
+      if (socialLaunchTimer.current !== null) {
+        window.clearTimeout(socialLaunchTimer.current);
+        socialLaunchTimer.current = null;
+      }
+      setIsLoading(false);
+    };
+    document.addEventListener('visibilitychange', clearStuckLoading);
+    window.addEventListener('pageshow', handlePageShow);
+    return () => {
+      document.removeEventListener('visibilitychange', clearStuckLoading);
+      window.removeEventListener('pageshow', handlePageShow);
+      if (socialLaunchTimer.current !== null) {
+        window.clearTimeout(socialLaunchTimer.current);
+        socialLaunchTimer.current = null;
+      }
+    };
+  }, []);
+
   // 1. Submit Sign In
   useEffect(() => {
     if (!callbackCode.current && !callbackError.current) return;
+    if (shouldReturnToAndroidApp()) {
+      const returnUrl = buildAndroidAuthReturnUrl(callbackCode.current, callbackError.current);
+      setAndroidReturnUrl(returnUrl);
+      setSocialNotice('Returning to the Nanivio app to complete sign-in…');
+      window.location.assign(returnUrl);
+      return;
+    }
     window.history.replaceState({}, '', '/');
     if (callbackError.current) { setErrorMessage('Social sign-in was cancelled or unavailable. Please try again.'); return; }
     let cancelled=false;
@@ -200,7 +238,7 @@ export const NanivioAuthScreen: React.FC<NanivioAuthScreenProps> = ({ onSuccess 
       if(result.needsRegistration){
         setPersonalEmail(result.email);
         setActiveTab('personal');
-        setSocialNotice('Your email is confirmed by your sign-in provider. Complete your Nanivio details and email verification below to create your account.');
+        setSocialNotice('Your email is confirmed. Complete your Nanivio details and email verification below to create your account.');
       }else{
         acceptSocialSignIn(result.user);
         onSuccess?.();
@@ -211,9 +249,21 @@ export const NanivioAuthScreen: React.FC<NanivioAuthScreenProps> = ({ onSuccess 
   }, [acceptSocialSignIn, onSuccess]);
   const handleSocialSignIn = async (provider: SocialProvider) => {
     if(isLoading) return;
-    setErrorMessage(null); setSocialNotice(''); setIsLoading(true);
+    setErrorMessage(null); setSocialNotice(''); setAndroidReturnUrl(null); setIsLoading(true);
+    if (socialLaunchTimer.current !== null) window.clearTimeout(socialLaunchTimer.current);
+    socialLaunchTimer.current = window.setTimeout(() => {
+      socialLaunchTimer.current = null;
+      setIsLoading(false);
+    }, 4000);
     try { await startSocialSignIn(provider); }
-    catch(error){ setErrorMessage(error instanceof Error ? error.message : 'Social sign-in could not be opened.'); setIsLoading(false); }
+    catch(error){
+      if (socialLaunchTimer.current !== null) {
+        window.clearTimeout(socialLaunchTimer.current);
+        socialLaunchTimer.current = null;
+      }
+      setErrorMessage(error instanceof Error ? error.message : 'Social sign-in could not be opened.');
+      setIsLoading(false);
+    }
   };
 
   const handleSignInSubmit = async (e: React.FormEvent) => {
@@ -577,6 +627,15 @@ const handleAdminSignIn = async (e: React.FormEvent) => {
 
         {/* Status Alerts */}
         {socialNotice && <p role="status" className="text-sm text-slate-300">{socialNotice}</p>}
+        {androidReturnUrl && (
+          <a
+            id="link-return-android-app"
+            href={androidReturnUrl}
+            className="block w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs text-center shadow-lg shadow-emerald-500/20"
+          >
+            Return to Nanivio App
+          </a>
+        )}
         {errorMessage && (
           <motion.div
             initial={{ opacity: 0, y: -6 }}
@@ -592,11 +651,10 @@ const handleAdminSignIn = async (e: React.FormEvent) => {
         {/* VIEW 1: SIGN IN */}
         {/* ------------------------------------------------------------- */}
         {activeTab === 'signin' && (
-          <form onSubmit={handleSignInSubmit} className="space-y-4">
+          <form onSubmit={handleSignInSubmit} noValidate className="space-y-4">
             <div className="space-y-1">
                 <label htmlFor="input-signin-identifier" className="text-xs font-semibold text-slate-300 flex items-center justify-between">
                 <span>{authTxt.identifierLabel}</span>
-                <span className="text-[10px] text-slate-500 font-mono">{authTxt.identifierSubLabel}</span>
               </label>
               <div className="relative">
                 <input
@@ -705,7 +763,7 @@ const handleAdminSignIn = async (e: React.FormEvent) => {
         {/* VIEW 2: CREATE PERSONAL ACCOUNT */}
         {/* ------------------------------------------------------------- */}
         {activeTab === 'personal' && (
-          <form onSubmit={handlePersonalSignUp} className="space-y-4">
+          <form onSubmit={handlePersonalSignUp} noValidate className="space-y-4">
             <div className="space-y-1">
               <label htmlFor="input-personal-email" className="text-xs font-semibold text-slate-300">{authTxt.emailLabel}</label>
               <input
@@ -816,7 +874,7 @@ const handleAdminSignIn = async (e: React.FormEvent) => {
         {/* VIEW 3: JOIN AS EXPERT */}
         {/* ------------------------------------------------------------- */}
         {activeTab === 'expert' && (
-          <form onSubmit={handleExpertSignUp} className="space-y-4">
+          <form onSubmit={handleExpertSignUp} noValidate className="space-y-4">
             <div className="p-3 rounded-2xl bg-slate-950/60 border border-emerald-500/20 flex items-center justify-between">
               <div>
                 <div className="text-xs font-bold text-white flex items-center gap-1.5">
@@ -873,7 +931,7 @@ const handleAdminSignIn = async (e: React.FormEvent) => {
                     spellCheck={false}
                     value={expertEmail}
                     onChange={(e) => setExpertEmail(e.target.value)}
-                      placeholder="you@example.com"
+                      placeholder="Email address"
                     required
                     className="w-full px-3 py-2 bg-slate-950/80 border border-slate-800 rounded-xl text-xs text-white"
                   />
@@ -1036,7 +1094,7 @@ const handleAdminSignIn = async (e: React.FormEvent) => {
                     type="text"
                     value={expertPayoutAccount}
                     onChange={(e) => setExpertPayoutAccount(e.target.value)}
-                    placeholder="MTN Mobile Money: 0244987654 or Bank Routing"
+                    placeholder="Mobile money or bank payout details"
                     className="w-full px-3 py-2 bg-slate-950/80 border border-slate-800 rounded-xl text-xs text-white"
                   />
                 </div>
@@ -1073,7 +1131,7 @@ const handleAdminSignIn = async (e: React.FormEvent) => {
         {/* VIEW 4: REGISTER BUSINESS / ORGANIZATION & NANIVIO DRIVE */}
         {/* ------------------------------------------------------------- */}
         {activeTab === 'business' && (
-          <form onSubmit={handleBusinessSignUp} className="space-y-4">
+          <form onSubmit={handleBusinessSignUp} noValidate className="space-y-4">
             {/* Business Category Switcher */}
             <div className="grid grid-cols-2 gap-2 p-1 bg-slate-950/80 border border-slate-800 rounded-2xl">
               <button
@@ -1197,7 +1255,7 @@ const handleAdminSignIn = async (e: React.FormEvent) => {
                     spellCheck={false}
                     value={bizEmail}
                     onChange={(e) => setBizEmail(e.target.value)}
-                    placeholder="contact@example.com"
+                    placeholder="Organization email address"
                     required
                     className="w-full px-3 py-2 bg-slate-950/80 border border-slate-800 rounded-xl text-xs text-white"
                   />
@@ -1369,7 +1427,7 @@ const handleAdminSignIn = async (e: React.FormEvent) => {
                       spellCheck={false}
                       value={bizEmail}
                       onChange={(e) => setBizEmail(e.target.value)}
-                    placeholder="you@example.com"
+                    placeholder="Email address"
                       required
                       className="w-full px-3 py-2 bg-slate-950/80 border border-slate-800 rounded-xl text-xs text-white"
                     />
@@ -1626,7 +1684,7 @@ const handleAdminSignIn = async (e: React.FormEvent) => {
         {/* VIEW 5: PROTECTED ADMIN ACCESS GATEWAY */}
         {/* ------------------------------------------------------------- */}
         {activeTab === 'admin' && (
-          <form onSubmit={handleAdminSignIn} className="space-y-4">
+          <form onSubmit={handleAdminSignIn} noValidate className="space-y-4">
             <div className="p-4 rounded-2xl bg-amber-950/40 border border-amber-500/40 space-y-1.5">
               <div className="flex items-center gap-2 text-amber-300 font-bold text-xs">
                 <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0" />
@@ -1728,7 +1786,7 @@ const handleAdminSignIn = async (e: React.FormEvent) => {
                 {authTxt.recoverySubtitle}
               </p>
 
-              <form onSubmit={handleRecoveryRequest} className="space-y-3">
+              <form onSubmit={handleRecoveryRequest} noValidate className="space-y-3">
                 <input
                   type="text"
                   value={recoveryId}
