@@ -82,8 +82,10 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
   const [hearingSpeech, setHearingSpeech] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const speakingRef = useRef(false);
   const [userTranscript, setUserTranscript] = useState('');
   const outputPending = useRef(false);
+  const outputEndsAt = useRef(0);
   const microphoneWanted = useRef(false);
   const playbackGuard = useRef(new MalviPlaybackGuard());
   const [micReceiving, setMicReceiving] = useState(false);
@@ -91,7 +93,9 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
   const captions = useRef<MalviCaptionPlayer | null>(null);
   if (!captions.current) captions.current = new MalviCaptionPlayer((text, playing) => {
     setCaption(text); setSpeaking(playing);
+    speakingRef.current = playing;
     outputPending.current = playing;
+    if (!playing) outputEndsAt.current = 0;
     if (playing) setProcessing(false);
   });
   const [referenceStatus, setReferenceStatus] = useState('idle');
@@ -158,6 +162,8 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
     interruptAckTimer.current = null;
     playbackGuard.current.cancel();
     outputPending.current = false;
+    outputEndsAt.current = 0;
+    speakingRef.current = false;
     setInterrupted(false); setMicrophoneNotice('');
     stopMicrophone();
     captions.current?.cancel();
@@ -199,6 +205,8 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
       if (playbackGuard.current.blocked) fail('Malvi did not confirm the interruption. Your conversation has stopped; reconnect when online.');
     }, 4000);
     outputPending.current = false;
+    outputEndsAt.current = 0;
+    speakingRef.current = false;
     startupAudio.current = [];
     pendingAudio.current = null;
     captions.current?.cancel();
@@ -294,6 +302,8 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
       const turnEnd = payload.avatarTurnEnd === true;
       if (!turnEnd) {
         outputPending.current = true;
+        const durationMs = Number.isFinite(payload.durationMs) && payload.durationMs > 0 ? payload.durationMs : 0;
+        outputEndsAt.current = Math.max(Date.now(), outputEndsAt.current) + durationMs + 600;
         setInterrupted(false);
       }
       if (!voiceMode.current && !avatarAcceptingAudio.current) {
@@ -357,6 +367,7 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
         if (playbackGuard.current.blocked) return;
         userText.current.assistantReply();
         outputPending.current = true;
+        outputEndsAt.current = Math.max(outputEndsAt.current, Date.now() + 4000);
         // Brain tokens arrive before TTS; only playback may expose their text.
         setProcessing(true);
       }
@@ -477,11 +488,20 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
       },
       onSpeechStart: () => { setProcessing(false); },
       onSpeechEnd: () => setProcessing(true),
-      canInterrupt: () => outputPending.current && !playbackGuard.current.blocked,
+      canInterrupt: () => {
+        if (!outputPending.current || playbackGuard.current.blocked) return false;
+        if (speakingRef.current) return true;
+        if (Date.now() < outputEndsAt.current) return true;
+        // If playback caption tracking is unavailable (e.g. Safari/iOS without
+        // captureStream), expire outputPending once the projected playback ends
+        // so later user speech never triggers phantom barge-ins.
+        outputPending.current = false;
+        return false;
+      },
       onBargeIn: () => {
         if (micEngine.current !== engine || sessionId.current !== id) return;
         stopOutput(true);
-        if (!realtimeClient.send('malvi:brain_interrupt', { sessionId: id })) {
+        if (!realtimeClient.send('malvi:brain_interrupt', { sessionId: id, reason: 'barge-in' })) {
           fail('The interruption could not reach Malvi. Your conversation has stopped; reconnect when online.');
         }
       },
