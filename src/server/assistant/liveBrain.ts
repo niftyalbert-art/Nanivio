@@ -53,6 +53,7 @@ type BrainConnection = {
   nativeVoice: GeminiNativeVoice;
   playbackUntil: number;
   outputLanguage: string | null;
+  modelGenerating: boolean;
   recentUserText: string;
   transcript: string;
   openingSent: boolean;
@@ -268,7 +269,7 @@ function flushNativeAudio(socket: WebSocket, connection: BrainConnection, ended 
   if (connection.outputLanguage && connection.outputLanguage !== connection.language) {
     connection.nativeVoice.cancel();
     connection.transcript = '';
-    connection.outputLanguage = null;
+    if (ended) connection.outputLanguage = null;
     return;
   }
   const audio = connection.nativeVoice.finish(connection.transcript, ended);
@@ -346,6 +347,7 @@ async function connectGemini(
           connection.nativeVoice.cancel();
           connection.transcript = '';
           connection.timing = newMalviTurnTiming();
+          connection.modelGenerating = false;
           // The provider acknowledgement is the cancelled-generation boundary:
           // its old output precedes this event. A separate turnComplete is not
           // guaranteed here. Keep rejecting in-flight output until this ack,
@@ -358,6 +360,7 @@ async function connectGemini(
           if (part.inlineData?.data && part.inlineData.mimeType?.startsWith('audio/pcm')) {
             // Native output is only retained after explicit voice selection.
             if (acceptsOutput(connection) && connection.speechProvider === 'gemini') {
+              connection.modelGenerating = true;
               if (!connection.timing.firstModelAudioAt) connection.timing.firstModelAudioAt = Date.now();
               try { connection.nativeVoice.append(part.inlineData.data, part.inlineData.mimeType); }
               catch (error) { onFailure((error as Error).message); return; }
@@ -374,6 +377,7 @@ async function connectGemini(
         }
         const outputText = serverContent?.outputTranscription?.text;
         if (outputText && acceptsOutput(connection)) {
+          connection.modelGenerating = true;
           if (!connection.timing.firstModelAudioAt && connection.speechProvider === 'elevenlabs') connection.timing.firstModelAudioAt = Date.now();
           connection.transcript += outputText;
           connection.memoryAssistant = (connection.memoryAssistant + outputText).slice(0,12000);
@@ -385,7 +389,10 @@ async function connectGemini(
           send(socket, 'malvi:brain_caption', { sessionId: connection.sessionId, language: connection.outputLanguage, text: outputText, role: 'assistant' });
           if (!serverContent?.turnComplete && connection.speechProvider === 'elevenlabs') flushSentences(socket, connection, onFailure);
         }
-        if (serverContent?.turnComplete) saveMemoryTurn(connection);
+        if (serverContent?.turnComplete) {
+          connection.modelGenerating = false;
+          saveMemoryTurn(connection);
+        }
         if (serverContent?.turnComplete && connection.speechProvider === 'gemini') {
           try { flushNativeAudio(socket, connection); }
           catch (error) { onFailure((error as Error).message); }
@@ -414,6 +421,7 @@ async function connectGemini(
     turnComplete: false,
   });
   connection.sendVision = image => {
+    connection.modelGenerating = true;
     session.sendRealtimeInput({ video: image });
     session.sendClientContent({ turns: [{ role: 'user', parts: [{ text: VISION_INSTRUCTION }] }], turnComplete: true });
   };
@@ -428,6 +436,7 @@ async function connectGemini(
   onReady();
   // The selected brain supplies the introduction in the selected language.
   // Do not play a separate English greeting through another provider.
+  connection.modelGenerating = true;
   session.sendClientContent({
     turns: [{ role: 'user', parts: [{ text: malviGreetingInstruction(connection.language, connection.memory.hasPrevious) }] }],
     turnComplete: true,
@@ -453,6 +462,7 @@ async function connectOpenAI(
     // activity to delimit a quiet segment, including discarded interrupted text.
     outputTimer = setTimeout(() => {
       outputTimer = null;
+      connection.modelGenerating = false;
       saveMemoryTurn(connection);
       void flushAudio(socket, connection, true).catch(error => {
         onFailure(error instanceof Error ? error.message : 'Malvi’s ElevenLabs voice could not complete the response.');
@@ -466,13 +476,15 @@ async function connectOpenAI(
     if (event.type === 'session.started') {
       if (!started) {
         started = true;
+        connection.modelGenerating = true;
         clearTimeout(timeout);
         onReady();
       }
     } else if (event.type === 'session.output_audio.delta' && typeof event.delta === 'string') {
-      acceptsOutput(connection); // Never forward OpenAI's native voice.
+      if (acceptsOutput(connection)) connection.modelGenerating = true; // Never forward OpenAI's native voice.
       scheduleSpeech();
     } else if (event.type === 'session.output_transcript.delta' && typeof event.delta === 'string' && acceptsOutput(connection)) {
+      connection.modelGenerating = true;
       connection.transcript += event.delta;
       connection.memoryAssistant = (connection.memoryAssistant + event.delta).slice(0,12000);
       connection.outputCharacters += event.delta.length;
@@ -595,6 +607,7 @@ function createConnection(socket: WebSocket, userId: string, sessionId: string, 
     nativeVoice: new GeminiNativeVoice(),
     playbackUntil: 0,
     outputLanguage: null,
+    modelGenerating: false,
     recentUserText: '',
     transcript: '',
     openingSent: false,
@@ -814,7 +827,7 @@ export const malviLiveBrainController = {
     const connection = activeBySocket.get(socket)?.get(sessionId);
     if (connection?.owner === userId) connection.endAudio();
   },
-  interrupt(socket: WebSocket, userId: string, sessionId: string) {
+  interrupt(socket: WebSocket, userId: string, sessionId: string, reason: 'barge-in' | 'manual' = 'manual') {
     const connection = activeBySocket.get(socket)?.get(sessionId);
     if (!connection || connection.owner !== userId || connection.closed) return;
     if (connection.outputLanguage === 'interrupted') {
@@ -829,10 +842,23 @@ export const malviLiveBrainController = {
     connection.nativeVoice.cancel();
     connection.playbackUntil = 0;
     connection.transcript = '';
-    // Discard the remainder of the interrupted response, not just its currently
-    // buffered chunks. The next complete turn resets this marker.
+    if (!connection.modelGenerating) {
+      // The provider already finished generating (turnComplete fired) while the
+      // avatar was still playing buffered audio. Do NOT mark outputLanguage as
+      // 'interrupted' or inject a synthetic text turn—doing so would silently
+      // discard the user's entire next response because no provider interrupted
+      // event will ever arrive for an already-completed turn.
+      connection.outputLanguage = null;
+      send(socket, 'malvi:brain_interrupted', { sessionId });
+      return;
+    }
+    // Discard the remainder of the in-flight response until the provider ends
+    // or interrupts it.
     connection.outputLanguage = 'interrupted';
     send(socket, 'malvi:brain_interrupted', { sessionId });
+    // For Gemini speech barge-in, the user's live audio is already streaming to
+    // Gemini's native VAD; avoid injecting a synthetic clientContent text turn.
+    if (reason === 'barge-in' && connection.provider === 'gemini') return;
     try { connection.cancelGeneration(); }
     catch {
       send(socket, 'malvi:brain_error', { sessionId, message: 'The interrupted conversation could not be stopped safely. Start a new conversation.' });

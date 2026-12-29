@@ -731,7 +731,12 @@ export function setupRealtimeServer(httpServer: HttpServer,options?:{
 
           case 'malvi:brain_interrupt': {
             if (typeof payload?.sessionId === 'string') {
-              malviLiveBrainController.interrupt(socket, currentUser.userId, payload.sessionId);
+              malviLiveBrainController.interrupt(
+                socket,
+                currentUser.userId,
+                payload.sessionId,
+                payload.reason === 'barge-in' ? 'barge-in' : 'manual',
+              );
             }
             break;
           }
