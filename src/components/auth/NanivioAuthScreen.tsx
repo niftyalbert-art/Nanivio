@@ -221,6 +221,7 @@ export const NanivioAuthScreen: React.FC<NanivioAuthScreenProps> = ({ onSuccess 
   // 1. Submit Sign In
   useEffect(() => {
     if (!callbackCode.current && !callbackError.current) return;
+    window.history.replaceState({}, '', '/');
     if (shouldReturnToAndroidApp()) {
       const returnUrl = buildAndroidAuthReturnUrl(callbackCode.current, callbackError.current);
       setAndroidReturnUrl(returnUrl);
@@ -228,7 +229,6 @@ export const NanivioAuthScreen: React.FC<NanivioAuthScreenProps> = ({ onSuccess 
       window.location.assign(returnUrl);
       return;
     }
-    window.history.replaceState({}, '', '/');
     if (callbackError.current) { setErrorMessage('Social sign-in was cancelled or unavailable. Please try again.'); return; }
     let cancelled=false;
     setIsLoading(true);
