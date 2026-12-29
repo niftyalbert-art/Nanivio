@@ -842,12 +842,12 @@ export const malviLiveBrainController = {
     connection.nativeVoice.cancel();
     connection.playbackUntil = 0;
     connection.transcript = '';
-    if (!connection.modelGenerating) {
+    if (reason === 'barge-in' && !connection.modelGenerating) {
       // The provider already finished generating (turnComplete fired) while the
-      // avatar was still playing buffered audio. Do NOT mark outputLanguage as
-      // 'interrupted' or inject a synthetic text turn—doing so would silently
-      // discard the user's entire next response because no provider interrupted
-      // event will ever arrive for an already-completed turn.
+      // avatar was still playing buffered audio. For voice barge-in, do NOT mark
+      // outputLanguage as 'interrupted' or inject a synthetic text turn—doing so
+      // would silently discard the user's entire next response because no
+      // provider interrupted event will ever arrive for an already-completed turn.
       connection.outputLanguage = null;
       send(socket, 'malvi:brain_interrupted', { sessionId });
       return;

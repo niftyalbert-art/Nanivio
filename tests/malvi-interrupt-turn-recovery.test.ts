@@ -161,6 +161,46 @@ test('mid-generation Gemini barge-in discards stale output without injecting syn
   }
 });
 
+test('manual interrupt before a follow-up produces output still cancels the pending reply', async () => {
+  const prevKey = process.env.GEMINI_API_KEY;
+  const prevProvider = process.env.MALVI_BRAIN_PROVIDER;
+  process.env.GEMINI_API_KEY = 'test-key';
+  process.env.MALVI_BRAIN_PROVIDER = 'gemini';
+  const state: any = { geminiInput: [], geminiContent: [], geminiTools: [], geminiCloses: 0 };
+  (globalThis as any).__malviInterruptTest = state;
+  const controller = await loadIsolatedBrain();
+  const socket = mockSocket();
+  const sessionId = '33333333-3333-4333-8333-333333333333';
+  try {
+    await controller.start(socket, 'owner', sessionId, 'en');
+    await new Promise(r => setImmediate(r));
+    const emit = state.geminiOptions.callbacks.onmessage;
+
+    // Greeting completes so modelGenerating is false.
+    emit({ serverContent: { modelTurn: { parts: [spokenChunk] }, outputTranscription: { text: 'Hello!' }, turnComplete: true } });
+    assert.equal(socket.events.filter((e: any) => e.type === 'malvi:brain_audio').length, 1);
+
+    // User speaks a follow-up, then taps manual Interrupt before Gemini emits any output chunk.
+    emit({ serverContent: { inputTranscription: { text: 'Tell me a long story' } } });
+    const contentBefore = state.geminiContent.length;
+    controller.interrupt(socket, 'owner', sessionId, 'manual');
+    assert.equal(state.geminiContent.length, contentBefore + 1, 'Manual interrupt must cancel a pending reply even before first output chunk');
+
+    // Pending reply arrives and is discarded.
+    emit({ serverContent: { modelTurn: { parts: [spokenChunk] }, outputTranscription: { text: 'Once upon a time' }, turnComplete: true } });
+    assert.equal(socket.events.filter((e: any) => e.type === 'malvi:brain_audio').length, 1, 'Canceled pending reply must not play');
+
+    // Subsequent turn plays normally.
+    emit({ serverContent: { modelTurn: { parts: [spokenChunk] }, outputTranscription: { text: 'Ready for your next question.' }, turnComplete: true } });
+    assert.equal(socket.events.filter((e: any) => e.type === 'malvi:brain_audio').length, 2);
+  } finally {
+    controller.closeSocket(socket);
+    if (prevKey === undefined) delete process.env.GEMINI_API_KEY; else process.env.GEMINI_API_KEY = prevKey;
+    if (prevProvider === undefined) delete process.env.MALVI_BRAIN_PROVIDER; else process.env.MALVI_BRAIN_PROVIDER = prevProvider;
+    delete (globalThis as any).__malviInterruptTest;
+  }
+});
+
 test('SustainedSpeechGate ignores faint speaker echo while keeping normal speech barge-in responsive', () => {
   const gate = new SustainedSpeechGate();
   for (let i = 0; i < 6; i++) {
