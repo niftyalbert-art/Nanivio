@@ -212,7 +212,11 @@ export const UniversalBillingHub: React.FC = () => {
           });
           setIsPaystackModalOpen(true);
         }
-      } else if (pendingBillingAction.purpose === 'COMMUNICATION_TOPUP') {
+      } else if (
+        pendingBillingAction.purpose === 'COMMUNICATION_TOPUP'
+        && typeof pendingBillingAction.amount === 'number'
+        && pendingBillingAction.amount > 0
+      ) {
         setExternalPaymentMethod(pendingBillingAction.paymentMethod || 'PAYSTACK');
         setPaystackConfig({
           purpose: 'COMMUNICATION_TOPUP',
