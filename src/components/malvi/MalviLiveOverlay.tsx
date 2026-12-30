@@ -36,7 +36,7 @@ export interface MalviLiveOverlayProps {
   microphoneNotice?: string;
   interrupted?: boolean;
   brainProvider: 'gemini' | 'openai' | null;
-  onToggleMicrophone: () => void;
+  onToggleMicrophone?: () => void;
   references: MalviReferenceCitation[];
   referenceStatus: string;
   unavailableSources: string[];
@@ -500,16 +500,6 @@ export const MalviLiveOverlay: React.FC<MalviLiveOverlayProps> = ({
             </div>
           )}
           <div role="group" aria-label="Conversation controls" className="flex w-full flex-wrap items-center justify-center gap-1.5">
-            {voiceOnly && <button
-              type="button"
-              onClick={onToggleMicrophone}
-              disabled={!brainReady || phase !== 'connected'}
-              aria-pressed={microphoneOn}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#d6e6d9] px-4 text-sm font-semibold text-[#18352f] transition-colors hover:bg-[#e3eee3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-55"
-            >
-              {microphoneOn ? <MicOff size={18} /> : <Mic size={18} />}
-              {microphoneOn ? 'Turn microphone off' : brainReady ? 'Start talking' : 'Connecting Malvi’s brain…'}
-            </button>}
             <div className="flex flex-wrap items-center justify-center gap-1.5">
             <div className="flex items-center gap-2 rounded-full border border-white/15 bg-[#10201f]/65 px-3.5 py-2.5 text-xs text-[#f1f3eb] backdrop-blur-md sm:hidden">
               <span className="text-[#c0d1c8]/75">Idle session</span>

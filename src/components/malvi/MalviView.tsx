@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { safeMalviTextFailure, type MalviTextPublicFailure } from '../../shared/malviTextDiagnostics';
 import {
   Send,
@@ -282,7 +282,7 @@ const MalviAccountWorkspace: React.FC<{ ownerId: string | null }> = ({ ownerId }
   const [avatarState, setAvatarState] = useState<MalviAvatarState>('idle');
   const [isListening, setIsListening] = useState(false);
   const [voiceSpeechEnabled, setVoiceSpeechEnabled] = useState(true);
-  const [handsFreeMode, setHandsFreeMode] = useState(false);
+  const [handsFreeMode, setHandsFreeMode] = useState(true);
   const [speechRate, setSpeechRate] = useState<number>(1.0);
   const [isProcessing, setIsProcessing] = useState(false);
   const [failedMessage, setFailedMessage] = useState<{text:string;mode:'voice'|'text';id:string;diagnostic?:MalviTextPublicFailure|null} | null>(null);
@@ -303,6 +303,13 @@ const MalviAccountWorkspace: React.FC<{ ownerId: string | null }> = ({ ownerId }
   const processorRef = useRef<ScriptProcessorNode | null>(null);
   const recordedChunksRef = useRef<Float32Array[]>([]);
   const currentAudioRef = useRef<HTMLAudioElement | null>(null);
+  const continuousListeningRef = useRef(false);
+  const isTranscribingRef = useRef(false);
+  const isProcessingRef = useRef(false);
+  const myLanguageRef = useRef(myLanguage);
+  const handleSendMessageRef = useRef<((text?: string, mode?: 'voice' | 'text') => Promise<void>) | null>(null);
+  myLanguageRef.current = myLanguage;
+  isProcessingRef.current = isProcessing;
   const activeAccountRef = useRef(true);
   const accountAbortRef = useRef<AbortController | null>(null);
   const isCurrentOwner = () => activeAccountRef.current && !!ownerId
@@ -454,22 +461,26 @@ const MalviAccountWorkspace: React.FC<{ ownerId: string | null }> = ({ ownerId }
         URL.revokeObjectURL(url);
         if (!isCurrentOwner()) return;
         currentAudioRef.current = null;
-        setAvatarState('idle');
         setCurrentlySpeakingText(null);
-        if (handsFreeMode && !isProcessing) setTimeout(() => void startSpeechRecognition(), 350);
+        if (continuousListeningRef.current) {
+          setAvatarState('listening');
+          setInterimTranscript('Listening naturally — just speak…');
+        } else {
+          setAvatarState('idle');
+        }
       };
       audio.onerror = () => {
         URL.revokeObjectURL(url);
         currentAudioRef.current = null;
-        setAvatarState('idle');
         setCurrentlySpeakingText(null);
+        setAvatarState(continuousListeningRef.current ? 'listening' : 'idle');
       };
       await audio.play();
     } catch (e) {
       if (!isCurrentOwner()) return;
       console.warn('Malvi production TTS error:', e);
-      setAvatarState('idle');
       setCurrentlySpeakingText(null);
+      setAvatarState(continuousListeningRef.current ? 'listening' : 'idle');
     }
   };
 
@@ -497,8 +508,29 @@ const MalviAccountWorkspace: React.FC<{ ownerId: string | null }> = ({ ownerId }
     return new Blob([buffer], { type: 'audio/wav' });
   };
 
+  const stopContinuousConversation = useCallback(async () => {
+    continuousListeningRef.current = false;
+    const stopHandle = recognitionRef.current;
+    recognitionRef.current = null;
+    if (stopHandle?.stop) {
+      await stopHandle.stop();
+    } else {
+      try { processorRef.current?.disconnect(); } catch {}
+      try { mediaStreamRef.current?.getTracks().forEach((t) => t.stop()); } catch {}
+      try { await audioContextRef.current?.close(); } catch {}
+      processorRef.current = null;
+      mediaStreamRef.current = null;
+      audioContextRef.current = null;
+    }
+    recordedChunksRef.current = [];
+    isTranscribingRef.current = false;
+    setIsListening(false);
+    setInterimTranscript('');
+    setAvatarState((prev) => (prev === 'listening' ? 'idle' : prev));
+  }, []);
+
   const startSpeechRecognition = async () => {
-    if (!isCurrentOwner() || isListening) return;
+    if (!isCurrentOwner() || continuousListeningRef.current) return;
     if (!navigator.mediaDevices?.getUserMedia) {
       alert('Microphone access is not available in this browser.');
       return;
@@ -510,42 +542,150 @@ const MalviAccountWorkspace: React.FC<{ ownerId: string | null }> = ({ ownerId }
       const ctx = new AudioContext();
       const source = ctx.createMediaStreamSource(stream);
       const processor = ctx.createScriptProcessor(4096, 1, 1);
+      const silentSink = ctx.createGain();
+      silentSink.gain.value = 0;
+
+      continuousListeningRef.current = true;
       recordedChunksRef.current = [];
-      processor.onaudioprocess = (event) => recordedChunksRef.current.push(new Float32Array(event.inputBuffer.getChannelData(0)));
-      source.connect(processor); processor.connect(ctx.destination);
-      audioContextRef.current = ctx; mediaStreamRef.current = stream; processorRef.current = processor;
-      setIsListening(true); setAvatarState('listening'); setInterimTranscript('Listening…');
-      recognitionRef.current = { stop: async () => {
-        try { processor.disconnect(); source.disconnect(); } catch {}
-        stream.getTracks().forEach((t) => t.stop());
-        const chunks = recordedChunksRef.current.splice(0);
-        const rate = ctx.sampleRate;
-        await ctx.close().catch(() => {});
-        audioContextRef.current = null; mediaStreamRef.current = null; processorRef.current = null;
-        setIsListening(false); setInterimTranscript(''); setAvatarState('thinking');
-        if (!isCurrentOwner()) return;
-        if (!chunks.length) { setAvatarState('idle'); return; }
-        const audioBlob = encodeWav16k(chunks, rate);
-        const token = authClient.getToken();
-        const res = await fetch(`/api/malvi/voice/transcribe?language=${encodeURIComponent(myLanguage)}`, {
-          signal: accountAbortRef.current?.signal,
-          method: 'POST', headers: { 'Content-Type': 'audio/wav', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: audioBlob,
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!isCurrentOwner()) return;
-        if (!res.ok || !data?.text) throw new Error(data?.error || 'Voice transcription failed');
-        await handleSendMessage(String(data.text).trim(), 'voice');
-      } };
+
+      const frameMs = (4096 / ctx.sampleRate) * 1000;
+      const preRoll: Float32Array[] = [];
+      let noiseFloor = 0.006;
+      let speechFrames = 0;
+      let inUtterance = false;
+      let utteranceMs = 0;
+      let silenceMs = 0;
+
+      const submitUtterance = async (chunks: Float32Array[]) => {
+        if (!chunks.length || isTranscribingRef.current || !isCurrentOwner()) return;
+        isTranscribingRef.current = true;
+        setAvatarState('thinking');
+        setInterimTranscript('Understanding…');
+        try {
+          const audioBlob = encodeWav16k(chunks, ctx.sampleRate);
+          const token = authClient.getToken();
+          const res = await fetch(`/api/malvi/voice/transcribe?language=${encodeURIComponent(myLanguageRef.current)}`, {
+            signal: accountAbortRef.current?.signal,
+            method: 'POST',
+            headers: { 'Content-Type': 'audio/wav', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+            body: audioBlob,
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!isCurrentOwner()) return;
+          const transcript = typeof data?.text === 'string' ? data.text.trim() : '';
+          if (res.ok && transcript && handleSendMessageRef.current) {
+            await handleSendMessageRef.current(transcript, 'voice');
+          } else if (continuousListeningRef.current) {
+            setAvatarState('listening');
+            setInterimTranscript('Listening naturally — just speak…');
+          }
+        } catch (err) {
+          if (!isCurrentOwner()) return;
+          console.warn('Malvi continuous transcription error:', err);
+          if (continuousListeningRef.current) {
+            setAvatarState('listening');
+            setInterimTranscript('Listening naturally — just speak…');
+          }
+        } finally {
+          isTranscribingRef.current = false;
+        }
+      };
+
+      processor.onaudioprocess = (event) => {
+        if (!continuousListeningRef.current) return;
+        const raw = event.inputBuffer.getChannelData(0);
+        const copy = new Float32Array(raw);
+        let sumSq = 0;
+        for (let i = 0; i < copy.length; i++) sumSq += copy[i] * copy[i];
+        const rms = Math.sqrt(sumSq / copy.length);
+
+        const speakingNow = Boolean(currentAudioRef.current && !currentAudioRef.current.paused);
+        const threshold = speakingNow
+          ? Math.max(0.032, noiseFloor * 4.2)
+          : Math.max(0.016, noiseFloor * 2.8);
+
+        if (!inUtterance) {
+          preRoll.push(copy);
+          if (preRoll.length > 3) preRoll.shift();
+          if (rms < threshold) {
+            noiseFloor = Math.min(0.025, noiseFloor * 0.94 + rms * 0.06);
+            speechFrames = 0;
+            return;
+          }
+          if (isTranscribingRef.current || isProcessingRef.current) return;
+          speechFrames += 1;
+          const requiredFrames = speakingNow ? 3 : 2;
+          if (speechFrames >= requiredFrames) {
+            if (speakingNow) {
+              try { currentAudioRef.current?.pause(); } catch {}
+              currentAudioRef.current = null;
+              setCurrentlySpeakingText(null);
+            }
+            inUtterance = true;
+            utteranceMs = frameMs * preRoll.length;
+            silenceMs = 0;
+            recordedChunksRef.current = [...preRoll];
+            setAvatarState('listening');
+            setInterimTranscript('Hearing you…');
+          }
+          return;
+        }
+
+        recordedChunksRef.current.push(copy);
+        utteranceMs += frameMs;
+        if (rms >= threshold * 0.72) {
+          silenceMs = 0;
+        } else {
+          silenceMs += frameMs;
+        }
+
+        const shouldCommit = (silenceMs >= 950 && utteranceMs >= 350) || utteranceMs >= 18000;
+        if (shouldCommit) {
+          const chunks = recordedChunksRef.current.splice(0);
+          inUtterance = false;
+          speechFrames = 0;
+          utteranceMs = 0;
+          silenceMs = 0;
+          void submitUtterance(chunks);
+        }
+      };
+
+      source.connect(processor);
+      processor.connect(silentSink);
+      silentSink.connect(ctx.destination);
+      audioContextRef.current = ctx;
+      mediaStreamRef.current = stream;
+      processorRef.current = processor;
+      setIsListening(true);
+      setAvatarState('listening');
+      setInterimTranscript('Listening naturally — just speak…');
+
+      recognitionRef.current = {
+        stop: async () => {
+          continuousListeningRef.current = false;
+          try { processor.disconnect(); source.disconnect(); silentSink.disconnect(); } catch {}
+          stream.getTracks().forEach((t) => t.stop());
+          await ctx.close().catch(() => {});
+          audioContextRef.current = null;
+          mediaStreamRef.current = null;
+          processorRef.current = null;
+        },
+      };
     } catch (e: any) {
       console.warn('Malvi microphone error:', e);
-      setIsListening(false); setInterimTranscript(''); setAvatarState('idle');
+      continuousListeningRef.current = false;
+      setIsListening(false);
+      setInterimTranscript('');
+      setAvatarState('idle');
       alert(e?.message || 'Unable to access the microphone.');
     }
   };
 
   const toggleSpeechRecognition = () => {
-    if (avatarState === 'speaking') { interruptMalvi(); return; }
-    if (isListening) { void recognitionRef.current?.stop?.(); return; }
+    if (continuousListeningRef.current || isListening) {
+      void stopContinuousConversation();
+      return;
+    }
     void startSpeechRecognition();
   };
 
@@ -708,6 +848,8 @@ const MalviAccountWorkspace: React.FC<{ ownerId: string | null }> = ({ ownerId }
       setActiveTab('calls');
     }
   };
+
+  handleSendMessageRef.current = handleSendMessage;
 
   // Execute and Authorize Structured Proposals (Fintech / Langpretation / Call)
   const handleConfirmProposal = async (msgId: string, proposal: any) => {

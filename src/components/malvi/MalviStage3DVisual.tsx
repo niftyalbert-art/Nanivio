@@ -162,17 +162,12 @@ export const MalviStage3DVisual: React.FC<MalviStage3DVisualProps> = ({
             {isListening ? (
               <>
                 <MicOff size={17} />
-                <span>Stop listening</span>
-              </>
-            ) : isSpeaking ? (
-              <>
-                <Square size={15} />
-                <span>Interrupt Malvi</span>
+                <span>End voice conversation</span>
               </>
             ) : (
               <>
                 <Mic size={18} />
-                <span>Talk to Malvi</span>
+                <span>Start voice conversation</span>
               </>
             )}
           </button>
@@ -217,7 +212,7 @@ export const MalviStage3DVisual: React.FC<MalviStage3DVisualProps> = ({
             {[
               'Explain Langpretation',
               'Find an online doctor',
-              'Send money to Ghana',
+              'Check my call minutes',
               'What is my NV Number?',
             ].map((prompt) => (
               <button
