@@ -18,7 +18,7 @@
     radial-gradient(ellipse 56% 42% at 63% 100%, rgba(219,80,173,.08), transparent 70%),
     #090c18;
 }
-.nv-theme-dark .nanivio-main { position: relative; isolation: isolate; }
+.nv-theme-dark .nanivio-main { position: relative; }
 .nv-theme-dark.nanivio-support-page {
   background:
     radial-gradient(ellipse 60% 45% at 5% 14%,rgba(0,200,238,.14),transparent 72%),

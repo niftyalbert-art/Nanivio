@@ -136,7 +136,7 @@ export const MalviSubscriptionHub: React.FC<MalviSubscriptionHubProps> = ({
         setIsProcessing(false);
       }
     } else {
-      setErrorMessage(`Insufficient ${currency} Nanivio credit. Add or receive credit, or choose another payment method.`);
+      setErrorMessage(`Insufficient ${currency} Nanivio credit. Add credit, or choose another payment method.`);
     }
   };
 

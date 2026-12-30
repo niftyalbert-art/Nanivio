@@ -36,11 +36,11 @@ export const CommunicationCreditCheckout: React.FC<{
     <section role="dialog" aria-modal="true" aria-label="Pay with Nanivio credit" className="w-full max-w-md space-y-4 rounded-2xl border border-cyan-400/30 bg-slate-950 p-6 text-slate-100">
       <h2 className="text-lg font-semibold">Pay with Nanivio credit</h2>
       <p className="text-sm">{plan.name} · {cycle === 'ANNUAL' ? 'Annual' : 'Monthly'}</p>
-      <p className="text-xs text-slate-400">Credit received from other Nanivio users is eligible. This spends service credit, not your minute allowances.</p>
+      <p className="text-xs text-slate-400">This spends your Nanivio service credit balance, not your minute allowances.</p>
       {!success && <>
         <label className="block text-sm">Credit currency<select disabled={busy} value={currency} onChange={event => setCurrency(event.target.value as 'USD' | 'GHS')} className="mt-2 w-full rounded-lg border border-slate-600 bg-slate-900 p-3"><option value="USD">USD credit</option><option value="GHS">GHS credit</option></select></label>
         <p className="text-sm">To deduct: {currency} {Number.isFinite(amount) ? amount.toFixed(2) : 'Unavailable'} · Available: {currency} {balance.toFixed(2)}</p>
-        {!valid && <p className="text-xs text-amber-200">Insufficient credit or an unavailable price. Add or receive credit, or choose another currency or payment method.</p>}
+        {!valid && <p className="text-xs text-amber-200">Insufficient credit or an unavailable price. Add credit, or choose another currency or payment method.</p>}
         <button type="button" disabled={busy || !valid} onClick={() => void pay()} className="min-h-11 w-full rounded-xl bg-cyan-300 p-3 font-semibold text-slate-950 disabled:opacity-50">{busy ? 'Confirming…' : 'Confirm credit payment'}</button>
       </>}
       {success && <p role="status" className="text-emerald-200">Subscription activated using Nanivio credit.</p>}

@@ -719,7 +719,7 @@ export const NanivioRideHailingPanel: React.FC<NanivioRideHailingPanelProps> = (
                 onChange={(e) => setPaymentMethod(e.target.value as any)}
                 className="bg-transparent text-white font-semibold focus:outline-none cursor-pointer"
               >
-                <option value="wallet" className="bg-slate-900">Nanivio Fintech Wallet (GH₵ 2,450.00)</option>
+                <option value="wallet" className="bg-slate-900">Nanivio Service Credit</option>
                 <option value="momo" className="bg-slate-900">Mobile Money (MTN / Telecel / AT)</option>
                 <option value="cash" className="bg-slate-900">Cash to Driver on Arrival</option>
               </select>

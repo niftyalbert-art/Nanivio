@@ -212,6 +212,18 @@ export const UniversalBillingHub: React.FC = () => {
           });
           setIsPaystackModalOpen(true);
         }
+      } else if (
+        pendingBillingAction.purpose === 'COMMUNICATION_TOPUP'
+        && typeof pendingBillingAction.amount === 'number'
+        && pendingBillingAction.amount > 0
+      ) {
+        setExternalPaymentMethod(pendingBillingAction.paymentMethod || 'PAYSTACK');
+        setPaystackConfig({
+          purpose: 'COMMUNICATION_TOPUP',
+          amount: pendingBillingAction.amount,
+          currency: pendingBillingAction.currency || 'GHS',
+        });
+        setIsPaystackModalOpen(true);
       }
       setPendingBillingAction(null);
     }
@@ -236,8 +248,9 @@ export const UniversalBillingHub: React.FC = () => {
   const [businessAccount, setBusinessAccount] = useState<BusinessBillingAccount | null>(null);
 
   useEffect(() => {
+    if (authUser?.accountType !== 'BUSINESS') return;
     billingClient.getBusinessAccount().then(setBusinessAccount).catch(() => {});
-  }, []);
+  }, [authUser?.accountType]);
 
   // Update calculation whenever calculator controls change
   useEffect(() => {
@@ -362,7 +375,7 @@ export const UniversalBillingHub: React.FC = () => {
 
     setCommunicationPlanStatus(null);
     if (!forcePaystack && (commBalance < price || commBalance <= 0)) {
-      setCommunicationPlanStatus({ type: 'error', message: `Insufficient ${malviCurrency} Nanivio credit. Receive or add credit, or choose Paystack or USDT.` });
+      setCommunicationPlanStatus({ type: 'error', message: `Insufficient ${malviCurrency} Nanivio credit. Add credit, or choose Paystack or USDT.` });
       setUpgradingTier(null);
       return;
     }

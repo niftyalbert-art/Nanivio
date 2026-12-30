@@ -600,8 +600,17 @@ export const ChatView: React.FC = () => {
                   <div className="w-10 h-10 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center mx-auto text-slate-500">
                     <MessageSquare className="w-5 h-5 text-slate-500" />
                   </div>
-                  <p className="text-xs font-medium text-slate-300">No conversations in this view</p>
-                  <p className="text-[11px] text-slate-500">Tap "+ Group" or "+ NV Chat" above to start messaging.</p>
+                  {streamState.status !== 'CONNECTED' && streamState.status !== 'CONNECTING' ? (
+                    <>
+                      <p role="alert" className="text-xs font-medium text-amber-300">Messaging service is temporarily unavailable</p>
+                      <p className="text-[11px] text-slate-400">Live message channels could not be reached right now. Check your connection or try again shortly.</p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-xs font-medium text-slate-300">No conversations in this view</p>
+                      <p className="text-[11px] text-slate-500">Tap "+ Group" or "+ NV Chat" above to start messaging.</p>
+                    </>
+                  )}
                 </div>
               ) : (
                 filteredConversations.map((conv) => {

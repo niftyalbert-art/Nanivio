@@ -377,14 +377,18 @@ interface NanivioContextType {
     subTab?: 'overview' | 'flow' | 'plans' | 'transfer' | 'calculator' | 'invoices' | 'disputes' | 'b2b' | 'malvi';
     planTier?: string;
     cycle?: 'MONTHLY' | 'ANNUAL';
-    purpose?: 'SUBSCRIPTION' | 'MALVI_SUBSCRIPTION' | 'COMMUNICATION_MINUTES';
+    purpose?: 'SUBSCRIPTION' | 'MALVI_SUBSCRIPTION' | 'COMMUNICATION_MINUTES' | 'COMMUNICATION_TOPUP';
+    amount?: number;
+    currency?: 'GHS' | 'USD';
   } | null;
   setPendingBillingAction: React.Dispatch<React.SetStateAction<{
     paymentMethod?: 'PAYSTACK' | 'USDT' | 'NANIVIO_CREDIT';
     subTab?: 'overview' | 'flow' | 'plans' | 'transfer' | 'calculator' | 'invoices' | 'disputes' | 'b2b' | 'malvi';
     planTier?: string;
     cycle?: 'MONTHLY' | 'ANNUAL';
-    purpose?: 'SUBSCRIPTION' | 'MALVI_SUBSCRIPTION' | 'COMMUNICATION_MINUTES';
+    purpose?: 'SUBSCRIPTION' | 'MALVI_SUBSCRIPTION' | 'COMMUNICATION_MINUTES' | 'COMMUNICATION_TOPUP';
+    amount?: number;
+    currency?: 'GHS' | 'USD';
   } | null>>;
   openBillingWithPlan: (tier: string, purpose?: 'SUBSCRIPTION' | 'MALVI_SUBSCRIPTION', cycle?: 'MONTHLY' | 'ANNUAL', paymentMethod?: 'PAYSTACK' | 'USDT' | 'NANIVIO_CREDIT') => void;
 
@@ -1812,7 +1816,9 @@ export const NanivioProvider: React.FC<{ children: React.ReactNode }> = ({ child
     subTab?: 'overview' | 'flow' | 'plans' | 'transfer' | 'calculator' | 'invoices' | 'disputes' | 'b2b' | 'malvi';
     planTier?: string;
     cycle?: 'MONTHLY' | 'ANNUAL';
-    purpose?: 'SUBSCRIPTION' | 'MALVI_SUBSCRIPTION' | 'COMMUNICATION_MINUTES';
+    purpose?: 'SUBSCRIPTION' | 'MALVI_SUBSCRIPTION' | 'COMMUNICATION_MINUTES' | 'COMMUNICATION_TOPUP';
+    amount?: number;
+    currency?: 'GHS' | 'USD';
   } | null>(null);
 
   const openBillingWithPlan = useCallback((
@@ -2632,12 +2638,14 @@ export const NanivioProvider: React.FC<{ children: React.ReactNode }> = ({ child
         .then(async response => {
           if (!response.ok) throw new Error('Settings unavailable');
           const result = await response.json();
-          if (result?.success !== true || !result.settings || typeof result.settings !== 'object')
-            throw new Error('Settings unavailable');
+          if (result?.success !== true) throw new Error('Settings unavailable');
           if (controller.signal.aborted || owner !== settingsOwner.current) return;
-          confirmedSettings.current = result.settings;
-          desiredSettings.current = result.settings;
-          setUserSettings(result.settings);
+          const resolvedSettings = result.settings && typeof result.settings === 'object'
+            ? result.settings
+            : INITIAL_USER_SETTINGS;
+          confirmedSettings.current = resolvedSettings;
+          desiredSettings.current = resolvedSettings;
+          setUserSettings(resolvedSettings);
           setSettingsSaveStatus('idle');
         })
         .catch(() => {
