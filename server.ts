@@ -73,7 +73,7 @@ import { businessMediaLease } from "./src/server/assistant/businessMedia.ts";
 import { activeComplimentaryRoomLease } from "./src/server/assistant/liveUsage.ts";
 import { hasComplimentaryAccess } from "./src/server/complimentaryAccess.ts";
 import { liveAvatarService } from "./src/server/assistant/liveAvatarService.ts";
-import { endBusinessTranslation, publishBusinessTranslationAudio, publishBusinessTranslationCaption } from "./src/server/realtimeServer.ts";
+import { currentBusinessTranslationEpoch, endBusinessTranslation, publishBusinessTranslationAudio, publishBusinessTranslationCaption } from "./src/server/realtimeServer.ts";
 import { createMalviRuntimeRouter } from "./src/server/malviRuntimeLimits.ts";
 import { getPersistentInvoice, getPersistentTransaction } from "./src/server/normalizedBillingRepository.ts";
 import { normalizeBillingTransaction } from "./src/lib/billingPresentation.ts";
@@ -1445,8 +1445,24 @@ async function authorizeBusinessTranslation(userId: string, callId: string, sour
   return { language, endsAt: Date.parse(lease.data.ends_at) };
 }
 
+const businessTranslationEpochs = new Map<string, { epoch: number; token: symbol }>();
 app.post("/api/langpretation/call/translate-audio",requireAuthenticatedUser,(req,res,next)=>{
-  res.once('finish',()=>{if(res.statusCode<300)markCallTranslationReady(String(req.body?.sessionId||''));});
+  const sid = String(req.body?.sessionId || '');
+  const reqKey = sid.startsWith('business:') ? `${authenticatedUserId(req)}:${sid}` : '';
+  const token = Symbol();
+  if (reqKey && !businessTranslationEpochs.has(reqKey)) {
+    businessTranslationEpochs.set(reqKey, { epoch: currentBusinessTranslationEpoch(sid), token });
+  }
+  const cleanup = () => {
+    if (reqKey && businessTranslationEpochs.get(reqKey)?.token === token) {
+      businessTranslationEpochs.delete(reqKey);
+    }
+  };
+  res.once('finish',()=>{
+    cleanup();
+    if(res.statusCode<300)markCallTranslationReady(sid);
+  });
+  res.once('close',cleanup);
   next();
 },createStagedCallHandler({
   userId: authenticatedUserId,
@@ -1459,14 +1475,14 @@ app.post("/api/langpretation/call/translate-audio",requireAuthenticatedUser,(req
   },
   caption: (userId, sessionId, source, target, caption) => {
     if (sessionId.startsWith('business:')) {
-      publishBusinessTranslationCaption(sessionId, userId, caption);
+      publishBusinessTranslationCaption(sessionId, userId, caption, businessTranslationEpochs.get(`${userId}:${sessionId}`)?.epoch);
       return;
     }
     publishCallSpeechCaption(userId, sessionId, source, target, caption);
   },
   onTranslated: (userId, sessionId, _source, _target, result) => {
     if (sessionId.startsWith('business:')) {
-      publishBusinessTranslationAudio(sessionId, userId, result);
+      publishBusinessTranslationAudio(sessionId, userId, result, businessTranslationEpochs.get(`${userId}:${sessionId}`)?.epoch);
     }
   },
 }));

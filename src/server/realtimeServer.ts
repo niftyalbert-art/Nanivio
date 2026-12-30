@@ -40,16 +40,23 @@ import { SUPPORTED_LANGUAGES } from '../types';
 export type LangpretationAuthorizer = (userId: string, sessionId: string, source: string, target: string) => Promise<void>;
 let closeBusinessAudience: ((callId: string) => void) | null = null;
 let broadcastBusinessAudience: ((callId: string, speakerId: string, event: string, payload: any) => boolean) | null = null;
+const businessRoomEpochs = new Map<string, number>();
+export function currentBusinessTranslationEpoch(callId: string): number {
+  return businessRoomEpochs.get(callId) || 0;
+}
 export function endBusinessTranslation(roomId: string) {
   const callId = `business:${roomId}`;
+  businessRoomEpochs.set(callId, (businessRoomEpochs.get(callId) || 0) + 1);
   closeBusinessAudience?.(callId);
 }
 export function publishBusinessTranslationCaption(
   callId: string,
   speakerId: string,
   caption: { transcript?: string; translatedTranscript?: string },
+  expectedEpoch?: number,
 ) {
   if (!broadcastBusinessAudience) return;
+  if (expectedEpoch !== undefined && currentBusinessTranslationEpoch(callId) !== expectedEpoch) return;
   if (caption.transcript) {
     broadcastBusinessAudience(callId, speakerId, 'langpretation:transcript', {
       callId,
@@ -73,8 +80,10 @@ export function publishBusinessTranslationAudio(
   callId: string,
   speakerId: string,
   payload: { audioBase64?: string; mimeType?: string },
+  expectedEpoch?: number,
 ) {
   if (!broadcastBusinessAudience || !payload.audioBase64) return;
+  if (expectedEpoch !== undefined && currentBusinessTranslationEpoch(callId) !== expectedEpoch) return;
   broadcastBusinessAudience(callId, speakerId, 'langpretation:staged_audio', {
     callId,
     speakerId,
