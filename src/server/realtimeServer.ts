@@ -39,9 +39,48 @@ import { CommunicationCallMeter, CommunicationAccessError, withCommunicationUsag
 import { SUPPORTED_LANGUAGES } from '../types';
 export type LangpretationAuthorizer = (userId: string, sessionId: string, source: string, target: string) => Promise<void>;
 let closeBusinessAudience: ((callId: string) => void) | null = null;
+let broadcastBusinessAudience: ((callId: string, speakerId: string, event: string, payload: any) => boolean) | null = null;
 export function endBusinessTranslation(roomId: string) {
   const callId = `business:${roomId}`;
   closeBusinessAudience?.(callId);
+}
+export function publishBusinessTranslationCaption(
+  callId: string,
+  speakerId: string,
+  caption: { transcript?: string; translatedTranscript?: string },
+) {
+  if (!broadcastBusinessAudience) return;
+  if (caption.transcript) {
+    broadcastBusinessAudience(callId, speakerId, 'langpretation:transcript', {
+      callId,
+      speakerId,
+      text: caption.transcript,
+      translated: false,
+      final: true,
+    });
+  }
+  if (caption.translatedTranscript) {
+    broadcastBusinessAudience(callId, speakerId, 'langpretation:transcript', {
+      callId,
+      speakerId,
+      text: caption.translatedTranscript,
+      translated: true,
+      final: true,
+    });
+  }
+}
+export function publishBusinessTranslationAudio(
+  callId: string,
+  speakerId: string,
+  payload: { audioBase64?: string; mimeType?: string },
+) {
+  if (!broadcastBusinessAudience || !payload.audioBase64) return;
+  broadcastBusinessAudience(callId, speakerId, 'langpretation:staged_audio', {
+    callId,
+    speakerId,
+    audioBase64: payload.audioBase64,
+    mimeType: payload.mimeType || 'audio/wav',
+  });
 }
 
 export interface ConnectedUser {
@@ -400,6 +439,7 @@ export function setupRealtimeServer(httpServer: HttpServer,options?:{
   const businessAudience = new BusinessTranslationAudience(options?.authorizeBusinessTranslation
     || (async () => { throw new Error('Business live Langpretation is unavailable.'); }), normalizeAgoraUid);
   closeBusinessAudience = id => businessAudience.closeRoom(id);
+  broadcastBusinessAudience = (id, speakerId, event, payload) => businessAudience.remote(id, speakerId, event, payload);
   const wss = new WebSocketServer({
     server: httpServer,
     path: '/ws',

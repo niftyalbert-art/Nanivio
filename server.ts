@@ -73,7 +73,7 @@ import { businessMediaLease } from "./src/server/assistant/businessMedia.ts";
 import { activeComplimentaryRoomLease } from "./src/server/assistant/liveUsage.ts";
 import { hasComplimentaryAccess } from "./src/server/complimentaryAccess.ts";
 import { liveAvatarService } from "./src/server/assistant/liveAvatarService.ts";
-import { endBusinessTranslation } from "./src/server/realtimeServer.ts";
+import { endBusinessTranslation, publishBusinessTranslationAudio, publishBusinessTranslationCaption } from "./src/server/realtimeServer.ts";
 import { createMalviRuntimeRouter } from "./src/server/malviRuntimeLimits.ts";
 import { getPersistentInvoice, getPersistentTransaction } from "./src/server/normalizedBillingRepository.ts";
 import { normalizeBillingTransaction } from "./src/lib/billingPresentation.ts";
@@ -1422,11 +1422,53 @@ app.get("/api/langpretation/call/readiness", requireAuthenticatedUser, async (re
     });
   }
 });
+async function authorizeBusinessTranslation(userId: string, callId: string, source?: string, target?: string) {
+  if (!/^business:[a-f0-9-]{36}$/i.test(callId) || !adminFeatureSwitches.langpretationEnabled
+    || !adminFeatureSwitches.malviAiAssistantEnabled) throw new SpeechValidationError(403, 'Meeting Langpretation is unavailable.');
+  const room = (await malviBusinessService.owned(userId, callId.slice(9))).document;
+  if (!room.meetingOpen) throw new SpeechValidationError(403, 'This meeting is closed.');
+  const language = room.meetingLanguage || 'en';
+  if (target && target !== language) throw new SpeechValidationError(409, 'Use the meeting listening language.');
+  const db = getServerSupabase();
+  if (!db) throw new SpeechValidationError(503, 'Meeting allowance could not be confirmed.');
+  const freeLease = activeComplimentaryRoomLease(userId, room.id);
+  const lease = freeLease ? { data: freeLease, error: null } : await db.from('nanivio_malvi_live_leases').select('lease_id,ends_at')
+    .eq('user_id', userId).like('lease_id', `biz:${room.id}:%`).is('settled_at', null)
+    .gt('ends_at', new Date().toISOString()).limit(1).abortSignal(AbortSignal.timeout(5000)).maybeSingle();
+  if (lease.error || !lease.data) throw new SpeechValidationError(402, 'Join the meeting with available minutes before enabling Langpretation.');
+  await businessMediaLease(userId, room, lease.data.lease_id);
+  const languages = [...new Set([source, language].filter(Boolean))] as string[];
+  const settings = await db.from('nanivio_langpretation_configs').select('code,active').in('code', languages).abortSignal(AbortSignal.timeout(5000));
+  if (settings.error || languages.some(code => !settings.data?.some(s => s.code === code && s.active))) {
+    throw new SpeechValidationError(403, 'A meeting language is unavailable in the administrator settings.');
+  }
+  return { language, endsAt: Date.parse(lease.data.ends_at) };
+}
+
 app.post("/api/langpretation/call/translate-audio",requireAuthenticatedUser,(req,res,next)=>{
   res.once('finish',()=>{if(res.statusCode<300)markCallTranslationReady(String(req.body?.sessionId||''));});
   next();
 },createStagedCallHandler({
-  userId: authenticatedUserId,authorize:authorizeLiveLangpretation,caption:publishCallSpeechCaption
+  userId: authenticatedUserId,
+  authorize: async (userId, sessionId, source, target) => {
+    if (sessionId.startsWith('business:')) {
+      await authorizeBusinessTranslation(userId, sessionId, source, target);
+      return;
+    }
+    await authorizeLiveLangpretation(userId, sessionId, source, target);
+  },
+  caption: (userId, sessionId, source, target, caption) => {
+    if (sessionId.startsWith('business:')) {
+      publishBusinessTranslationCaption(sessionId, userId, caption);
+      return;
+    }
+    publishCallSpeechCaption(userId, sessionId, source, target, caption);
+  },
+  onTranslated: (userId, sessionId, _source, _target, result) => {
+    if (sessionId.startsWith('business:')) {
+      publishBusinessTranslationAudio(sessionId, userId, result);
+    }
+  },
 }));
 app.get("/api/langpretation/speech-readiness",requireAuthenticatedUser,(req,res)=>{
   try{
@@ -3955,28 +3997,7 @@ async function startServer() {
     setupRealtimeServer(httpServer,{
       chatLangpretationEnabled:()=>adminFeatureSwitches.langpretationEnabled,
       authorizeLangpretation:authorizeLiveLangpretation,
-      authorizeBusinessTranslation: async (userId, callId, source, target) => {
-        if (!/^business:[a-f0-9-]{36}$/i.test(callId) || !adminFeatureSwitches.langpretationEnabled
-          || !adminFeatureSwitches.malviAiAssistantEnabled) throw new SpeechValidationError(403, 'Meeting Langpretation is unavailable.');
-        const room = (await malviBusinessService.owned(userId, callId.slice(9))).document;
-        if (!room.meetingOpen) throw new SpeechValidationError(403, 'This meeting is closed.');
-        const language = room.meetingLanguage || 'en';
-        if (target && target !== language) throw new SpeechValidationError(409, 'Use the meeting listening language.');
-        const db = getServerSupabase();
-        if (!db) throw new SpeechValidationError(503, 'Meeting allowance could not be confirmed.');
-        const freeLease = activeComplimentaryRoomLease(userId, room.id);
-        const lease = freeLease ? { data: freeLease, error: null } : await db.from('nanivio_malvi_live_leases').select('lease_id,ends_at')
-          .eq('user_id', userId).like('lease_id', `biz:${room.id}:%`).is('settled_at', null)
-          .gt('ends_at', new Date().toISOString()).limit(1).abortSignal(AbortSignal.timeout(5000)).maybeSingle();
-        if (lease.error || !lease.data) throw new SpeechValidationError(402, 'Join the meeting with available minutes before enabling Langpretation.');
-        await businessMediaLease(userId, room, lease.data.lease_id);
-        const languages = [...new Set([source, language].filter(Boolean))] as string[];
-        const settings = await db.from('nanivio_langpretation_configs').select('code,active').in('code', languages).abortSignal(AbortSignal.timeout(5000));
-        if (settings.error || languages.some(code => !settings.data?.some(s => s.code === code && s.active))) {
-          throw new SpeechValidationError(403, 'A meeting language is unavailable in the administrator settings.');
-        }
-        return { language, endsAt: Date.parse(lease.data.ends_at) };
-      },
+      authorizeBusinessTranslation,
     });
 
   // Determine production environment:

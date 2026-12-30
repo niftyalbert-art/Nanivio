@@ -24,6 +24,7 @@ export function createStagedCallHandler(deps: {
   stagedTranslate?: typeof processStagedVoiceNote;
   stagedConfigured?: typeof stagedCallPairConfigured;
   caption?: (userId: string, sessionId: string, source: string, target: string, caption: TranslatedSpeechCaption) => void;
+  onTranslated?: (userId: string, sessionId: string, source: string, target: string, result: { text: string; translatedText: string; audioBase64?: string; mimeType?: string }) => void;
 }) {
   return async (req: Request, res: Response) => {
     const userId = deps.userId(req), abort = new AbortController();
@@ -59,6 +60,8 @@ export function createStagedCallHandler(deps: {
       const result = { ...spoken, text: spoken.transcript, translatedText: spoken.translatedTranscript };
       if (!abort.signal.aborted) {
         caption({ transcript: result.text, translatedTranscript: result.translatedText });
+        try { deps.onTranslated?.(userId, sessionId, sourceLang, targetLang, result); }
+        catch { console.warn('[Nanivio call] Translated audio broadcast failed.'); }
         res.setHeader?.('Server-Timing', `langpretation;dur=${Math.max(0, Math.round(performance.now() - started))}`);
         res.json({ success: true, sourceLang, targetLang, ...result });
       }
