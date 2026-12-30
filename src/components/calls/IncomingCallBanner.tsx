@@ -39,7 +39,7 @@ export const IncomingCallBanner: React.FC<IncomingCallBannerProps> = ({
   return (
     <div
       id="incoming-call-fullscreen-container"
-      className="incoming-call-dock pointer-events-none fixed inset-x-0 top-0 z-[80] flex justify-center px-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] select-none"
+      className="incoming-call-dock pointer-events-none fixed inset-x-0 top-0 z-[60] flex justify-center px-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] select-none"
     >
       <div
         role="alertdialog"
