@@ -167,6 +167,7 @@ export class BusinessLiveTranslation {
       () => {},
       error => {
         if (this.recorder === recorder) {
+          recorder.stop();
           this.speaking = false;
           this.recorder = null;
           this.options.onState(this.listening ? 'listening' : 'off');
