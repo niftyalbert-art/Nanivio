@@ -3661,11 +3661,11 @@ RESPONSE SCHEMA (Return strictly JSON):
 {
   "reply": "Your natural, warm, conversational response.",
   "emotion": "warm" | "calm" | "empathetic" | "enthusiastic" | "focused" | "caring" | "analytical",
-  "detectedIntent": "general_chat" | "langpretation" | "navigate" | "find_expert" | "fintech_transfer" | "call_assist" | "billing" | "support" | "admin_query" | "admin_action",
+  "detectedIntent": "general_chat" | "langpretation" | "navigate" | "find_expert" | "call_assist" | "billing" | "support" | "admin_query" | "admin_action",
   "suggestedActions": ["Action 1", "Action 2", "Action 3"],
   "isAdminResponse": boolean,
   "actionCommand": null | {
-    "type": "navigate" | "langpretation" | "find_expert" | "start_call" | "propose_send_money" | "admin_action",
+    "type": "navigate" | "langpretation" | "find_expert" | "start_call" | "admin_action",
     "target"?: "chat" | "calls" | "malvi" | "services" | "money" | "account" | "admin",
     "enable"?: boolean,
     "sourceLang"?: string,
@@ -3678,7 +3678,7 @@ RESPONSE SCHEMA (Return strictly JSON):
   },
   "proposal": null | {
     "id": "prop_unique_id",
-    "type": "transfer" | "langpretation" | "call" | "book_expert" | "admin_switch" | "admin_pricing" | "navigate",
+    "type": "langpretation" | "call" | "book_expert" | "admin_switch" | "admin_pricing" | "navigate",
     "title": "Title of proposed action",
     "description": "Short explanation of what will occur",
     "requiresConfirmation": true,
@@ -3747,15 +3747,6 @@ RESPONSE SCHEMA (Return strictly JSON):
           parameters: {
             type: Type.OBJECT,
             properties: { category: { type: Type.STRING }, expertName: { type: Type.STRING } },
-          },
-        },
-        {
-          name: "propose_transfer",
-          description: "Create a transfer proposal only. Never move money. The user must explicitly confirm and the real payment rail must authorize settlement.",
-          parameters: {
-            type: Type.OBJECT,
-            properties: { recipient: { type: Type.STRING }, amount: { type: Type.NUMBER }, currency: { type: Type.STRING }, channel: { type: Type.STRING } },
-            required: ["recipient", "amount", "currency"],
           },
         },
         {
@@ -3835,14 +3826,6 @@ RESPONSE SCHEMA (Return strictly JSON):
           parsed.actionCommand = { type: "langpretation", enable: Boolean(args.enable), sourceLang: args.sourceLang, targetLang: args.targetLang };
         } else if (call.name === "find_expert") {
           parsed.actionCommand = { type: "find_expert", category: args.category, expertName: args.expertName };
-        } else if (call.name === "propose_transfer") {
-          parsed.proposal = {
-            type: "transfer",
-            title: "Confirm transfer",
-            description: "Malvi prepared this transfer request. No money has moved. Confirming will pass the request to Nanivio's authorized payment flow.",
-            requiresConfirmation: true,
-            details: { recipient: args.recipient, amount: Number(args.amount), currency: args.currency, channel: args.channel },
-          };
         } else if (call.name === "request_admin_control") {
           if (!isAdmin) {
             parsed.reply = "I can prepare an administration request, but only an authenticated Nanivio administrator can authorize that control.";

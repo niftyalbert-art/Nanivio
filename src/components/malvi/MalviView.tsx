@@ -1263,7 +1263,7 @@ const MalviAccountWorkspace: React.FC<{ ownerId: string | null }> = ({ ownerId }
                   {messageAssets[msg.id] && <MalviAssetResults {...messageAssets[msg.id]} />}
 
                   {/* Contextual Action Card Attachment */}
-                  {msg.actionCommand && (
+                  {msg.actionCommand && msg.actionCommand.type !== 'propose_send_money' && (
                     <div className="pt-1">
                       <div className="p-3 rounded-xl bg-slate-950/80 border border-cyan-500/30 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2">
