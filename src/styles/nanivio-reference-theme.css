@@ -292,6 +292,7 @@ body {
 .nanivio-app .nanivio-main {
   color: var(--nv-ref-ink) !important;
   background: transparent !important;
+  isolation: auto !important;
 }
 .nanivio-app .nv-glass-header {
   color: #11145f !important;
