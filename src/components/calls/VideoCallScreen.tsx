@@ -26,7 +26,6 @@ import { formatBillingAmount } from '../../lib/billingPresentation';
 import { speechService } from '../../services/speechService';
 import { NanivioTranslatorEngine } from '../../lib/translator-engine/engine';
 import { agoraClient } from '../../lib/agoraClient';
-import { supportsPalabraLivePair as supportsPalabraPair, supportsPalabraVoiceCloning } from '../../shared/palabraLanguages';
 import { LiveCallTranslation } from '../../services/liveCallTranslation';
 import { waitForCallTranslation } from '../../services/callTranslationReadiness';
 import { subscriptionHasCapability } from '../../lib/malviCapabilities';
@@ -215,19 +214,8 @@ export const VideoCallScreen: React.FC<VideoCallScreenProps> = ({ onEndCall }) =
       await unlockTranslationAudio();
       if(!current())return;
       setSpeechStatus('Checking Langpretation setup…');
-      const live=await waitForCallTranslation(activeCall.id,hostLang.code,remoteLang.code,request.signal);
+      await waitForCallTranslation(activeCall.id,hostLang.code,remoteLang.code,request.signal);
       if(!current())return;
-      if(live&&remoteLang&&supportsPalabraPair(hostLang.code,remoteLang.code)){
-        setSpeechStatus('Connecting Langpretation…');
-          const voiceConsent=preserveMyVoice&&supportsPalabraVoiceCloning(hostLang.code,remoteLang.code);
-          const started=await liveTranslation.current?.start(hostLang.code,remoteLang.code,voiceConsent,agoraClient.getLocalStream());
-          if(!current())return;
-          setIsListeningToSpeech(Boolean(started));
-          if(started)setSpeechStatus(liveTranslation.current?.voiceMode==='saved'
-            ? 'Listening with your saved voice. Audio is AI-translated; similarity is not guaranteed.'
-            : voiceConsent?'Listening continuously. Voice preservation requested; allow about 10–20 seconds of speech.':supportsPalabraVoiceCloning(hostLang.code,remoteLang.code)?'Listening continuously.':'Listening continuously with a standard translated voice.');
-        return;
-      }
       setSpeechStatus('Preparing translated call audio…');
       if(!await agoraClient.prepareTranslatedAudio())throw new Error('Translated call audio could not start. Try restarting Langpretation.');
       if(!current())return;
@@ -286,7 +274,7 @@ export const VideoCallScreen: React.FC<VideoCallScreenProps> = ({ onEndCall }) =
   };
 
   function unlockTranslationAudio() {
-    const livePair=Boolean(remoteLang&&supportsPalabraPair(hostLang.code,remoteLang.code));
+    const livePair=false;
     // A live pair falls back to translated call audio when the server has no live provider.
     if(livePair)agoraClient.unlockTranslatedAudio().catch(()=>{});
     const pending=livePair
@@ -747,23 +735,12 @@ export const VideoCallScreen: React.FC<VideoCallScreenProps> = ({ onEndCall }) =
 
                 {remoteLang&&(
                   <section aria-label="Speaker voice and consent" className="order-last basis-full border-t border-white/10 pt-2 text-[10px] text-slate-200">
-                    <h3 className="font-semibold text-white/85">Your voice in Langpretation</h3>
                     <div className="space-y-1 pb-2">
-                      <label className="flex min-h-10 items-center gap-2 cursor-pointer">
-                        <input type="checkbox" checked={preserveMyVoice} onChange={e=>setPreserveMyVoice(e.target.checked)}
-                          disabled={!supportsPalabraVoiceCloning(hostLang.code,remoteLang.code)}
-                          className="h-4 w-4 accent-amber-400" />
-                        <span>If no saved voice is enabled, I am 18+ and allow AI to adapt my own voice for this call.</span>
-                      </label>
-                      <p className="text-slate-400">{supportsPalabraVoiceCloning(hostLang.code,remoteLang.code)
-                        ? 'After you consent, voice adaptation runs automatically while you speak. It needs about 10–20 seconds of speech; initial audio may use a standard voice. Matching is experimental, not an exact or instant clone. Changing this option restarts translation.'
-                        : 'Your voice cannot currently be preserved for this language pair. Translation availability is checked separately; standard speech is not your cloned voice.'}</p>
-                      <p className="text-slate-400">One-time voice setup is in Account → Your voice. A ready, enabled saved voice is used automatically for supported pairs. Disable or delete it in Account to revoke that permission. This call checkbox alone never saves a permanent profile.</p>
                       <button type="button" className="min-h-9 underline text-amber-200" onClick={()=>{
                         void unlockTranslationAudio().then(()=>{setIsSpeakerOn(true);setSpeechStatus('Translated audio enabled.');})
                           .catch(error=>setSpeechStatus(error.message));
                       }}>Enable translated audio</button>
-                      {remoteTranslationActive&&<p>AI-translated audio. {remoteVoiceAdapting?'The other speaker requested voice preservation; matching is not verified.':'A standard translated voice is in use.'}</p>}
+                      {remoteTranslationActive&&<p>AI-translated audio is active for this call.</p>}
                     </div>
                   </section>
                 )}

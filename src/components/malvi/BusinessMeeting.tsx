@@ -5,7 +5,7 @@ import { malviBusinessClient } from '../../lib/malviBusinessClient';
 import type { BusinessRoom } from '../../types/malviBusiness';
 import { BusinessLiveTranslation } from '../../services/businessLiveTranslation';
 import { BusinessAvatarPublisher } from './BusinessAvatarPublisher';
-import { PALABRA_LANGUAGES } from '../../shared/palabraLanguages';
+import { INTERNATIONAL_LANGUAGES } from '../../shared/internationalLanguages';
 import { SUPPORTED_LANGUAGES } from '../../types';
 
 type RoomMutation = (label: string, action: (id: string) => Promise<{ room: BusinessRoom }>) => Promise<void>;
@@ -35,7 +35,7 @@ function languageName(code: string) {
 }
 
 function roomLanguage(room: BusinessRoom) {
-  if (typeof room.meetingLanguage === 'string' && PALABRA_LANGUAGES.includes(room.meetingLanguage as typeof PALABRA_LANGUAGES[number])) {
+  if (typeof room.meetingLanguage === 'string' && INTERNATIONAL_LANGUAGES.includes(room.meetingLanguage as typeof INTERNATIONAL_LANGUAGES[number])) {
     return room.meetingLanguage;
   }
   return 'en';
@@ -63,7 +63,7 @@ export const BusinessMeeting: React.FC<Props> = ({ room, currentUserId, currentU
   const [micTranslationActive, setMicTranslationActive] = useState(false);
   const [micTranslationPending, setMicTranslationPending] = useState(false);
   const [sourceLanguage, setSourceLanguage] = useState(() =>
-    PALABRA_LANGUAGES.includes(currentUserLanguage as typeof PALABRA_LANGUAGES[number]) ? currentUserLanguage : 'en');
+    INTERNATIONAL_LANGUAGES.includes(currentUserLanguage as typeof INTERNATIONAL_LANGUAGES[number]) ? currentUserLanguage : 'en');
   const [voiceConsent, setVoiceConsent] = useState(false);
   const [translationError, setTranslationError] = useState('');
   const [liveTranscripts, setLiveTranscripts] = useState<LiveTranscript[]>([]);
@@ -91,7 +91,7 @@ export const BusinessMeeting: React.FC<Props> = ({ room, currentUserId, currentU
   const localVideoContainer = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (!PALABRA_LANGUAGES.includes(currentUserLanguage as typeof PALABRA_LANGUAGES[number])) return;
+    if (!INTERNATIONAL_LANGUAGES.includes(currentUserLanguage as typeof INTERNATIONAL_LANGUAGES[number])) return;
     setSourceLanguage(currentUserLanguage);
   }, [currentUserLanguage]);
 
@@ -494,7 +494,7 @@ export const BusinessMeeting: React.FC<Props> = ({ room, currentUserId, currentU
   };
 
   const saveMeetingLanguage = (language: string) => {
-    if (!owner || room.meetingOpen || !PALABRA_LANGUAGES.includes(language as typeof PALABRA_LANGUAGES[number])) return;
+    if (!owner || room.meetingOpen || !INTERNATIONAL_LANGUAGES.includes(language as typeof INTERNATIONAL_LANGUAGES[number])) return;
     setLanguageSaving(true);
     void onCommand('meeting language', id =>
       malviBusinessClient.command(id, { type: 'meetingLanguage', language })
@@ -671,7 +671,7 @@ export const BusinessMeeting: React.FC<Props> = ({ room, currentUserId, currentU
             <label className="block text-xs font-medium text-[#555a54]">
               <span className="mb-1 flex items-center gap-1.5"><Languages size={14}/> Common translation language</span>
               {owner && !room.meetingOpen ? <select value={translationTarget} disabled={languageSaving} onChange={event=>saveMeetingLanguage(event.target.value)} className="min-h-9 rounded-lg border border-[#d9d5cc] bg-[#fffdf8] px-2.5 text-xs text-[#424541] disabled:opacity-50">
-                {PALABRA_LANGUAGES.map(code=><option key={code} value={code}>{languageName(code)}</option>)}
+                {INTERNATIONAL_LANGUAGES.map(code=><option key={code} value={code}>{languageName(code)}</option>)}
               </select> : <span className="inline-block rounded-lg bg-[#eeece4] px-2.5 py-2 text-xs font-semibold">{languageName(translationTarget)}</span>}
             </label>
             {owner && <div className="flex items-center gap-2">
@@ -694,7 +694,7 @@ export const BusinessMeeting: React.FC<Props> = ({ room, currentUserId, currentU
               </button>
               <label className="flex items-center gap-2 text-[11px] text-[#666a64]">My source language
                 <select value={sourceLanguage} disabled={micTranslationActive || micTranslationPending} onChange={event=>setSourceLanguage(event.target.value)} className="min-h-9 rounded-lg border border-[#d9d5cc] bg-[#fffdf8] px-2 text-xs text-[#424541] disabled:opacity-50">
-                  {PALABRA_LANGUAGES.map(code=><option key={code} value={code}>{languageName(code)}</option>)}
+                  {INTERNATIONAL_LANGUAGES.map(code=><option key={code} value={code}>{languageName(code)}</option>)}
                 </select>
               </label>
             </div>

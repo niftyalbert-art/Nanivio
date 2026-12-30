@@ -1,6 +1,6 @@
 import { realtimeClient } from '../lib/realtimeClient';
 import { LiveCallTranslation, TranslationPcmPlayer } from './liveCallTranslation';
-import { supportsPalabraPair } from '../shared/palabraLanguages';
+import { supportsInternationalPair } from '../shared/internationalLanguages';
 
 type Options = {
   roomId: string; userId: string; targetLanguage: string;
@@ -123,7 +123,7 @@ export class BusinessLiveTranslation {
     }, 1000);
   }
   async start(track: MediaStreamTrack, sourceLanguage: string, voiceConsent: boolean) {
-    if (!supportsPalabraPair(sourceLanguage, this.options.targetLanguage)) throw new Error('Choose a supported pair with different languages. You can still listen without sending speech.');
+    if (!supportsInternationalPair(sourceLanguage, this.options.targetLanguage)) throw new Error('Choose a supported pair with different languages. You can still listen without sending speech.');
     if (track.readyState !== 'live' || track.kind !== 'audio') throw new Error('Enable the meeting microphone first.');
     if (!this.listening) await this.listen();
     if (this.closed || !this.listening) return false;

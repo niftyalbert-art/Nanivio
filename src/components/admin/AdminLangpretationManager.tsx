@@ -525,7 +525,7 @@ export const AdminLangpretationManager: React.FC = () => {
                 >
                   <option value="Khaya AI Asante Twi Engine">Khaya AI (Ghana NLP)</option>
                   <option value="Sunbird AI Translation Engine">Sunbird AI (Makerere)</option>
-                  <option value="Palabra Realtime MT">Palabra Realtime MT</option>
+                  <option value="Gemini Translation">Gemini Translation</option>
                   <option value="Meta NLLB-200">Meta NLLB-200 Universal</option>
                   <option value="Google Cloud Translation">Google Cloud Translation</option>
                 </select>
@@ -559,7 +559,7 @@ export const AdminLangpretationManager: React.FC = () => {
                 >
                   <option value="Khaya AI Tonal Neural Synthesizer">Khaya AI Neural Synthesizer</option>
                   <option value="Sunbird AI Speech Synthesizer">Sunbird AI Speech</option>
-                  <option value="Palabra Neural TTS">Palabra Neural TTS</option>
+                  <option value="Gemini TTS">Gemini TTS</option>
                   <option value="Google Cloud Text-to-Speech">Google Cloud TTS</option>
                 </select>
               </div>

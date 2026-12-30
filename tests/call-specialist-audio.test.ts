@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { createPalabraCallHandler, stagedCallPairConfigured } from '../src/server/palabraCallRoute';
+import { createStagedCallHandler, stagedCallPairConfigured } from '../src/server/stagedCallRoute';
 import { SpeechProviderError } from '../src/server/speechProviders';
 import { VoiceNoteProcessingError } from '../src/server/voiceNotePipeline';
 import {buildPeerCallCaption,isIncomingCallCaption} from '../src/shared/callCaption';
@@ -17,11 +17,10 @@ function wav() {
 }
 function fixture(overrides: Record<string, unknown> = {}) {
   const calls: string[] = [];
-  const handler = createPalabraCallHandler({
+  const handler = createStagedCallHandler({
     userId: () => 'authenticated-speaker',
     authorize: async () => { calls.push('authorize'); },
     stagedConfigured: () => true,
-    configured: () => { throw new Error('Specialist calls must not require Palabra'); },
     stagedTranslate: (async (audio: Buffer, source: string, target: string, signal: AbortSignal) => {
       calls.push('speech');
       assert.equal(audio.toString('hex'), wav().toString('hex'));

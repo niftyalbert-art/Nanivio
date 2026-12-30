@@ -1,5 +1,5 @@
 import { realtimeClient } from '../lib/realtimeClient';
-import {LIVE_PCM_FRAME_SAMPLES,LEGACY_PCM_FRAME_SAMPLES} from '../shared/palabraLiveProtocol';
+import {LIVE_PCM_FRAME_SAMPLES,LEGACY_PCM_FRAME_SAMPLES} from '../shared/liveAudioProtocol';
 
 type Transport = {send:(type:string,payload:any)=>boolean|void;on:(event:string,callback:(p:any)=>void)=>()=>void};
 type Callbacks = {

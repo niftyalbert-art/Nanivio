@@ -30,21 +30,18 @@ import { translateWithProductionProviders as callProductionTranslation } from '.
 import { malviLiveBrainController } from './assistant/liveBrain.ts';
 import { createNanivioMicGateway } from './assistant/nanivioMicGateway.ts';
 const nanivioMicGateway = createNanivioMicGateway(malviLiveBrainController);
-import { PalabraLiveGateway, type LangpretationAuthorizer } from './palabraLiveStream.ts';
 import { BusinessTranslationAudience, type BusinessTranslationAuthorization } from './businessTranslationAudience';
 import { normalizeAgoraUid } from './agoraService';
-import { PalabraError } from './palabraSpeech.ts';
 import { RealtimeMediaLane } from './realtimeMediaLane.ts';
-import { LEGACY_PCM_BASE64_LENGTH } from '../shared/palabraLiveProtocol.ts';
 import { participantLanguage } from '../shared/participantLanguage.ts';
 import { buildPeerCallCaption } from '../shared/callCaption.ts';
 import { CommunicationCallMeter, CommunicationAccessError, withCommunicationUsage } from './communicationAccess.ts';
 import { SUPPORTED_LANGUAGES } from '../types';
-let langpretationGateway:PalabraLiveGateway|null=null;
+export type LangpretationAuthorizer = (userId: string, sessionId: string, source: string, target: string) => Promise<void>;
 let closeBusinessAudience: ((callId: string) => void) | null = null;
 export function endBusinessTranslation(roomId: string) {
   const callId = `business:${roomId}`;
-  langpretationGateway?.endCall(callId); closeBusinessAudience?.(callId);
+  closeBusinessAudience?.(callId);
 }
 
 export interface ConnectedUser {
@@ -94,7 +91,7 @@ export function communicationCall(userId: string, callId: string) {
 }
 const communicationMeter = new CommunicationCallMeter({
   end: (id, reason) => finishCall(id, 'SYSTEM', reason),
-  stopTranslation: id => { langpretationGateway?.endCall(id); },
+  stopTranslation: () => {},
   state: (id, payload) => {
     if (payload.enabled === false) translationConsent.cancel(id);
     const call = activeCalls.get(id);
@@ -146,7 +143,6 @@ function finishCall(callId: string, endedBy: string, reason?: string) {
   if (!call) return false;
   translationConsent.cancel(callId);
   void communicationMeter.close(callId).catch(() => console.warn('Call usage finalization needs reconciliation.'));
-  langpretationGateway?.endCall(callId);
   clearRingingTimer(callId);
   call.status = 'ended';
   const durationSeconds = call.connectedAt
@@ -404,32 +400,6 @@ export function setupRealtimeServer(httpServer: HttpServer,options?:{
   const businessAudience = new BusinessTranslationAudience(options?.authorizeBusinessTranslation
     || (async () => { throw new Error('Business live Langpretation is unavailable.'); }), normalizeAgoraUid);
   closeBusinessAudience = id => businessAudience.closeRoom(id);
-  langpretationGateway=new PalabraLiveGateway({
-    authorize: async (user, callId, source, target) => {
-      if (callId.startsWith('business:')) {
-        if (!options?.authorizeBusinessTranslation) throw new Error('Business live Langpretation is unavailable.');
-        await options.authorizeBusinessTranslation(user, callId, source, target);
-      } else {
-        if (!options?.authorizeLangpretation) throw new Error('Translation authorization unavailable.');
-        await options.authorizeLangpretation(user, callId, source, target);
-      }
-    },
-    remote:(callId,speakerId,event,payload)=>{
-      if (callId.startsWith('business:')) return businessAudience.remote(callId, speakerId, event, payload);
-      const call=activeCalls.get(callId);
-      if(!call||call.status!=='connected'||!call.participants.includes(speakerId))return false;
-      let sent=false;
-      const message=JSON.stringify({type:event,payload});
-      for(const id of call.participants.filter(id=>id!==speakerId)){
-        for(const target of clientsByUserId.get(id)||[]){
-          if(target.socket.readyState===WebSocket.OPEN&&target.socket.bufferedAmount<256000){
-            target.socket.send(message);sent=true;
-          }
-        }
-      }
-      return sent;
-    }
-  });
   const wss = new WebSocketServer({
     server: httpServer,
     path: '/ws',
@@ -468,19 +438,6 @@ export function setupRealtimeServer(httpServer: HttpServer,options?:{
       try { parsed = JSON.parse(data.toString()); }
       catch { console.warn('Invalid realtime message.'); return; }
       if (parsed?.type === 'langpretation:audio') {
-        const identity = currentUser?.userId, streamId = translationStreamId;
-        if (!identity || !streamId || parsed.payload?.streamId !== streamId) return;
-        if (typeof parsed.payload.data !== 'string' || parsed.payload.data.length > LEGACY_PCM_BASE64_LENGTH) {
-          langpretationGateway?.stop(translationPeer, 'Invalid live microphone frame.');
-          return;
-        }
-        const current = () => socket.readyState === WebSocket.OPEN && !translationPeer.closed
-          && currentUser?.userId === identity && translationStreamId === streamId;
-        translationAudioLane.enqueue(async () => current()
-          && (!accountLease || await accountLease.allowed(true)) && current(),
-        () => { if (current()) langpretationGateway?.audio(translationPeer, parsed.payload); },
-        () => langpretationGateway?.stop(translationPeer,
-          'Live microphone delivery fell behind. Restart Langpretation; your ordinary call can continue.'));
         return;
       }
       // A stop/new stream must also invalidate frames already awaiting a
@@ -512,7 +469,6 @@ export function setupRealtimeServer(httpServer: HttpServer,options?:{
             try {
               const targetLanguage = await businessAudience.subscribe(translationPeer, currentUser!.userId, payload?.callId);
               translationPeer.send('langpretation:business_ready', { callId: payload.callId, targetLanguage });
-              langpretationGateway?.announce(payload.callId);
             } catch {
               businessAudience.remove(translationPeer);
               translationPeer.send('langpretation:business_error', { callId: payload?.callId, message: 'Meeting listening could not be authorized. Check your meeting access and remaining allowance.' });
@@ -520,16 +476,16 @@ export function setupRealtimeServer(httpServer: HttpServer,options?:{
             break;
           }
           case 'langpretation:business_leave':
-            businessAudience.remove(translationPeer); langpretationGateway?.stop(translationPeer); break;
+            businessAudience.remove(translationPeer); break;
           case 'langpretation:start': {
             translationAudioLane.clear();
-            translationStreamId=String(payload?.streamId||'');
-            translationCallId=String(payload?.callId||'');
-            try { await langpretationGateway!.start(translationPeer,currentUser!.userId,payload); }
-            catch(error){translationPeer.send('langpretation:stopped',{
-              callId:payload?.callId,streamId:payload?.streamId,
-              message:error instanceof PalabraError?error.message:'Live translation could not be authorized.'
-            });}
+            translationStreamId = '';
+            translationCallId = '';
+            translationPeer.send('langpretation:stopped', {
+              callId: payload?.callId,
+              streamId: payload?.streamId,
+              message: 'Live translation uses the Nanivio Gemini speech pipeline.',
+            });
             break;
           }
           case 'call:language': {
@@ -577,16 +533,9 @@ export function setupRealtimeServer(httpServer: HttpServer,options?:{
           }
           case 'langpretation:stop':
             if (payload?.streamId === translationStreamId) translationStreamId = '';
-            langpretationGateway?.stopStream(translationPeer,payload?.streamId);break;
-          case 'langpretation:receiver_ready':
-            if(canTranslateLiveCall(currentUser!.userId,payload?.callId)
-              || businessAudience.allowed(translationPeer,currentUser!.userId,payload?.callId))
-              langpretationGateway?.acknowledgeReceiver(payload.callId,payload.speakerId,payload.streamId,currentUser!.userId);
             break;
+          case 'langpretation:receiver_ready':
           case 'langpretation:playback_error':
-            if(canTranslateLiveCall(currentUser!.userId,payload?.callId)
-              || businessAudience.allowed(translationPeer,currentUser!.userId,payload?.callId))
-              langpretationGateway?.stopSpeaker(payload.callId,payload.speakerId);
             break;
           // -------------------------------------------------------------
           // 1. PRESENCE / USER AUTHENTICATION
@@ -1208,7 +1157,7 @@ export function setupRealtimeServer(httpServer: HttpServer,options?:{
       translationAudioLane.clear();
       accountLease?.dispose();
       businessAudience.remove(translationPeer);
-      translationPeer.closed=true;langpretationGateway?.stop(translationPeer);
+      translationPeer.closed=true;
       clearInterval(pingInterval);
       allSockets.delete(socket);
       nanivioMicGateway.closeSocket(socket);

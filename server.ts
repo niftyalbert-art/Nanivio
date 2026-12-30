@@ -89,11 +89,9 @@ import { registerCryptoBillingRoutes } from "./src/server/crypto/routes.ts";
 import { assertLivePaystackPayment, paystackLiveConfigurationError } from "./src/server/paystackPaymentSafety.ts";
 import { verifyPaystackTransaction, paystackVerificationDiagnostic } from "./src/server/paystackVerification.ts";
 import { buildLangpretationReadiness } from "./src/shared/langpretationReadiness.ts";
-import { supportsPalabraPair, supportsPalabraLivePair } from "./src/shared/palabraLanguages.ts";
-import { palabraConfigured, PalabraError, parsePalabraWav, translatePalabraAudio } from "./src/server/palabraSpeech.ts";
-import { reservePalabraCapacity } from "./src/server/palabraCapacity.ts";
+import { SpeechValidationError, parsePcmWav } from "./src/server/speechWav.ts";
 import {processStagedVoiceNote,VoiceNoteProcessingError} from "./src/server/voiceNotePipeline.ts";
-import { createPalabraCallHandler, stagedCallPairConfigured } from "./src/server/palabraCallRoute.ts";
+import { createStagedCallHandler, stagedCallPairConfigured } from "./src/server/stagedCallRoute.ts";
 import { canTranslateLiveCall } from "./src/server/realtimeServer.ts";
 import { activatePaystackSubscriptionPersistent } from "./src/server/normalizedBillingRepository.ts";
 import { callKhayaEngine, callSunbirdEngine } from "./src/server/translationProviders.ts";
@@ -1099,7 +1097,6 @@ app.get("/api/langpretation/admin/readiness", requireAdmin, async (_req, res) =>
       active: code => serverLanguageOverrides.get(code)?.active ?? persisted.get(code) ?? getLanguageCapability(code).active,
       speech: speechConfigured,
       translation: translationProviderConfigured,
-      integratedSpeech: (source,target) => supportsPalabraLivePair(source,target) && palabraConfigured() ? true : undefined,
     });
     res.json({ success: true, report });
   } catch {
@@ -1331,7 +1328,7 @@ app.post("/api/langpretation/asr", requireAuthenticatedUser, async (req, res) =>
     const audio=Buffer.concat(chunks);
     if (!audio.length) return res.status(400).json({ success:false, error:"Audio body is required." });
 
-    const input=parsePalabraWav(audio,60);
+    const input=parsePcmWav(audio,60);
     const sessionId=String(req.query.sessionId||'');
     if(sessionId)authorizeSponsoredCall(authenticatedUserId(req),sessionId);
     const recognized=sessionId?await transcribeProviderAudio(audio,language,contentType)
@@ -1363,7 +1360,7 @@ app.post("/api/langpretation/voice-note/process-audio", requireAuthenticatedUser
     const audio=Buffer.concat(chunks); if(!audio.length) return res.status(400).json({success:false,error:"Raw audio body is required."});
       if(!adminFeatureSwitches.langpretationEnabled||adminFeatureSwitches.voiceNoteLangpretationEnabled===false)
         throw new SpeechProviderError(403,'Voice-message translation is currently disabled.');
-      const input=parsePalabraWav(audio,60);
+      const input=parsePcmWav(audio,60);
       const settings=await getServerSupabase()!.from('nanivio_langpretation_configs').select('code,active').in('code',[sourceLang,targetLang]);
       if(settings.error)throw new SpeechProviderError(503,'Language settings could not be checked.');
       for(const code of [sourceLang,targetLang]){
@@ -1371,21 +1368,13 @@ app.post("/api/langpretation/voice-note/process-audio", requireAuthenticatedUser
           throw new SpeechProviderError(403,'One of the selected languages is disabled.');
       }
        reservation = await communicationAccess.reserve(authenticatedUserId(req),'note',input.seconds);
-    if(supportsPalabraPair(sourceLang,targetLang)&&palabraConfigured()){
-      release=reservePalabraCapacity(authenticatedUserId(req));
-      const spoken=await translatePalabraAudio(audio,sourceLang,targetLang,controller.signal,60);
-      await communicationAccess.commit(reservation);
-      const usage={minutesUsed:input.seconds/60};
-      return res.json({success:true,sourceLang,targetLang,transcript:spoken.text,translatedTranscript:spoken.translatedText,
-        asrProvider:spoken.provider,translationProvider:spoken.provider,...spoken,usage,requiresSynthesis:false});
-    }
 
     const result=await processStagedVoiceNote(audio,sourceLang,targetLang,controller.signal);
     await communicationAccess.commit(reservation);
     const usage={minutesUsed:input.seconds/60};
     return res.json({success:true,sourceLang,targetLang,...result,usage,requiresSynthesis:false});
-  } catch(err:any){ return res.status(err instanceof CommunicationAccessError||err instanceof SpeechProviderError||err instanceof PalabraError?err.status:500).json({success:false,error:err instanceof CommunicationAccessError||err instanceof SpeechProviderError||err instanceof PalabraError?err.message:"Voice-note pipeline failed",...(err instanceof VoiceNoteProcessingError?{stage:err.stage}:{})}); }
-  finally{if(reservation)await communicationAccess.release(reservation).catch(()=>{});release?.();res.removeListener('close',onClose);}
+  } catch(err:any){ return res.status(err instanceof CommunicationAccessError||err instanceof SpeechProviderError||err instanceof SpeechValidationError?err.status:500).json({success:false,error:err instanceof CommunicationAccessError||err instanceof SpeechProviderError||err instanceof SpeechValidationError?err.message:"Voice-note pipeline failed",...(err instanceof VoiceNoteProcessingError?{stage:err.stage}:{})}); }
+  finally{if(reservation)await communicationAccess.release(reservation).catch(()=>{});res.removeListener('close',onClose);}
 });
 
 // Malvi production voice input: raw PCM/WAV -> provider ASR. No browser transcript is trusted.
@@ -1406,16 +1395,16 @@ app.post("/api/malvi/voice/transcribe", requireAuthenticatedUser, async (req, re
 
 // 5. Speech Synthesis Endpoint for Langpretation Audio Generation
 const authorizeLiveLangpretation = async (userId:string,sessionId:string,source:string,target:string) => {
-    if (!adminFeatureSwitches.langpretationEnabled) throw new PalabraError(403,'Live translation is currently disabled.');
+    if (!adminFeatureSwitches.langpretationEnabled) throw new SpeechValidationError(403,'Live translation is currently disabled.');
     if (!canTranslateLiveCall(userId,sessionId))
-      throw new PalabraError(403,'Join a connected call before starting Langpretation.');
+      throw new SpeechValidationError(403,'Join a connected call before starting Langpretation.');
     try { authorizeSponsoredCall(userId,sessionId); }
-    catch(error){throw new PalabraError(error instanceof CommunicationAccessError ? error.status : 402,error instanceof Error ? error.message : 'Enable sponsored Langpretation first.');}
+    catch(error){throw new SpeechValidationError(error instanceof CommunicationAccessError ? error.status : 402,error instanceof Error ? error.message : 'Enable sponsored Langpretation first.');}
     const {data,error} = await getServerSupabase()!.from('nanivio_langpretation_configs').select('code,active').in('code',[source,target]);
-    if (error) throw new PalabraError(503,'Language settings could not be checked.');
+    if (error) throw new SpeechValidationError(503,'Language settings could not be checked.');
     for (const code of [source,target]) {
       const active = serverLanguageOverrides.get(code)?.active ?? data?.find(row => row.code === code)?.active ?? getLanguageCapability(code).active;
-      if (!active) throw new PalabraError(403,'One of the selected languages is disabled.');
+      if (!active) throw new SpeechValidationError(403,'One of the selected languages is disabled.');
     }
 };
 app.get("/api/langpretation/call/readiness", requireAuthenticatedUser, async (req, res) => {
@@ -1425,29 +1414,24 @@ app.get("/api/langpretation/call/readiness", requireAuthenticatedUser, async (re
     requireLanguage(source); requireLanguage(target);
     if (!callId || callId.length > 160) return res.status(400).json({ success:false, error:'A connected call is required.' });
     await authorizeLiveLangpretation(authenticatedUserId(req), callId, source, target);
-    // Without a Palabra key, live pairs use the staged speech pipeline instead.
-    return res.json({ success:true, live: supportsPalabraLivePair(source, target) && palabraConfigured() });
+    return res.json({ success:true, live: false });
   } catch (error) {
-    return res.status(error instanceof PalabraError ? error.status : 400).json({
-      success:false, error:error instanceof PalabraError ? error.message : 'Choose a supported Langpretation language pair.',
-      ...(error instanceof PalabraError && error.status === 425 ? { code:'CALL_STARTING' } : {}),
+    return res.status(error instanceof SpeechValidationError ? error.status : 400).json({
+      success:false, error:error instanceof SpeechValidationError ? error.message : 'Choose a supported Langpretation language pair.',
+      ...(error instanceof SpeechValidationError && error.status === 425 ? { code:'CALL_STARTING' } : {}),
     });
   }
 });
 app.post("/api/langpretation/call/translate-audio",requireAuthenticatedUser,(req,res,next)=>{
   res.once('finish',()=>{if(res.statusCode<300)markCallTranslationReady(String(req.body?.sessionId||''));});
   next();
-},createPalabraCallHandler({
+},createStagedCallHandler({
   userId: authenticatedUserId,authorize:authorizeLiveLangpretation,caption:publishCallSpeechCaption
 }));
 app.get("/api/langpretation/speech-readiness",requireAuthenticatedUser,(req,res)=>{
   try{
     const language=String(req.query.language||'en');requireLanguage(language);
     const target=String(req.query.targetLang||language);requireLanguage(target);
-    if (supportsPalabraLivePair(language,target) && palabraConfigured()) return res.json({
-      success:true,language,target,provider:'nanivio-live',asrConfigured:true,
-      ttsConfigured:true,integratedSpeech:true,liveVerified:false
-    });
     if (target !== language) {
       const configured = stagedCallPairConfigured(language, target);
       return res.json({success:true,language,target,provider:'nanivio-speech',
@@ -1461,7 +1445,7 @@ app.post("/api/langpretation/transcribe",requireAuthenticatedUser,async(req,res)
     const {language,audioBase64}=req.body;requireLanguage(language);
     if(typeof audioBase64!=='string'||audioBase64.length>5600000||!/^[A-Za-z0-9+/]+={0,2}$/.test(audioBase64))return res.status(400).json({success:false,error:'A base64 WAV recording is required.'});
     const audio=Buffer.from(audioBase64,'base64');
-    const input=parsePalabraWav(audio,60),sessionId=String(req.body.sessionId||'');
+    const input=parsePcmWav(audio,60),sessionId=String(req.body.sessionId||'');
     if(sessionId)authorizeSponsoredCall(authenticatedUserId(req),sessionId);
     const recognized=sessionId?await transcribeProviderAudio(audio,language,'audio/wav')
       :await withCommunicationUsage(authenticatedUserId(req),'note',input.seconds,()=>transcribeProviderAudio(audio,language,'audio/wav'));
@@ -3973,23 +3957,23 @@ async function startServer() {
       authorizeLangpretation:authorizeLiveLangpretation,
       authorizeBusinessTranslation: async (userId, callId, source, target) => {
         if (!/^business:[a-f0-9-]{36}$/i.test(callId) || !adminFeatureSwitches.langpretationEnabled
-          || !adminFeatureSwitches.malviAiAssistantEnabled) throw new PalabraError(403, 'Meeting Langpretation is unavailable.');
+          || !adminFeatureSwitches.malviAiAssistantEnabled) throw new SpeechValidationError(403, 'Meeting Langpretation is unavailable.');
         const room = (await malviBusinessService.owned(userId, callId.slice(9))).document;
-        if (!room.meetingOpen) throw new PalabraError(403, 'This meeting is closed.');
+        if (!room.meetingOpen) throw new SpeechValidationError(403, 'This meeting is closed.');
         const language = room.meetingLanguage || 'en';
-        if (target && target !== language) throw new PalabraError(409, 'Use the meeting listening language.');
+        if (target && target !== language) throw new SpeechValidationError(409, 'Use the meeting listening language.');
         const db = getServerSupabase();
-        if (!db) throw new PalabraError(503, 'Meeting allowance could not be confirmed.');
+        if (!db) throw new SpeechValidationError(503, 'Meeting allowance could not be confirmed.');
         const freeLease = activeComplimentaryRoomLease(userId, room.id);
         const lease = freeLease ? { data: freeLease, error: null } : await db.from('nanivio_malvi_live_leases').select('lease_id,ends_at')
           .eq('user_id', userId).like('lease_id', `biz:${room.id}:%`).is('settled_at', null)
           .gt('ends_at', new Date().toISOString()).limit(1).abortSignal(AbortSignal.timeout(5000)).maybeSingle();
-        if (lease.error || !lease.data) throw new PalabraError(402, 'Join the meeting with available minutes before enabling Langpretation.');
+        if (lease.error || !lease.data) throw new SpeechValidationError(402, 'Join the meeting with available minutes before enabling Langpretation.');
         await businessMediaLease(userId, room, lease.data.lease_id);
         const languages = [...new Set([source, language].filter(Boolean))] as string[];
         const settings = await db.from('nanivio_langpretation_configs').select('code,active').in('code', languages).abortSignal(AbortSignal.timeout(5000));
         if (settings.error || languages.some(code => !settings.data?.some(s => s.code === code && s.active))) {
-          throw new PalabraError(403, 'A meeting language is unavailable in the administrator settings.');
+          throw new SpeechValidationError(403, 'A meeting language is unavailable in the administrator settings.');
         }
         return { language, endsAt: Date.parse(lease.data.ends_at) };
       },

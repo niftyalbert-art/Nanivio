@@ -5,7 +5,6 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
 import { getLanguageCapability } from '../src/lib/translator-engine/matrix/universal18Matrix.ts';
-import { supportsPalabraPair, supportsPalabraLivePair } from '../src/shared/palabraLanguages.ts';
 
 const available = { active: () => true, speech: () => true, translation: () => true };
 
@@ -77,9 +76,6 @@ async function requestReadiness(options: {
     }) }) }),
     speechConfigured: options.speech || (() => false),
     translationProviderConfigured: options.translation || (() => false),
-    supportsPalabraPair,
-    supportsPalabraLivePair,
-    palabraConfigured: () => false,
   });
   const handler = vm.runInContext(ts.transpile(`(${route.arguments.at(-1)!.getText(server)})`, {
     target: ts.ScriptTarget.ES2022,
@@ -96,16 +92,6 @@ async function requestReadiness(options: {
 test('readiness endpoint requires administrator authorization', () => {
   assert.ok(route);
   assert.equal(route.arguments[1].getText(server), 'requireAdmin');
-});
-
-test('live speech readiness uses live coverage, including Swahili, without widening recorded-note routing', () => {
-  const source = readFileSync(new URL('../server.ts', import.meta.url), 'utf8');
-  const section = source.slice(source.indexOf('app.get("/api/langpretation/speech-readiness"'),
-    source.indexOf('app.post("/api/langpretation/transcribe"'));
-  assert.match(section, /supportsPalabraLivePair\(language,target\)/);
-  assert.equal(supportsPalabraLivePair('sw', 'en'), true);
-  assert.equal(supportsPalabraLivePair('en', 'sw'), true);
-  assert.equal(supportsPalabraPair('sw', 'en'), false);
 });
 
 test('actual handler honors saved language disabling and returns all 324 directions', async () => {

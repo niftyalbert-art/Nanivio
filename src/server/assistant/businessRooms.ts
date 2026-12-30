@@ -9,7 +9,7 @@ import type { BusinessRoom, BusinessCommand } from '../../types/malviBusiness';
 import { businessMediaLease, issueBusinessMedia, transcribeBusinessAudio, translateBusinessText, speakBusinessResponse } from './businessMedia';
 import { liveUsage } from './liveUsage';
 import { malviInferenceQueue } from './inferenceQueue';
-import { PALABRA_LANGUAGES } from '../../shared/palabraLanguages';
+import { INTERNATIONAL_LANGUAGES } from '../../shared/internationalLanguages';
 import { liveAvatarService } from './liveAvatarService';
 import { getManagedMalviVoice } from './managedVoice';
 import { generateAgoraRtcToken, normalizeAgoraUid } from '../agoraService';
@@ -106,7 +106,7 @@ export function applyBusinessCommand(room: BusinessRoom, user: string, command: 
   } else if (command.type === 'meetingLanguage') {
     if (room.ownerId !== user) fail(403, 'BUSINESS_OWNER_REQUIRED', 'Only the workspace owner can choose the meeting language.');
     if (room.meetingOpen) fail(409, 'BUSINESS_MEETING_OPEN', 'Close the meeting before changing its shared listening language.');
-    if (!(PALABRA_LANGUAGES as readonly string[]).includes(command.language)) fail(400, 'BUSINESS_LANGUAGE_INVALID', 'Choose a supported live meeting language.');
+    if (!(INTERNATIONAL_LANGUAGES as readonly string[]).includes(command.language)) fail(400, 'BUSINESS_LANGUAGE_INVALID', 'Choose a supported live meeting language.');
     result.meetingLanguage = command.language;
   } else if (command.type === 'copilot') {
     if (room.ownerId !== user) fail(403, 'BUSINESS_OWNER_REQUIRED', 'Only the workspace owner can invite Malvi.');
