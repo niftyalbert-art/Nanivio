@@ -241,7 +241,7 @@ export const RidePaymentReceiptModal: React.FC<RidePaymentReceiptModalProps> = (
               <div>
                 <span className="font-bold text-white">
                   {receipt.paymentMethod === 'wallet'
-                    ? 'Nanivio Fintech Wallet'
+                    ? 'Nanivio Service Credit'
                     : receipt.paymentMethod === 'momo'
                     ? 'Mobile Money (MoMo)'
                     : 'Cash on Arrival'}

@@ -14,13 +14,16 @@ test('communication pickers cover the complete 18-language scope, not unrelated 
 
 test('a selectable translation language always has a route and dialects are not silently aliased', () => {
   const languages = getLangpretationLanguages();
-  assert.equal(languages.find(lang => lang.code === 'tw-ak')?.translation, false);
+  assert.equal(languages.find(lang => lang.code === 'tw-ak')?.translation, true);
   for (const source of languages.filter(lang => lang.translation)) {
     for (const target of languages.filter(lang => lang.translation)) {
       assert.equal(planTranslation(source.code, target.code).supported, true);
     }
   }
-  assert.equal(planTranslation('tw-ak', 'en').supported, false);
+  const akuapem = planTranslation('tw-ak', 'en');
+  assert.equal(akuapem.supported, true);
+  assert.equal(akuapem.hops[0]?.provider, 'gemini');
+  assert.equal(akuapem.hops[0]?.source, 'tw-ak');
 });
 
 test('recorded speech uses the speaking preference and preserves that source through delivery', () => {

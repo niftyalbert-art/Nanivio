@@ -232,7 +232,6 @@ const MalviAccountWorkspace: React.FC<{ ownerId: string | null }> = ({ ownerId }
     setGlobalLangpretationEnabled,
     setSelectedExpert,
     experts,
-    sendMoney,
     getMalviMemorySnapshot,
     wallets,
     currentPlan,
@@ -864,8 +863,6 @@ const MalviAccountWorkspace: React.FC<{ ownerId: string | null }> = ({ ownerId }
         }
       }
       setActiveTab('services');
-    } else if (action.type === 'propose_send_money') {
-      setActiveTab('billing');
     } else if (action.type === 'start_call') {
       setActiveTab('calls');
     }
@@ -873,44 +870,9 @@ const MalviAccountWorkspace: React.FC<{ ownerId: string | null }> = ({ ownerId }
 
   handleSendMessageRef.current = handleSendMessage;
 
-  // Execute and Authorize Structured Proposals (Fintech / Langpretation / Call)
+  // Execute and Authorize Structured Proposals (Langpretation / Call / Admin)
   const handleConfirmProposal = async (msgId: string, proposal: any) => {
-    if (proposal.type === 'transfer' && proposal.details) {
-      const { recipient, amount, currency, channel } = proposal.details;
-      const success = await sendMoney(
-        recipient || 'Recipient',
-        amount || 100,
-        currency === 'GHS' ? 'GHS' : 'USD',
-        channel || 'MTN MoMo',
-        'Authorized via Malvi Voice & Natural Language'
-      );
-
-      if (success) {
-        setMessages((prev) =>
-          prev.map((m) =>
-            m.id === msgId && m.proposal
-              ? {
-                  ...m,
-                  proposal: { ...m.proposal, status: 'executed' },
-                }
-              : m
-          )
-        );
-
-        const confirmReply: MalviChatMessage = {
-          id: `malvi_conf_${Date.now()}`,
-          sender: 'malvi',
-          text: `Transfer of ${amount} ${currency} to ${recipient} has been authorized and completed successfully!`,
-          timestamp: Date.now(),
-          emotion: 'warm',
-          suggestedActions: ['View Wallet Balance', 'View Transaction Receipt', 'Ask Malvi'],
-        };
-        setMessages((prev) => [...prev, confirmReply]);
-        if (voiceSpeechEnabled) {
-          speakText(confirmReply.text);
-        }
-      }
-    } else if (proposal.type === 'langpretation') {
+    if (proposal.type === 'langpretation') {
       setGlobalLangpretationEnabled(true);
       setActiveTab('calls');
     } else if ((proposal.type === 'admin_switch' || proposal.type === 'admin_pricing') && proposal.details) {
@@ -1339,8 +1301,8 @@ const MalviAccountWorkspace: React.FC<{ ownerId: string | null }> = ({ ownerId }
                     </div>
                   )}
 
-                  {/* High-Consequence Proposal Card (Fintech / Langpretation Confirmation) */}
-                  {msg.proposal && (
+                  {/* High-Consequence Proposal Card (Langpretation / Call Confirmation) */}
+                  {msg.proposal && msg.proposal.type !== 'transfer' && (
                     <div className="pt-2">
                       <div
                         className={`p-3.5 rounded-xl border ${
