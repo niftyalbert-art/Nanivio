@@ -440,7 +440,7 @@ export const VideoCallScreen: React.FC<VideoCallScreenProps> = ({ onEndCall }) =
         {/* ============================================================= */}
         {/* 1. TOP STATUS & CALL CONTROLS HEADER */}
         {/* ============================================================= */}
-        <div className="absolute top-0 inset-x-0 z-30 pt-3 px-4 sm:px-6 pb-4 flex items-center justify-between bg-gradient-to-b from-black/90 via-black/60 to-transparent">
+        <div className="absolute top-0 inset-x-0 z-40 pt-3 px-4 sm:px-6 pb-4 flex items-center justify-between bg-gradient-to-b from-black/90 via-black/60 to-transparent">
           {/* Left: Call Timer + Recording + Live Signal Status */}
           <div className="flex items-center gap-2 min-w-0">
             <div
@@ -631,7 +631,7 @@ export const VideoCallScreen: React.FC<VideoCallScreenProps> = ({ onEndCall }) =
           {/* ============================================================= */}
           {/* 3. FLOATING IN-CALL ACTION CONTROLS */}
           {/* ============================================================= */}
-          <div className={`absolute bottom-2.5 inset-x-0 ${showInCallMalvi ? 'lg:right-[348px]' : ''} z-20 px-3 flex flex-col items-center pointer-events-auto`}>
+          <div className={`absolute bottom-2.5 inset-x-0 ${showInCallMalvi ? 'lg:right-[348px]' : ''} z-40 px-3 flex flex-col items-center pointer-events-auto`}>
             <div className={`nv-call-controls ${isAudioCall ? 'is-audio' : ''}`}><div className="flex items-center justify-center gap-1 sm:gap-4 w-full max-w-[520px] px-1 sm:px-3 py-2 rounded-2xl bg-[#111814]/95 border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.55)]">
               
               {/* Button 1: Speaker */}

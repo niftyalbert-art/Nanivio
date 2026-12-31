@@ -38,9 +38,12 @@ import { startSocialSignIn, finishSocialSignIn, type SocialProvider } from '../.
 
 interface NanivioAuthScreenProps {
   onSuccess?: () => void;
+  /** Set when the public welcome screen already chose the form. */
+  initialTab?: 'signin' | 'personal';
+  onBack?: () => void;
 }
 
-export const NanivioAuthScreen: React.FC<NanivioAuthScreenProps> = ({ onSuccess }) => {
+export const NanivioAuthScreen: React.FC<NanivioAuthScreenProps> = ({ onSuccess, initialTab, onBack }) => {
   const {
     signIn,
     acceptSocialSignIn,
@@ -61,10 +64,10 @@ export const NanivioAuthScreen: React.FC<NanivioAuthScreenProps> = ({ onSuccess 
   const [activeTab, setActiveTab] = useState<'signin' | 'personal' | 'expert' | 'business' | 'admin'>(
   typeof window !== 'undefined' && window.location.pathname === '/admin'
     ? 'admin'
-    : isNanivioJoinLink() ? 'personal' : (authMode || 'signin')
+    : isNanivioJoinLink() ? 'personal' : (initialTab || authMode || 'signin')
 );
   const [showLanding, setShowLanding] = useState(() =>
-    typeof window === 'undefined' || (window.location.pathname !== '/admin' && !isNanivioJoinLink())
+    !initialTab && (typeof window === 'undefined' || (window.location.pathname !== '/admin' && !isNanivioJoinLink()))
   );
 
   // Common UI State
@@ -538,7 +541,7 @@ const handleAdminSignIn = async (e: React.FormEvent) => {
       ) : (<>
       <div className="auth-form-topbar w-full max-w-xl mx-auto z-10">
         {window.location.pathname !== '/admin' && (
-          <button type="button" id="btn-auth-back" className="auth-back-button" aria-label="Back to welcome" onClick={() => { clearMessages(); setShowLanding(true); }}>
+          <button type="button" id="btn-auth-back" className="auth-back-button" aria-label="Back to welcome" onClick={() => { clearMessages(); if (onBack) onBack(); else setShowLanding(true); }}>
             <ArrowLeft className="w-5 h-5" aria-hidden="true" />
           </button>
         )}

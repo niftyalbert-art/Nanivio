@@ -1,0 +1,27 @@
+/* Sizes are in cqw (1cqw = 10.24px of the 1024px artwork) so the layout keeps the supplied proportions. */
+.nw{min-height:100dvh;display:flex;justify-content:center;background:#06267a;font-family:'DM Sans',sans-serif}
+.nw-page{container-type:inline-size;width:100%;max-width:520px;background:#fff;color:#0a1f5c;text-align:center;overflow:hidden;align-self:flex-start;min-height:100dvh;display:flex;flex-direction:column}
+@media(min-width:700px){.nw{align-items:center}.nw-page{width:min(520px,66dvh);min-width:380px;min-height:0;align-self:center}}
+.nw button{font-family:inherit;cursor:pointer}
+.nw :focus-visible{outline:3px solid #5fd0ff;outline-offset:2px}
+.nw-hero{position:relative}
+.nw-hero img{display:block;width:100%;height:auto}
+.nw .nw-language{position:absolute;left:80.6%;top:3.1%;width:16.4%;height:5.6%;border:1px solid #cfe0ff;border-radius:99px;background:#0b3fae;color:#fff;font-size:2.5cqw;text-align:center;cursor:pointer}
+.nw .nw-language option{color:#0a1f5c;background:#fff}
+.nw h1{margin:2.6cqw 0 0;font:800 5.6cqw/1.2 'Manrope',sans-serif;color:#0a1f5c;letter-spacing:-.02em}
+.nw-sub{margin:1cqw 0 3cqw;font-size:3.3cqw;color:#34487c}
+.nw .nw-button{position:relative;display:flex;align-items:center;justify-content:center;gap:3cqw;width:75%;margin:0 auto 2cqw;height:9cqw;min-height:44px;border-radius:99px;border:2px solid #1248c9;background:#fff;color:#0a1f5c;font-size:3.6cqw;font-weight:700;transition:transform .15s,filter .15s}
+.nw .nw-button svg{width:5cqw;height:5cqw}
+.nw .nw-primary{background:linear-gradient(90deg,#0d55e6,#0a3fc0);color:#fff;border-color:transparent;box-shadow:0 1.2cqw 2.4cqw rgb(13 70 200/.3)}
+.nw .nw-chevron{position:absolute;right:3.5cqw}
+.nw .nw-button:hover{filter:brightness(1.05)}
+.nw .nw-button:active,.nw-social button:active{transform:scale(.97)}
+.nw-or{display:flex;align-items:center;gap:3cqw;width:70%;margin:0 auto 2cqw;color:#5a6a96;font-size:3cqw}
+.nw-or::before,.nw-or::after{content:'';flex:1;border-top:1px solid #c6d4f0}
+.nw-social{display:flex;justify-content:center;gap:3.4cqw}
+.nw .nw-social button{display:grid;place-items:center;width:8.8cqw;height:8.8cqw;min-width:44px;min-height:44px;border-radius:50%;border:1px solid #d8e2f6;background:#fff;box-shadow:0 .6cqw 1.6cqw rgb(20 50 120/.12)}
+.nw-social svg{width:58%;height:58%}
+.nw-notice{min-height:3.4cqw;margin:1cqw 4cqw 0;font-size:max(12px,2.3cqw);color:#1248c9}
+.nw-legal{margin:.6cqw 3cqw 0;font-size:max(11px,2.2cqw);color:#1b2a55}
+.nw .nw-legal button{padding:0;border:0;background:none;color:#1257e0;font-weight:700;font-size:inherit}
+.nw-wave{display:block;width:100%;height:8cqw;margin-top:auto}

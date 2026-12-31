@@ -27,6 +27,8 @@ import { MalviFloatingWidget } from './components/malvi/MalviFloatingWidget';
 import { MalviLiveAssistantProvider } from './components/malvi/MalviLiveAssistant';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { BillingPaymentConfirmation } from './components/billing/BillingPaymentConfirmation';
+import { NanivioWelcome } from './components/landing/NanivioWelcome';
+import { isNanivioJoinLink } from './lib/nanivioOfficial';
 
 const MainLayout: React.FC = () => {
   const { activeTab, incomingCall, acceptIncomingCall, declineIncomingCall, isAdmin, authUser, refreshBilling, setActiveTab, setPendingBillingAction } = useNanivio();
@@ -95,6 +97,8 @@ const AppOrchestrator: React.FC = () => {
     clearCelebrationEffect,
   } = useNanivio();
   const [socialCallbackPending, setSocialCallbackPending] = React.useState(() => typeof window !== 'undefined' && window.location.pathname === '/auth/callback');
+  const [entry, setEntry] = React.useState<'welcome' | 'signin' | 'personal'>(() =>
+    typeof window !== 'undefined' && isNanivioJoinLink() ? 'personal' : 'welcome');
   const isAdminRoute = typeof window !== 'undefined' && window.location.pathname === '/admin';
   React.useEffect(() => {
     if (!isAuthenticated) prepareNanivioSignature();
@@ -131,7 +135,9 @@ const AppOrchestrator: React.FC = () => {
   if (!isAuthenticated) {
     return (
       <>
-        <NanivioAuthScreen onSuccess={() => setIsAuthModalOpen(false)} />
+        {entry === 'welcome'
+          ? <NanivioWelcome onSignUp={() => setEntry('personal')} onSignIn={() => setEntry('signin')} />
+          : <NanivioAuthScreen initialTab={entry} onBack={() => setEntry('welcome')} onSuccess={() => setIsAuthModalOpen(false)} />}
         <NewUserInstallPrompt />
       </>
     );
