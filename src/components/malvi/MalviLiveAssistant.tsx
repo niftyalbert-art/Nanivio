@@ -136,6 +136,7 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
   const stopAvatarPresence = useRef<(() => void) | null>(null);
   const sessionId = useRef<string | null>(null);
   const brainStartGate = useRef(new MalviBrainStartGate());
+  const brainReadyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const micEngine = useRef<NanivioMicEngine | null>(null);
   const microphoneCapture = useRef<BrowserMicCapture | null>(null);
   const stopWake = useRef<(() => void) | null>(null);
@@ -161,9 +162,15 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
     setWakeChecking(false); setWakeFeedback('Local wake listening is off.'); setNotice('');
   }, []);
 
+  const clearBrainReadyTimer = useCallback(() => {
+    if (brainReadyTimer.current !== null) clearTimeout(brainReadyTimer.current);
+    brainReadyTimer.current = null;
+  }, []);
+
   const cleanup = useCallback(async () => {
     const live = sdk.current, id = sessionId.current;
     brainStartGate.current.reset();
+    clearBrainReadyTimer();
     stopAvatarPresence.current?.(); stopAvatarPresence.current=null;
     allowanceClock.current.reset(); setAllowanceSecondsRemaining(null); setAllowanceUnavailable(false);
     microphoneWanted.current = false;
@@ -195,7 +202,7 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
     ]);
     cleanupBarrier.current = pendingCleanup;
     await pendingCleanup;
-  }, [stopMicrophone]);
+  }, [stopMicrophone, clearBrainReadyTimer]);
 
   const close = useCallback(() => {
     generation.current++; busy.current = false; disarmWake();
@@ -208,9 +215,17 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
   }, [cleanup]);
   const sendBrainStart = useCallback((type: string, payload: { sessionId: string; language: string }) => {
     const sent = realtimeClient.send(type, payload) === true;
-    if (sent) brainStartGate.current.sent(payload.sessionId);
+    if (sent) {
+      brainStartGate.current.sent(payload.sessionId);
+      clearBrainReadyTimer();
+      brainReadyTimer.current = setTimeout(() => {
+        if (sessionId.current === payload.sessionId) {
+          fail('The conversation connection did not confirm that audio was ready. Start a new conversation to retry. Support code: STARTUP_BRAIN_READY.');
+        }
+      }, 15_000);
+    }
     return sent;
-  }, []);
+  }, [clearBrainReadyTimer, fail]);
   const stopOutput = useCallback((waitForAcknowledgement = false) => {
     if (interruptAckTimer.current) clearTimeout(interruptAckTimer.current);
     interruptAckTimer.current = null;
@@ -320,6 +335,7 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
     const isCurrent = (payload: any) => Boolean(payload?.sessionId && payload.sessionId === sessionId.current);
     const offReady = realtimeClient.on('malvi:brain_ready', (payload) => {
       if (isCurrent(payload)) {
+        clearBrainReadyTimer();
         setActiveLanguage(payload.language || languageRef.current);
         if (payload.speechProvider === 'gemini' || payload.speechProvider === 'elevenlabs') setSessionVoice(payload.speechProvider);
         setBrainReady(true);
@@ -466,7 +482,7 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
       if (brainStartGate.current.shouldStop(sessionId.current)) fail('The conversation connection was interrupted. Your microphone has stopped. Tap below to start a new conversation. Support code: REALTIME_DISCONNECTED.');
     });
     return () => { offConnectionLost(); offReady(); offAudio(); offTurnEnd(); offCaption(); offActivity(); offSources(); offMemory(); offError(); offLanguage(); offLanguageError(); offInterrupted(); };
-  }, [stopOutput, fail]);
+  }, [stopOutput, fail, clearBrainReadyTimer]);
 
   useEffect(() => {
     const id = sessionId.current;
@@ -737,7 +753,11 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
 
   useEffect(() => {
     if (phase !== 'connecting' || !voiceOnly) return;
-    const timeout = setTimeout(() => fail('Your voice conversation could not connect within 20 seconds. It has been stopped.'), 20_000);
+    const timeout = setTimeout(() => {
+      if (!brainStartGate.current.shouldStop(sessionId.current)) {
+        fail('Your voice conversation could not connect within 20 seconds. It has been stopped. Support code: STARTUP_VOICE_CONNECTION.');
+      }
+    }, 20_000);
     return () => clearTimeout(timeout);
   }, [phase, voiceOnly, fail]);
 

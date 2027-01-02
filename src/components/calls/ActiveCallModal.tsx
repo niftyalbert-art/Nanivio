@@ -149,7 +149,7 @@ export const ActiveCallModal: React.FC = () => {
   // -------------------------------------------------------------
   if (isRinging) {
     return (
-      <div className="nv-premium-call nv-premium-ringing fixed inset-0 z-50 bg-[#040810] text-white flex flex-col justify-between p-6 sm:p-10 select-none animate-in fade-in duration-300 overflow-hidden">
+      <div className="nv-premium-call nv-premium-ringing nv-call-page fixed inset-0 z-50 flex flex-col justify-between overflow-y-auto p-4 text-white sm:p-10">
         {/* Fullscreen Live Camera Background for Video Calls */}
         {isVideo && (
           <div className="absolute inset-0 z-0 bg-slate-950 overflow-hidden">
@@ -188,17 +188,16 @@ export const ActiveCallModal: React.FC = () => {
             <div className="absolute w-36 h-36 sm:w-44 sm:h-44 rounded-full border border-cyan-500/40" />
 
             {/* Main Center Avatar / Monogram Shield */}
-            <div className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-slate-950/90 border-4 border-emerald-400 shadow-[0_0_50px_rgba(16,185,129,0.5)] flex items-center justify-center overflow-hidden z-10 backdrop-blur-md">
+            <div className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-[#0a306a] border-4 border-[#70bfff] shadow-[0_0_42px_#1883ef60] flex items-center justify-center overflow-hidden z-10">
               {isGroup ? (
                 <div className="w-full h-full flex items-center justify-center bg-slate-900 text-emerald-400">
                   <Users className="w-14 h-14" />
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center text-center">
-                  <span className="font-mono font-black text-2xl sm:text-3xl text-emerald-300">
+                  <span className="font-black text-2xl sm:text-3xl text-white">
                     {otherParticipant.initials || otherParticipant.name?.slice(0, 2).toUpperCase() || 'NV'}
                   </span>
-                  <span className="text-[10px] font-mono text-emerald-400 mt-0.5">TELECOM</span>
                 </div>
               )}
             </div>
@@ -318,12 +317,13 @@ export const ActiveCallModal: React.FC = () => {
               type="button"
               onClick={() => setShowCallerKeypad((prev) => !prev)}
               aria-label={showCallerKeypad ? 'Close keypad' : 'Open keypad'}
+              aria-expanded={showCallerKeypad}
               className={`nv-orb nv-orb-violet ${showCallerKeypad ? 'is-on' : ''}`}
               title="Toggle DTMF Keypad"
             >
               <Hash className="w-5 h-5 sm:w-6 sm:h-6" />
             </button>
-            <span className="text-[11px] font-medium text-slate-300">Keys</span>
+            <span className="text-sm font-medium text-blue-100">Keypad</span>
           </div>
 
           {/* Cancel Call (Caller Red Hang Up Button) */}

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { safeMalviTextFailure, type MalviTextPublicFailure } from '../../shared/malviTextDiagnostics';
+import { readMalviTextResponse, safeMalviTextFailure, type MalviTextPublicFailure } from '../../shared/malviTextDiagnostics';
 import {
   Send,
   Mic,
@@ -48,7 +48,7 @@ import { LangpretationIcon } from '../common/LangpretationIcon';
 import { billingClient } from '../../lib/billingClient';
 import { authClient } from '../../lib/authClient';
 import { clearMalviHistory, loadMalviHistory, malviHistoryKey, saveMalviHistory } from '../../lib/malviHistory';
-import { MALVI_IDENTITY, selectMalviWelcome, selectMalviReturningWelcome } from '../../shared/malviIdentity';
+import { selectMalviWelcome, selectMalviReturningWelcome } from '../../shared/malviIdentity';
 import type { MalviMediaItem } from '../../shared/malviInputTypes';
 
 type MalviResearchMetadata = {
@@ -588,6 +588,12 @@ const MalviAccountWorkspace: React.FC<{ ownerId: string | null }> = ({ ownerId }
     setIsProcessing(true);
     setAvatarState('thinking');
 
+    const accountSignal = accountAbortRef.current?.signal;
+    const deadline = new AbortController();
+    const cancelRequest = () => deadline.abort();
+    if (accountSignal?.aborted) cancelRequest();
+    else accountSignal?.addEventListener('abort', cancelRequest, { once: true });
+    const timer = window.setTimeout(cancelRequest, 65_000);
     try {
       const memoryPayload = getMalviMemorySnapshot ? getMalviMemorySnapshot() : undefined;
       // This is only the current signed-in account's owner-scoped v2 chat state.
@@ -601,7 +607,7 @@ const MalviAccountWorkspace: React.FC<{ ownerId: string | null }> = ({ ownerId }
 
       const res = await fetch('/api/malvi/chat', {
         method: 'POST',
-        signal: accountAbortRef.current?.signal,
+        signal: deadline.signal,
         headers: { 'Content-Type': 'application/json', ...(authClient.getToken() ? { Authorization: `Bearer ${authClient.getToken()}` } : {}) },
         body: JSON.stringify({
           message: text,
@@ -618,10 +624,10 @@ const MalviAccountWorkspace: React.FC<{ ownerId: string | null }> = ({ ownerId }
         }),
       });
 
-      const data = await res.json();
+      const data = await readMalviTextResponse(res);
       if (!isCurrentOwner()) return;
 
-      if (data.success && data.reply) {
+      {
         const malviReply: MalviChatMessage = {
           id: `malvi_${Date.now()}`,
           sender: 'malvi',
@@ -667,17 +673,21 @@ const MalviAccountWorkspace: React.FC<{ ownerId: string | null }> = ({ ownerId }
         if (voiceSpeechEnabled) {
           speakText(data.reply);
         }
-      } else {
-        throw Object.assign(new Error('Malvi text request failed'), safeMalviTextFailure(data) || {});
       }
     } catch (error: any) {
-      if (!isCurrentOwner() || error?.name === 'AbortError') return;
+      if (!isCurrentOwner() || accountSignal?.aborted) return;
       // A failed request is not an assistant answer and must never be spoken
       // or written to conversation history as a fabricated response.
-      setFailedMessage({text,mode,id:userMessage.id,diagnostic:safeMalviTextFailure(error)});
+      const diagnostic = safeMalviTextFailure(error) || safeMalviTextFailure({
+        code: deadline.signal.aborted ? 'MALVI_TEXT_TIMEOUT'
+          : error instanceof TypeError ? 'MALVI_TEXT_CONNECTION_FAILED' : 'MALVI_TEXT_FAILED',
+      });
+      setFailedMessage({text,mode,id:userMessage.id,diagnostic});
       setAvatarState('idle');
     } finally {
-      setIsProcessing(false);
+      window.clearTimeout(timer);
+      accountSignal?.removeEventListener('abort', cancelRequest);
+      if (isCurrentOwner()) setIsProcessing(false);
     }
   };
 
@@ -821,22 +831,22 @@ const MalviAccountWorkspace: React.FC<{ ownerId: string | null }> = ({ ownerId }
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 space-y-4 w-full max-w-full overflow-x-hidden">
       {/* Top Identity Banner */}
-      <div className="nv-malvi-identity bg-[#0b1322] border border-cyan-500/30 rounded-3xl p-4 sm:p-5 shadow-xl relative overflow-hidden flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="isolate relative flex flex-col items-start justify-between gap-4 overflow-hidden rounded-3xl border border-[#2670de] bg-gradient-to-br from-[#28108a] via-[#1532a1] to-[#0759cc] p-4 text-white shadow-xl sm:flex-row sm:items-center sm:p-6">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-20 -z-10 size-64 rounded-full border-[1.5rem] border-[#93c5fd]/20 bg-[#5498f9]/20" />
         <div className="flex w-full min-w-0 items-center gap-3.5 z-10 sm:w-auto">
           <div className="w-11 h-11 shrink-0 rounded-2xl bg-gradient-to-tr from-cyan-500/20 to-emerald-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-300 shadow-md">
             <Sparkles className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <p className="nv-section-kicker">Personal AI assistant</p>
-            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white flex flex-wrap items-center gap-2">
+            <p className="text-sm font-semibold text-blue-100">Your AI assistant</p>
+            <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white flex flex-wrap items-center gap-2">
               <span>Malvi</span>
               <span className="text-xs px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-bold border border-cyan-500/40">
                 AI
               </span>
             </h1>
-            <p className="mt-1 max-w-xl break-words text-xs leading-relaxed text-slate-300">
-              {MALVI_IDENTITY.fullName}
+            <p className="mt-1 max-w-xl break-words text-sm leading-relaxed text-blue-100">
+              Always here to help.
             </p>
           </div>
         </div>
@@ -1328,17 +1338,17 @@ const MalviAccountWorkspace: React.FC<{ ownerId: string | null }> = ({ ownerId }
             )}
 
             {failedMessage && (
-              <div role="alert" className="rounded-xl border border-amber-200/30 bg-amber-100/5 p-3 text-sm text-amber-100">
+              <div role="alert" className="rounded-xl border border-blue-300 bg-white p-3 text-sm text-[#0a1f5c] shadow-sm">
                 <p>Malvi couldn’t answer this message. Your message is still available to retry.</p>
                 {failedMessage.diagnostic && (
-                  <div className="mt-2 break-words text-xs" aria-label="Malvi support details">
+                  <div className="mt-2 break-words text-sm" aria-label="Malvi support details">
                     <p>{failedMessage.diagnostic.message}</p>
                     <p>Support code: {failedMessage.diagnostic.code}</p>
                     {failedMessage.diagnostic.reference && <p>Reference: {failedMessage.diagnostic.reference}</p>}
                   </div>
                 )}
                 <button type="button" disabled={isProcessing}
-                  className="mt-2 min-h-10 rounded-lg border border-amber-200/40 px-3 font-medium disabled:opacity-50"
+                  className="mt-2 min-h-11 rounded-lg border border-blue-600 px-3 font-semibold text-[#0a3fc0] disabled:opacity-50"
                   onClick={() => {
                     if (!isCurrentOwner()) return;
                     setMessages(previous=>previous.filter(message=>message.id!==failedMessage.id));
