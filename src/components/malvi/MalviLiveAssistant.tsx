@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { AlertCircle, ArrowUpRight, Video } from 'lucide-react';
+import { ArrowUpRight, Video } from 'lucide-react';
 import { useNanivio } from '../../context/NanivioContext';
-import { assistantRequest, deliverMalviAudio, parseMalviReferenceCitations, type MalviReferenceCitation, type LiveAvatarReadiness } from '../../lib/malviLiveClient';
+import { assistantRequest, deliverMalviAudio, malviLiveAvailability, parseMalviReferenceCitations, type MalviReferenceCitation, type LiveAvatarReadiness } from '../../lib/malviLiveClient';
 import { startLocalMalviWakeWord, installLocalMalviWakeWordPack, LocalWakeWordError } from '../../lib/localMalviWakeWord';
 import { getMalviLanguage, MALVI_LANGUAGES, malviLanguageCoverage } from '../../lib/malviLanguages';
 import { malviPublicCopy } from '../../lib/malviPublicCopy';
@@ -35,6 +35,8 @@ interface LiveControls {
   voiceSaving: boolean;
   voiceFeedback: string;
   readiness: LiveAvatarReadiness | null;
+  checkingReadiness: boolean;
+  readinessError: string;
   notice: string;
   phase: Phase;
   wakeArmed: boolean;
@@ -53,13 +55,16 @@ interface LiveControls {
 const LiveContext = createContext<LiveControls | null>(null);
 
 export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { currentUser, appLanguage, setPendingBillingAction, setActiveTab } = useNanivio();
+  const { currentUser, appLanguage, activeTab, setPendingBillingAction, setActiveTab } = useNanivio();
   const [spokenLanguage, setSpokenLanguage] = useState<string | null>(null);
   const preferredLanguage = spokenLanguage || appLanguage || currentUser?.appLanguage || currentUser?.myLanguage || 'en';
   useEffect(() => { setSpokenLanguage(null); }, [appLanguage, currentUser?.id]);
   const languageRef = useRef(preferredLanguage);
   languageRef.current = preferredLanguage;
   const [rawReadiness, setReadiness] = useState<LiveAvatarReadiness | null>(null);
+  const [checkingReadiness, setCheckingReadiness] = useState(true);
+  const [readinessError, setReadinessError] = useState('');
+  const readinessRequest = useRef(0);
   const [sessionVoice, setSessionVoice] = useState<'elevenlabs' | 'gemini' | null>(null);
   const voiceProvider = sessionVoice || rawReadiness?.speech?.provider || 'elevenlabs';
   const readiness = rawReadiness;
@@ -282,8 +287,25 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
     }
   }, [fail]);
   const refresh = useCallback(async () => {
-    try { setReadiness(await assistantRequest('/status')); setNotice(''); }
-    catch (err) { setNotice(err instanceof Error ? err.message : 'Live avatar readiness is unavailable.'); }
+    const id = ++readinessRequest.current;
+    const isCurrent = () => mounted.current && id === readinessRequest.current;
+    setCheckingReadiness(true);
+    setReadinessError('');
+    try {
+      const status: LiveAvatarReadiness = await assistantRequest('/status');
+      if (typeof status.configured !== 'boolean' || typeof status.enabled !== 'boolean'
+        || (status.speech && !Array.isArray(status.speech.supportedLanguages))) {
+        throw new Error('Malvi Live returned an incomplete setup check.');
+      }
+      if (isCurrent()) setReadiness(status);
+    } catch (err) {
+      if (!isCurrent()) return;
+      setReadiness(null);
+      setReadinessError(err instanceof Error && err.name !== 'TimeoutError' && !(err instanceof TypeError)
+        ? err.message : 'The setup check could not reach the Malvi Live backend.');
+    } finally {
+      if (isCurrent()) setCheckingReadiness(false);
+    }
   }, []);
   useEffect(() => {
     const isCurrent = (payload: any) => Boolean(payload?.sessionId && payload.sessionId === sessionId.current);
@@ -524,15 +546,22 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
       void startMicrophone();
     }
   }, [phase, brainReady, startMicrophone]);
-  useEffect(() => { void refresh(); }, [refresh, currentUser?.id]);
   useEffect(() => {
     mounted.current = true;
+    setReadiness(null);
     return () => {
-      mounted.current = false; generation.current++; busy.current = false;
+      mounted.current = false; readinessRequest.current++; generation.current++; busy.current = false;
       wakeController.current?.abort(); wakeController.current = null;
       stopWake.current?.(); stopWake.current = null; void cleanup();
     };
   }, [cleanup, currentUser?.id]);
+  useEffect(() => {
+    if (activeTab && activeTab !== 'malvi') return;
+    void refresh();
+    const recheckWhenOnline = () => { if (!busy.current && !sessionId.current) void refresh(); };
+    window.addEventListener('online', recheckWhenOnline);
+    return () => window.removeEventListener('online', recheckWhenOnline);
+  }, [activeTab, refresh, currentUser?.id]);
 
   const start = useCallback(async (activation: 'manual' | 'wake-word') => {
     if (busy.current || sdk.current || sessionId.current) return;
@@ -825,7 +854,7 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
     }).catch(err => fail(err instanceof Error ? err.message : 'The session has ended.'));
   };
   return (
-    <LiveContext.Provider value={{ conversationLanguage: preferredLanguage, readiness, voiceProvider, voiceSaving, voiceFeedback, saveVoice: async provider => {
+    <LiveContext.Provider value={{ conversationLanguage: preferredLanguage, readiness, checkingReadiness, readinessError, voiceProvider, voiceSaving, voiceFeedback, saveVoice: async provider => {
       if (!readiness?.canManageVoice || phase !== 'idle' || voiceSaving) return;
       disarmWake(); setVoiceSaving(true); setVoiceFeedback('');
       try {
@@ -918,9 +947,10 @@ export const MalviLiveControls: React.FC = () => {
   const [diagnostic, setDiagnostic] = useState('');
   const [checking, setChecking] = useState(false);
   if (!live) return null;
-  const { readiness, phase, notice, wakeArmed, wakeChecking } = live;
-  const languageSupported = !readiness?.speech || readiness.speech.supportedLanguages.includes(appLanguage || 'en');
-  const ready = Boolean(readiness?.configured && readiness?.enabled && languageSupported);
+  const { readiness, checkingReadiness, readinessError, phase, notice, wakeArmed, wakeChecking } = live;
+  const { canStartAvatar, canStartVoice, languageSupported, alternateLanguages } =
+    malviLiveAvailability(readiness, checkingReadiness, live.conversationLanguage || 'en');
+  const controlsBusy = phase !== 'idle' || live.voiceSaving;
   return (
     <section aria-label="Malvi live conversation" className="mb-6 rounded-3xl border border-[var(--nv-border)] bg-[var(--nv-surface)] p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -946,15 +976,35 @@ export const MalviLiveControls: React.FC = () => {
           : 'Uses the approved Malvi voice and ElevenLabs credits, with provider-timed captions. No automatic switch to another voice.'}</p>
       </div>}
       <div className="mt-5 flex flex-wrap gap-3">
-        <button type="button" disabled={!readiness?.voiceAvailable || !languageSupported || phase !== 'idle' || live.voiceSaving} onClick={() => void live.startVoice()} className="rounded-xl border border-[var(--nv-gold)] px-4 py-3 text-sm font-semibold text-[var(--nv-gold)] disabled:opacity-45">
+        <button type="button" disabled={!canStartVoice || controlsBusy} aria-describedby="malvi-live-readiness" onClick={() => void live.startVoice()} className="min-h-11 rounded-xl border border-[var(--nv-gold)] px-4 py-3 text-sm font-semibold text-[var(--nv-gold)] disabled:opacity-45">
           Start voice &amp; microphone · no avatar
         </button>
         {readiness?.canRunSetupTests && <button type="button" disabled={!readiness.voiceTestAvailable || readiness.speech?.configured === false || !languageSupported || phase !== 'idle'} onClick={() => void live.startVoiceTest()} className="rounded-xl border border-[var(--nv-gold)] px-4 py-3 text-sm font-semibold text-[var(--nv-gold)] disabled:opacity-45">
           Test voice only · admin
         </button>}
-        <button type="button" onClick={() => void live.start('manual')} disabled={!ready || phase !== 'idle' || live.voiceSaving} style={{ backgroundColor: 'var(--nv-gold)', color: 'var(--nv-bg)' }} className="inline-flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45">
+        <button type="button" onClick={() => void live.start('manual')} disabled={!canStartAvatar || controlsBusy} aria-describedby="malvi-live-readiness" style={{ backgroundColor: 'var(--nv-gold)', color: 'var(--nv-bg)' }} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45">
           <Video className="h-4 w-4" /> Start live avatar &amp; microphone <ArrowUpRight className="h-4 w-4" />
         </button>
+      </div>
+      <div id="malvi-live-readiness" className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--nv-text,#0a1f5c)]">
+        <span role="status">
+          {checkingReadiness ? 'Checking Malvi Live setup…'
+            : readinessError ? `${malviPublicCopy(readinessError)} You can recheck setup or try starting a conversation.`
+            : !readiness?.enabled ? 'Malvi Live must be enabled in administrator settings.'
+            : !languageSupported ? 'Your selected language is not listed for Malvi’s selected voice. Choose a supported language; Malvi will not substitute English or another voice.'
+            : !readiness.configured && !readiness.voiceAvailable ? 'Live avatar and voice need administrator setup.'
+            : !readiness.configured ? 'Live avatar needs administrator setup. Voice without avatar is available.'
+            : 'Malvi Live setup is ready. Plan and allowance are checked when you start.'}
+        </span>
+        {(checkingReadiness || readinessError || !readiness?.configured || !readiness.enabled || !languageSupported) && (
+          <button type="button" onClick={() => void live.refresh()} disabled={checkingReadiness || controlsBusy}
+            className="min-h-11 rounded-xl border border-current px-3 font-semibold underline underline-offset-4 disabled:opacity-55">
+            {checkingReadiness ? 'Checking setup…' : 'Recheck live setup'}
+          </button>
+        )}
+        {readiness?.canRunSetupTests && readiness.missing?.length > 0 && (
+          <p className="w-full break-words">Missing server configuration: {readiness.missing.join(', ')}.</p>
+        )}
       </div>
       <MalviWakeControls
         armed={wakeArmed} checking={wakeChecking} installing={live.wakePackInstalling}
@@ -976,7 +1026,7 @@ export const MalviLiveControls: React.FC = () => {
       <label className="mt-4 block text-sm text-slate-200">
         App language · Malvi’s starting language
         <select aria-label="Malvi conversation language" value={appLanguage} onChange={event => setAppLanguage(event.target.value)} className="mt-2 block w-full max-w-full rounded-xl border border-slate-600 bg-slate-900 p-3 text-white">
-          {MALVI_LANGUAGES.map(language => <option key={language.code} value={language.code}>{language.name} · {language.nativeName}</option>)}
+          {MALVI_LANGUAGES.map(language => <option key={language.code} value={language.code}>{language.name} · {language.nativeName}{alternateLanguages.length > 0 && !alternateLanguages.includes(language.code) ? ' — not available for live voice' : ''}</option>)}
         </select>
       </label>
       <p className="mt-2 text-xs text-slate-400">Currently speaking {MALVI_LANGUAGES.find(item => item.code === live.conversationLanguage)?.name || 'your selected language'}. Ask “Malvi, speak French” or “Interpret between English and French.”</p>
@@ -986,13 +1036,6 @@ export const MalviLiveControls: React.FC = () => {
           : 'Choose a valid app language before starting Malvi.'}
       </p>
       <p id="malvi-wake-help" className="mt-3 text-xs leading-relaxed text-slate-400">Enable listening, then say “Hey Malvi” while this page is open. If your browser doesn’t support it, tap Start live avatar.</p>
-      {readiness && !ready && <div role="status" className="mt-4 rounded-xl border border-amber-300/20 bg-amber-950/20 p-3 text-sm leading-relaxed text-amber-100">
-        <AlertCircle className="mr-2 inline h-4 w-4" />
-        {!readiness.enabled ? 'Malvi must be enabled in administrator settings. ' : ''}
-        {!readiness.configured ? 'Malvi’s live connection needs administrator setup. ' : ''}
-        {!languageSupported ? 'Your selected language is not listed for Malvi’s selected voice. Choose a supported language; Malvi will not substitute English or another voice.' : ''}
-        <button type="button" onClick={() => void live.refresh()} className="ml-2 underline underline-offset-4">Recheck setup</button>
-      </div>}
       {notice && <p role="status" className="mt-3 text-sm text-amber-200">{malviPublicCopy(notice)}</p>}
     </section>
   );

@@ -3,9 +3,15 @@ import { DEFAULT_MALVI_VOICE_PROVIDER, parseMalviVoiceProvider, type MalviVoiceP
 
 /** Shared admin policy, not a browser preference. Existing sessions keep their saved provider. */
 export async function getManagedMalviVoice(store = getAssistantStore, env: NodeJS.ProcessEnv = process.env): Promise<MalviVoiceProvider> {
-  const saved = env.REDIS_URL
-    ? await (await store()).getVoiceProvider()
-    : null;
+  let saved: string | null = null;
+  if (env.REDIS_URL) {
+    try { saved = await (await store()).getVoiceProvider(); }
+    catch {
+      // Never substitute a different voice or start an unmetered session when
+      // the shared policy store cannot be reached.
+      throw new AssistantError(503, 'REDIS_UNAVAILABLE', 'Malvi Live could not verify its shared voice settings. Check the server’s Redis connection. No session was started.');
+    }
+  }
   try {
     return parseMalviVoiceProvider(saved ?? env.MALVI_VOICE_PROVIDER ?? DEFAULT_MALVI_VOICE_PROVIDER);
   } catch {
