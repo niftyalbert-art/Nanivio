@@ -14,7 +14,7 @@ import { MALVI_AUDIO_QUEUE_MS, MALVI_AUDIO_QUEUE_PACKETS, MalviCaptionPlayer, es
 import { MalviAvatarPlayout } from '../../lib/malviAvatarPlayout';
 import { MalviAvatarVideoGate } from '../../lib/malviAvatarVideoGate';
 import { MalviAvatarStartup, MALVI_AVATAR_CONNECTION_TIMEOUT_MS, MALVI_AVATAR_FRAME_TIMEOUT_MS, type MalviAvatarConnectionStage } from '../../lib/malviAvatarStartup';
-import { sendMalviBrainStart } from '../../lib/malviBrainStart';
+import { MalviBrainStartGate, sendMalviBrainStart } from '../../lib/malviBrainStart';
 import MalviWakeControls from './MalviWakeControls';
 import { NanivioMicEngine } from '../../lib/nanivioMic/NanivioMicEngine';
 import { BrowserMicCapture, browserMicStreamId } from '../../lib/nanivioMic/BrowserMicCapture';
@@ -38,6 +38,7 @@ interface LiveControls {
   checkingReadiness: boolean;
   readinessError: string;
   notice: string;
+  lastStartError: string | null;
   phase: Phase;
   wakeArmed: boolean;
   wakeChecking: boolean;
@@ -73,6 +74,7 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
   const [phase, setPhase] = useState<Phase>('idle');
   const [notice, setNotice] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [lastStartError, setLastStartError] = useState<string | null>(null);
   const [caption, setCaption] = useState('');
   const [secondsRemaining, setSecondsRemaining] = useState(60);
   const [allowanceSecondsRemaining, setAllowanceSecondsRemaining] = useState<number | null>(null);
@@ -133,6 +135,7 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
   const sdk = useRef<MalviAvatarRenderer | null>(null);
   const stopAvatarPresence = useRef<(() => void) | null>(null);
   const sessionId = useRef<string | null>(null);
+  const brainStartGate = useRef(new MalviBrainStartGate());
   const micEngine = useRef<NanivioMicEngine | null>(null);
   const microphoneCapture = useRef<BrowserMicCapture | null>(null);
   const stopWake = useRef<(() => void) | null>(null);
@@ -160,6 +163,7 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
 
   const cleanup = useCallback(async () => {
     const live = sdk.current, id = sessionId.current;
+    brainStartGate.current.reset();
     stopAvatarPresence.current?.(); stopAvatarPresence.current=null;
     allowanceClock.current.reset(); setAllowanceSecondsRemaining(null); setAllowanceUnavailable(false);
     microphoneWanted.current = false;
@@ -200,8 +204,13 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
   }, [cleanup, disarmWake]);
   const fail = useCallback((message: string) => {
     generation.current++; busy.current = false; void cleanup();
-    if (mounted.current) { setError(message); setPhase('error'); }
+    if (mounted.current) { setError(message); setLastStartError(message); setPhase('error'); }
   }, [cleanup]);
+  const sendBrainStart = useCallback((type: string, payload: { sessionId: string; language: string }) => {
+    const sent = realtimeClient.send(type, payload) === true;
+    if (sent) brainStartGate.current.sent(payload.sessionId);
+    return sent;
+  }, []);
   const stopOutput = useCallback((waitForAcknowledgement = false) => {
     if (interruptAckTimer.current) clearTimeout(interruptAckTimer.current);
     interruptAckTimer.current = null;
@@ -452,7 +461,9 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
       if (isCurrent(payload)) fail(typeof payload.message === 'string' ? payload.message : 'The selected language could not be applied. Start a new conversation.');
     });
     const offConnectionLost = realtimeClient.on('connection:lost', () => {
-      if (sessionId.current) fail('The conversation connection was interrupted. Your microphone has stopped. Tap below to start a new conversation; a new session uses your allowance.');
+      // The existing start loop waits for authenticated reconnect before
+      // sending anything. Do not tear down the reserved session before then.
+      if (brainStartGate.current.shouldStop(sessionId.current)) fail('The conversation connection was interrupted. Your microphone has stopped. Tap below to start a new conversation. Support code: REALTIME_DISCONNECTED.');
     });
     return () => { offConnectionLost(); offReady(); offAudio(); offTurnEnd(); offCaption(); offActivity(); offSources(); offMemory(); offError(); offLanguage(); offLanguageError(); offInterrupted(); };
   }, [stopOutput, fail]);
@@ -549,6 +560,7 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
   useEffect(() => {
     mounted.current = true;
     setReadiness(null);
+    setLastStartError(null);
     return () => {
       mounted.current = false; readinessRequest.current++; generation.current++; busy.current = false;
       wakeController.current?.abort(); wakeController.current = null;
@@ -568,18 +580,19 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
     voiceMode.current = false; setVoiceOnly(false);
     busy.current = true;
     const run = ++generation.current;
-    playbackGuard.current.cancel();
-    microphoneWanted.current = true;
-    const capture = microphoneCapture.current = new BrowserMicCapture();
-    void capture.prepare().catch(() => {}); // Report any failure through the normal microphone state.
-    // Overlap code download with the owned-session request; never start a second provider session.
-    void prepareMalviAvatarRenderer(readiness?.renderer).catch(() => {});
-    setInterrupted(false);
-    disarmWake(); setError(null); setCaption('Connecting your live avatar and selected brain provider.');
+    setError(null); setLastStartError(null); setCaption('Connecting your live avatar and selected brain provider.');
     setBrainReady(false); setMicrophoneError(''); setMicrophoneOn(false);
     setReferenceStatus('idle'); setReferences([]); setUnavailableSources([]); setSearchSuggestions(''); setMemoryFeedback(''); setLiveAssets(null);
     setSecondsRemaining(60); setAudioBlocked(false); setPhase('connecting');
+    let stage = 'STARTUP_BROWSER';
     try {
+      disarmWake(); setInterrupted(false);
+      playbackGuard.current.cancel();
+      microphoneWanted.current = true;
+      const capture = microphoneCapture.current = new BrowserMicCapture();
+      void capture.prepare().catch(() => {}); // No microphone access until the conversation is connected.
+      // Overlap code download with the owned-session request; never start a second provider session.
+      void prepareMalviAvatarRenderer(readiness?.renderer).catch(() => {});
       realtimeClient.connect();
       videoGate.current = new MalviAvatarVideoGate(() => videoRef.current, fail);
       const observer = new MalviAvatarPlayout(
@@ -595,7 +608,9 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
           setMicrophoneError(error instanceof Error ? error.message : 'Live subtitle playback monitoring is unavailable.');
       });
       // No token exchange, SDK download, WebRTC, or provider audio before activation.
+      stage = 'STARTUP_LANGUAGE';
       const language = getMalviLanguage(languageRef.current);
+      stage = 'STARTUP_SESSION_REQUEST';
       const sessionRequest = assistantRequest('/session', { activation, language: language.code }).then(async info => {
         if (run !== generation.current || !mounted.current) {
           await assistantRequest(`/session/${info.id}/end`, {}, true).catch(() => {});
@@ -604,7 +619,7 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
         sessionId.current = info.id; deadline.current = info.idleDeadline; sessionClock.current.update(info);
         // Begin the brain as soon as the owned session exists, not after the
         // much larger renderer bundle has downloaded.
-        void sendMalviBrainStart((type, payload) => realtimeClient.send(type, payload),
+        void sendMalviBrainStart(sendBrainStart,
           { sessionId: info.id, language: language.code },
           () => run === generation.current && mounted.current && sessionId.current === info.id,
         ).catch(error => {
@@ -614,6 +629,7 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
       });
       const info = await sessionRequest;
       if (run !== generation.current || !mounted.current) return;
+      stage = 'STARTUP_RENDERER';
       const live = await createMalviAvatarRenderer(info);
       if (run !== generation.current || !mounted.current) { await live.stop(); return; }
       const connectionStage = (): MalviAvatarConnectionStage => !live.sessionId
@@ -643,11 +659,12 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
       });
       live.on('closed', () => {
         if (run === generation.current) {
-          fail('The live avatar connection ended. Your microphone has stopped. Tap below to start a new conversation; a new session uses your allowance.');
+          fail('The live avatar connection ended. Your microphone has stopped. Tap below to start a new conversation. Support code: AVATAR_CONNECTION_CLOSED.');
         }
       });
       // Brain startup is already in progress. The bounded early speech queue
       // still waits for actual renderer playback; no microphone is opened here.
+      stage = connectionStage();
       const starting = live.start().then(async () => {
         if (run !== generation.current) await live.stop();
       });
@@ -674,9 +691,12 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
       avatarStartup.current?.started();
       busy.current = false;
     } catch (err) {
-      if (run === generation.current) fail(err instanceof Error ? err.message : 'Unable to connect the live avatar.');
+      if (run === generation.current) {
+        const message = err instanceof Error && err.message ? err.message : 'Unable to connect the live avatar.';
+        fail(message.includes('Support code:') ? message : `${message} Support code: ${stage}.`);
+      }
     }
-  }, [attachVideo, close, disarmWake, fail, readiness?.renderer]);
+  }, [attachVideo, disarmWake, fail, readiness?.renderer, sendBrainStart]);
 
   const startVoiceTest = useCallback(async (customer = false) => {
     if (busy.current || sessionId.current || sdk.current) return;
@@ -688,7 +708,7 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
     void capture.prepare().catch(() => {});
     setInterrupted(false);
     voiceMode.current = true; setVoiceOnly(true);
-    disarmWake(); setError(null); setBrainReady(false); setActiveLanguage(null);
+    disarmWake(); setError(null); setLastStartError(null); setBrainReady(false); setActiveLanguage(null);
     setMicrophoneError(''); setMicrophoneOn(false); setAudioBlocked(false);
     setReferences([]); setReferenceStatus('idle'); setUnavailableSources([]); setSearchSuggestions(''); setMemoryFeedback(''); setLiveAssets(null);
     setSecondsRemaining(60); setPhase('connecting');
@@ -706,14 +726,14 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
         return;
       }
       sessionId.current = info.id; deadline.current = info.idleDeadline; sessionClock.current.update(info);
-      if (!await sendMalviBrainStart((type, payload) => realtimeClient.send(type, payload),
+      if (!await sendMalviBrainStart(sendBrainStart,
         { sessionId: info.id, language: language.code },
         () => run === generation.current && mounted.current && sessionId.current === info.id)) return;
       busy.current = false;
     } catch (error) {
       if (run === generation.current) fail(error instanceof Error ? error.message : 'The voice conversation could not start.');
     }
-  }, [disarmWake, fail]);
+  }, [disarmWake, fail, sendBrainStart]);
 
   useEffect(() => {
     if (phase !== 'connecting' || !voiceOnly) return;
@@ -865,7 +885,7 @@ export const MalviLiveAssistantProvider: React.FC<{ children: React.ReactNode }>
       } catch (error) {
         setVoiceFeedback(error instanceof Error ? error.message : 'Could not save Malvi’s voice setting.');
       } finally { setVoiceSaving(false); }
-    }, notice, phase, wakeArmed, wakeChecking, wakeFeedback, wakePackRequired, wakePackInstalling, installWakePack, start, startVoiceTest, startVoice: () => startVoiceTest(true), armWake, disarmWake, refresh }}>
+    }, notice, lastStartError, phase, wakeArmed, wakeChecking, wakeFeedback, wakePackRequired, wakePackInstalling, installWakePack, start, startVoiceTest, startVoice: () => startVoiceTest(true), armWake, disarmWake, refresh }}>
       {children}
       {phase !== 'idle' && <MalviLiveOverlay
         activeSessionId={sessionId.current}
@@ -986,6 +1006,12 @@ export const MalviLiveControls: React.FC = () => {
           <Video className="h-4 w-4" /> Start live avatar &amp; microphone <ArrowUpRight className="h-4 w-4" />
         </button>
       </div>
+      {phase === 'idle' && live.lastStartError && (
+        <div role="alert" className="mt-3 rounded-xl border border-amber-500/60 bg-amber-50 p-3 text-sm text-amber-950">
+          <p className="font-semibold">The last Malvi Live session stopped</p>
+          <p className="mt-1 break-words">{malviPublicCopy(live.lastStartError)}</p>
+        </div>
+      )}
       <div id="malvi-live-readiness" className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--nv-text,#0a1f5c)]">
         <span role="status">
           {checkingReadiness ? 'Checking Malvi Live setup…'

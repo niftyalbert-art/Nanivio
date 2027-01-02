@@ -388,6 +388,14 @@ export const MalviLiveOverlay: React.FC<MalviLiveOverlayProps> = ({
                 <MalviAuraFace state={phase === 'error' ? 'error' : 'thinking'} label={phase === 'connecting' ? 'Malvi is connecting' : 'Malvi'} />
               </div>
             )}
+            {!voiceOnly && phase === 'error' && !showSubscriptionOverlay && (
+              <section aria-label="Malvi Live connection issue" role="alert"
+                className="absolute inset-x-3 top-[max(1rem,env(safe-area-inset-top))] z-20 mx-auto max-w-lg rounded-2xl border border-white/25 bg-[#10201f] p-4 text-sm leading-relaxed text-white shadow-lg sm:inset-x-5">
+                <p className="font-semibold">Malvi Live couldn’t connect</p>
+                <p className="mt-1 break-words">{malviPublicCopy(error || 'Close this window and try again.')}</p>
+                {onRetry && <button type="button" onClick={onRetry} className="mt-2 min-h-11 rounded-xl border border-white/35 px-4 font-semibold">Start a new conversation</button>}
+              </section>
+            )}
             {showVideoAllowanceOverlay && (
               <div className="malvi-live-stage-overlay" data-testid="malvi-stage-reminder" dir={usageCopy.direction}>
                 <MalviAllowanceNotice
@@ -597,7 +605,7 @@ export const MalviLiveOverlay: React.FC<MalviLiveOverlayProps> = ({
             </details>
           )}
           </div>
-          {(phase === 'connecting' || (phase === 'error' && !showSubscriptionOverlay) || microphoneError || microphoneNotice) && (
+          {(phase === 'connecting' || (phase === 'error' && voiceOnly) || microphoneError || microphoneNotice) && (
             <div
               role="region"
               aria-label="Session status and feedback"
@@ -615,7 +623,7 @@ export const MalviLiveOverlay: React.FC<MalviLiveOverlayProps> = ({
                   </span>
                 </div>
               )}
-              {phase === 'error' && !showSubscriptionOverlay && (
+              {phase === 'error' && voiceOnly && (
                 <div role="alert" className="text-[#f0ded0]">
                   <p dir={onSubscribe ? usageCopy.direction : undefined} className="flex items-center justify-center gap-2 font-medium">
                     <AlertCircle size={15} className="shrink-0 text-[#e6c4a9]" />
