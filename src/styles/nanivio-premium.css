@@ -1,15 +1,21 @@
 /* Signed-in workspace only. Never set tokens on body, auth, welcome, or the signature effect. */
 .nanivio-app[data-nv-premium] {
-  --premium-ink: #10264b;
-  --premium-muted: #485d7c;
-  --premium-bg: #f2f6fd;
+  /* Match the welcome screen: ink, paper, cobalt and its primary CTA gradient. */
+  --premium-ink: #0a1f5c;
+  --premium-muted: #34487c;
+  --premium-bg: #f1f6ff;
   --premium-surface: #fff;
-  --premium-soft: #e8f1ff;
-  --premium-line: #d2e0f3;
-  --premium-blue: #164fbd;
-  --premium-action: #1753c9;
-  --premium-ring: #2869df;
-  --premium-shadow: 0 10px 28px rgb(25 60 120 / 8%);
+  --premium-soft: #e7f0ff;
+  --premium-line: #b8cffa;
+  --premium-blue: #1248c9;
+  --premium-action: #0a3fc0;
+  --premium-ring: #0d55e6;
+  --premium-spark: #5fd0ff;
+  --premium-deep: #06267a;
+  --premium-electric: #0d55e6;
+  --premium-gradient: linear-gradient(110deg,var(--premium-electric),var(--premium-action));
+  --premium-paper: linear-gradient(145deg,#fff 65%,#edf4ff);
+  --premium-shadow: 0 1px 0 #fff inset, 0 10px 28px rgb(13 70 200 / 12%);
   --premium-radius: 22px;
   --premium-ease: 180ms cubic-bezier(.22,.61,.36,1);
   --nv-ref-ink: var(--premium-ink);
@@ -19,6 +25,11 @@
   --nv-ref-violet: var(--premium-blue);
   --nv-ref-line: var(--premium-line);
   --nv-ref-surface: var(--premium-surface);
+  --nv-ref-edge: var(--premium-line);
+  --aurora-card: var(--premium-paper);
+  --aurora-pastel: var(--premium-gradient);
+  --neo-gradient: var(--premium-gradient);
+  --neo-edge: var(--premium-line);
   --nv-text: var(--premium-ink);
   --nv-muted: var(--premium-muted);
   --nv-border: var(--premium-line);
@@ -26,21 +37,9 @@
   background: var(--premium-bg) !important;
   color-scheme: light;
 }
-.nanivio-app[data-nv-premium="midnight"] {
-  --premium-ink: #eef5ff;
-  --premium-muted: #b0c4e3;
-  --premium-bg: #08162d;
-  --premium-surface: #10223f;
-  --premium-soft: #182f56;
-  --premium-line: #324d74;
-  --premium-blue: #a7c8ff;
-  --premium-action: #205ac5;
-  --premium-ring: #a9caff;
-  --premium-shadow: 0 10px 30px rgb(0 6 22 / 30%);
-  color-scheme: dark;
-}
-.nanivio-app[data-nv-premium] > .nanivio-main {
-  background: var(--premium-bg) !important;
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium],
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] > .nanivio-main {
+  background: radial-gradient(ellipse 70% 22rem at 100% 0%,#dceaff,transparent),var(--premium-bg) !important;
   color: var(--premium-ink) !important;
 }
 [data-nv-premium] :is(button, a, input, select, textarea, summary):focus-visible {
@@ -129,7 +128,7 @@ html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] #nanivio-bo
     overflow-y: auto;
     padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
     background: var(--premium-surface);
-    border-inline-end: 1px solid var(--premium-line);
+    border-inline-end: 2px solid var(--premium-blue);
   }
   [data-nv-premium] .nv-rail-brand { text-align: start; min-height: 54px; padding-inline: .55rem; }
   [data-nv-premium] .nv-rail-label { padding-inline: .75rem; margin-bottom: .4rem; font-size: .875rem; font-weight: 650; color: var(--premium-muted); }
@@ -141,28 +140,15 @@ html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] #nanivio-bo
 }
 
 /* Signed-in Home: a photographic feature, utility shortcuts and product tiles. */
-html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] > main[data-nanivio-page="home"] {
-  background: #f5f3ee !important;
-  color: var(--premium-ink) !important;
-}
-html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium="midnight"] > main[data-nanivio-page="home"] { background: #081327 !important; }
 [data-nv-premium] .nv-studio {
   --studio-serif: Georgia, 'Times New Roman', serif;
-  --studio-paper: #fffdfa;
-  --studio-paper-shade: #f1ece3;
-  --studio-frame: #b9aa93;
-  --studio-inlay: #ded3c1;
-  --studio-rule: #d7cbbc;
-  --studio-card-shadow: 0 2px 3px rgb(63 46 22 / 7%),0 12px 24px rgb(63 46 22 / 8%);
+  --studio-paper: var(--premium-surface);
+  --studio-paper-shade: var(--premium-soft);
+  --studio-frame: var(--premium-blue);
+  --studio-inlay: var(--premium-line);
+  --studio-rule: var(--premium-line);
+  --studio-card-shadow: var(--premium-shadow);
   color: var(--premium-ink);
-}
-[data-nv-premium="midnight"] .nv-studio {
-  --studio-paper: #162841;
-  --studio-paper-shade: #0c1c33;
-  --studio-frame: #78869a;
-  --studio-inlay: #435772;
-  --studio-rule: #435772;
-  --studio-card-shadow: 0 2px 4px rgb(0 3 15 / 34%),0 12px 24px rgb(0 3 15 / 21%);
 }
 html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] .nv-studio-heading {
   background: transparent !important;
@@ -197,14 +183,14 @@ html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] .nv-studio 
   border-radius: calc(var(--studio-radius) - 5px);
 }
 html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] .nv-studio-feature {
-  --studio-inlay: #b5c2db80;
+  --studio-inlay: #a4ceff;
   --studio-radius: 19px;
   min-height: clamp(295px,32vw,426px);
-  border: 1px solid #6986ab;
-  background: radial-gradient(ellipse at 82% 45%,#215aa1 0%,transparent 64%),
-              linear-gradient(145deg,transparent 49%,#165995 70%,transparent 77%),#050d22 !important;
+  border: 1px solid var(--premium-blue);
+  background: repeating-radial-gradient(ellipse at 77% 47%,transparent 0 37px,#8dc4ff55 38px 39px,transparent 40px 53px),
+              radial-gradient(ellipse at 78% 45%,#187dfa,transparent 60%),var(--premium-gradient) !important;
   color: #fff !important;
-  box-shadow: 0 15px 32px rgb(10 32 71 / 17%);
+  box-shadow: 0 18px 38px rgb(10 63 192 / 27%);
 }
 [data-nv-premium] .nv-studio-sphere {
   position: absolute;
@@ -235,10 +221,10 @@ html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] .nv-studio-
   z-index: -1;
   inset: 0;
   content: '';
-  background: linear-gradient(90deg,#050d22 0%,rgb(5 13 34 / 85%) 29%,rgb(5 13 34 / 30%) 58%,transparent 85%),
-              linear-gradient(0deg,rgb(5 13 34 / 82%),transparent 52%);
+  background: linear-gradient(90deg,var(--premium-deep) 0%,#06267ae8 29%,#06267a4d 58%,transparent 85%),
+              linear-gradient(0deg,#06267a8c,transparent 52%);
 }
-[data-nv-premium] .nv-studio-feature :is(.nv-studio-kicker,.nv-studio-feature-summary) { color: #e2edff !important; }
+[data-nv-premium] .nv-studio-feature :is(.nv-studio-kicker,.nv-studio-feature-summary) { color: #fff !important; }
 [data-nv-premium] .nv-studio-feature h2 {
   color: #fff !important;
   font-size: clamp(2.1rem,4.15vw,4.4rem);
@@ -248,7 +234,7 @@ html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] .nv-studio-
   overflow-wrap: anywhere;
 }
 [data-nv-premium] .nv-studio-feature-summary { font-size: clamp(.875rem,1.4vw,1rem); line-height: 1.45; }
-[data-nv-premium] .nv-studio-cta { background: #e0efff !important; color: #081c40 !important; box-shadow: 0 3px 0 #8bb1e2; }
+[data-nv-premium] .nv-studio-cta { background: #fff !important; color: var(--premium-ink) !important; box-shadow: 0 3px 0 #5fd0ff; }
 [data-nv-premium] .nv-studio-cta:hover { background: #fff !important; }
 [data-nv-premium] .nv-studio-feature :is(.nv-studio-cta,.nv-studio-motion-control):focus-visible { outline-color: #b7d9ff !important; }
 [data-nv-premium] .nv-studio-card {
@@ -269,23 +255,14 @@ html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] .nv-studio-
   box-shadow: var(--studio-card-shadow);
 }
 [data-nv-premium] .nv-studio-tool[data-tone="mint"] {
-  --studio-paper: #f8fbf6; --studio-tool-surface: #e3ebe1; --studio-frame: #93a794;
-  --studio-inlay: #bfccbd; --studio-tool-ink: #173b33; --studio-tool-key: #dfeae0;
+  --studio-tool-surface: var(--premium-soft); --studio-tool-ink: var(--premium-ink); --studio-tool-key: var(--premium-blue);
 }
 [data-nv-premium] .nv-studio-tool[data-tone="violet"] {
-  --studio-paper: #fcf9fc; --studio-tool-surface: #ece4ee; --studio-frame: #a698aa;
-  --studio-inlay: #d5c8d9; --studio-tool-ink: #372651; --studio-tool-key: #ede2ef;
+  --studio-paper: var(--premium-electric); --studio-tool-surface: var(--premium-action);
+  --studio-inlay: #9fcbff; --studio-tool-ink: #fff; --studio-tool-key: #fff;
 }
-[data-nv-premium="midnight"] .nv-studio-tool[data-tone="mint"] {
-  --studio-paper: #1a3838; --studio-tool-surface: #10292c; --studio-frame: #7b9e95;
-  --studio-inlay: #446963; --studio-tool-ink: #d5f6ed; --studio-tool-key: #21484b;
-}
-[data-nv-premium="midnight"] .nv-studio-tool[data-tone="violet"] {
-  --studio-paper: #382f47; --studio-tool-surface: #211930; --studio-frame: #9383a8;
-  --studio-inlay: #57486b; --studio-tool-ink: #efe7ff; --studio-tool-key: #41325d;
-}
-[data-nv-premium] .nv-studio-tool :is(.nv-studio-icon,strong,svg) { color: inherit; }
-[data-nv-premium] .nv-studio-tool .nv-studio-icon { background: var(--studio-tool-key); }
+[data-nv-premium] .nv-studio-tool .nv-studio-icon { background: var(--studio-tool-key); color: #fff; }
+[data-nv-premium] .nv-studio-tool[data-tone="violet"] .nv-studio-icon { color: var(--premium-action); }
 [data-nv-premium] .nv-studio-tool strong { font: 700 clamp(1.5rem,3vw,2rem)/1.1 var(--studio-serif); letter-spacing: -.025em; }
 [data-nv-premium] .nv-studio-tool > .nv-studio-tool-label { border-top: 1px solid var(--studio-inlay); padding-top: .65rem; }
 [data-nv-premium] .nv-studio-tool:hover { box-shadow: 0 6px 20px rgb(25 41 64 / 16%); }
@@ -296,8 +273,8 @@ html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] .nv-studio-
 @media (max-width: 40rem) {
   [data-nv-premium] .nv-studio-sphere { inset-inline-end: -7%; width: min(72%,310px); }
   [data-nv-premium] .nv-studio-feature::after {
-    background: linear-gradient(90deg,rgb(5 13 34 / 96%),rgb(5 13 34 / 58%) 66%,rgb(5 13 34 / 28%)),
-                linear-gradient(0deg,rgb(5 13 34 / 96%),transparent 75%);
+    background: linear-gradient(90deg,var(--premium-deep),#06267a94 66%,#06267a47),
+                linear-gradient(0deg,var(--premium-deep),transparent 75%);
   }
 }
 html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] .nv-glass-header :is(.nv-pill-nav,.nv-profile-chip,#btn-select-my-language) {
@@ -338,24 +315,14 @@ html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] > #nanivio-
   padding: .35rem 0 max(.35rem,env(safe-area-inset-bottom)) !important;
   background: var(--premium-surface) !important;
   box-shadow: 0 -4px 18px rgb(20 48 90 / 9%) !important;
-  --dock-glass-face: rgb(239 248 255 / 76%);
-  --dock-glass-tide: rgb(123 195 225 / 24%);
-  --dock-glass-line: #7e9eb5;
-  --dock-glass-active: #27728d;
-  --dock-glass-ink: #102f47;
-  --dock-glass-marker: #17637c;
+  --dock-glass-face: rgb(255 255 255 / 90%);
+  --dock-glass-tide: rgb(95 208 255 / 33%);
+  --dock-glass-line: #91b9ff;
+  --dock-glass-active: var(--premium-electric);
+  --dock-glass-ink: var(--premium-ink);
+  --dock-glass-marker: #fff;
   --dock-glass-shine: rgb(255 255 255 / 88%);
   --dock-glass-shadow: rgb(25 65 100 / 18%);
-}
-html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium="midnight"] > #nanivio-bottom-navigation.nv-atlas-dock {
-  --dock-glass-face: rgb(31 63 94 / 94%);
-  --dock-glass-tide: rgb(52 123 155 / 30%);
-  --dock-glass-line: #779eb8;
-  --dock-glass-active: #95def0;
-  --dock-glass-ink: #f1faff;
-  --dock-glass-marker: #bbf2ff;
-  --dock-glass-shine: rgb(194 241 255 / 61%);
-  --dock-glass-shadow: rgb(2 11 24 / 36%);
 }
 @supports (backdrop-filter: blur(12px)) {
   html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] > #nanivio-bottom-navigation.nv-atlas-dock {
@@ -396,8 +363,11 @@ html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] #nanivio-bo
   box-shadow: inset 0 1px 0 var(--dock-glass-shine),inset 0 -2px 5px var(--dock-glass-tide),0 2px 5px var(--dock-glass-shadow) !important;
 }
 html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] #nanivio-bottom-navigation .nv-atlas-dock-key[aria-current="page"] {
-  box-shadow: inset 0 0 0 1px var(--dock-glass-active),inset 0 2px 2px var(--dock-glass-shine) !important;
+  background: var(--premium-gradient) !important;
+  color: #fff !important;
+  box-shadow: inset 0 1px 1px #5fd0ff,0 3px 10px #0d55e644 !important;
 }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] #nanivio-bottom-navigation .nv-atlas-dock-key svg { color: inherit !important; }
 html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] #nanivio-bottom-navigation .nv-atlas-dock-key:active {
   border-color: var(--dock-glass-active) !important;
   box-shadow: inset 0 2px 6px var(--dock-glass-shadow),0 1px 2px var(--dock-glass-shadow) !important;
@@ -492,10 +462,11 @@ html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] .chat-incom
   border-radius: 6px 19px 19px 19px !important;
 }
 html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] .chat-outgoing-bubble {
-  background: var(--premium-soft) !important;
+  background: var(--premium-gradient) !important;
+  color: #fff !important;
   border-radius: 19px 6px 19px 19px !important;
 }
-html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] :is(.chat-outgoing-bubble,.chat-incoming-bubble) .whatsapp-msg-text { color: var(--premium-ink) !important; }
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] :is(.chat-outgoing-bubble,.chat-incoming-bubble) .whatsapp-msg-text { color: inherit !important; }
 html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] .nv-chat-date-separator span {
   color: var(--premium-muted) !important;
   background: var(--premium-soft) !important;
@@ -618,7 +589,65 @@ html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] .nv-glass-h
 [data-nv-premium] .nv-profile-chip-avatar > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 [data-nv-premium] .nv-profile-chip-avatar > img[hidden] { display: none !important; }
 [data-nv-premium] .nv-mobile-panel-title { color: var(--premium-muted); padding: .55rem .7rem .35rem; font-size: .875rem; font-weight: 700; }
-[data-nv-premium] .nv-mobile-more .nv-appearance-button + .nv-appearance-button { margin-top: .25rem; }
+/* Unify legacy workspace panels without recoloring media, status badges, or destructive controls. */
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] main[data-nanivio-page] :is(
+  .nv-operations-heading,.nv-malvi-identity,.nv-calls-heading,.nv-premium-phone,.nv-call-stage,
+  .nv-glass-card,.nv-account-hero,.chat-thread-surface,.chat-composer-card,
+  :is(section,article,div)[class~="border"]:is([class~="rounded-2xl"],[class~="rounded-3xl"]):is([class^="bg-[#0"],[class*=" bg-[#0"],[class^="bg-slate-9"],[class*=" bg-slate-9"],[class*="from-[#0"],[class*="from-slate-9"])
+) {
+  background: var(--premium-paper) !important;
+  border-color: var(--premium-line) !important;
+  box-shadow: var(--premium-shadow) !important;
+  color: var(--premium-ink) !important;
+}
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] main[data-nanivio-page] :is(
+  .nv-operations-heading,.nv-malvi-identity,.nv-calls-heading,.nv-account-hero,
+  [class~="rounded-3xl"][class*="from-[#0"]
+) {
+  border-block-start: 3px solid var(--premium-blue) !important;
+  box-shadow: var(--premium-shadow), 0 4px 14px #0d55e61f !important;
+}
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] main[data-nanivio-page="billing"] > .min-h-screen {
+  background: transparent !important;
+}
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] :is(
+  .nv-premium-phone #btn-place-video-call,.nv-premium-phone #btn-place-audio-call,.chat-send-button,
+  .nv-operations-return,aside[aria-label="Nanivio assistant launcher"] button
+) {
+  background: var(--premium-gradient) !important;
+  color: #fff !important;
+  border-color: #7dafff !important;
+}
+
+/* A polished keycap: moving highlight on hover, a blue rim on focus, and a tactile downstroke. */
+[data-nv-premium] :is(
+  .nv-atlas-dock-key,.nv-rail-link,.nv-toolbar-key,.nv-studio-shortcut,.nv-studio-tool,
+  .nv-premium-keypad button,.nv-operations-nav button,.nv-mobile-more button,
+  main[data-nanivio-page] button:is([class~="rounded-xl"],[class~="rounded-2xl"],[role="tab"])
+):not(:disabled,[aria-disabled="true"]) {
+  transition: box-shadow var(--nv-release),border-color var(--nv-release),scale var(--nv-release),translate var(--nv-release),transform var(--nv-release);
+}
+@media (hover: hover) and (pointer: fine) {
+  html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] :is(
+    .nv-atlas-dock-key,.nv-rail-link,.nv-toolbar-key,.nv-studio-shortcut,.nv-studio-tool,
+    .nv-premium-keypad button,.nv-operations-nav button,.nv-mobile-more button,
+    main[data-nanivio-page] button:is([class~="rounded-xl"],[class~="rounded-2xl"],[role="tab"])
+  ):hover:not(:disabled,[aria-disabled="true"]) {
+    translate: 0 -1px;
+    border-color: var(--premium-ring) !important;
+    box-shadow: inset 0 2px 0 #5fd0ff,inset 0 0 0 1px #0d55e64d,0 5px 14px #0d55e62e !important;
+  }
+}
+html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] :is(
+  .nv-atlas-dock-key,.nv-rail-link,.nv-toolbar-key,.nv-studio-shortcut,.nv-studio-tool,
+  .nv-premium-keypad button,.nv-operations-nav button,.nv-mobile-more button,
+  main[data-nanivio-page] button:is([class~="rounded-xl"],[class~="rounded-2xl"],[role="tab"])
+):active:not(:disabled,[aria-disabled="true"]) {
+  scale: .97;
+  translate: 0 1px;
+  box-shadow: inset 0 2px 5px #06267a40,0 0 0 2px #5fd0ff !important;
+  transition-duration: 85ms;
+}
 
 @media (prefers-reduced-motion: reduce) {
   [data-nv-premium] *, [data-nv-premium] *::before, [data-nv-premium] *::after {
@@ -627,5 +656,5 @@ html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] .nv-glass-h
     transition-duration: .01ms !important;
     scroll-behavior: auto !important;
   }
-  [data-nv-premium] :is(.nv-atlas button,.nv-toolbar-key,.nv-atlas-dock-key,.nv-rail-link,.nv-mobile-more button,.nv-operations-nav button,.nv-answer-control,.nv-orb,.chat-send-button):active { scale: none !important; translate: none !important; }
+  [data-nv-premium] :is(button,.nv-orb):is(:hover,:active) { scale: none !important; translate: none !important; }
 }

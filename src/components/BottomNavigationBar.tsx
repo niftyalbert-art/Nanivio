@@ -16,11 +16,11 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { useNanivio } from '../context/NanivioContext';
-import { WorkspaceFeedbackButton, WorkspaceThemeButton, type WorkspaceThemeProps } from './common/WorkspaceRail';
+import { WorkspaceFeedbackButton, type WorkspaceFeedbackProps } from './common/WorkspaceRail';
 
 const PRIMARY_TABS = ['home', 'chat', 'calls', 'malvi'];
 
-export const BottomNavigationBar: React.FC<WorkspaceThemeProps> = (theme) => {
+export const BottomNavigationBar: React.FC<WorkspaceFeedbackProps> = (feedback) => {
   const { activeTab, setActiveTab, callLogs, conversations, adminFeatures } = useNanivio();
   const navScrollRef = useRef<HTMLDivElement | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
@@ -298,8 +298,7 @@ export const BottomNavigationBar: React.FC<WorkspaceThemeProps> = (theme) => {
                 </button>
               );
             })}
-            <WorkspaceThemeButton {...theme} />
-            <WorkspaceFeedbackButton {...theme} />
+            <WorkspaceFeedbackButton {...feedback} />
           </div>
         )}
         {/* Right Scroll Assist Arrow (Mobile/Small Screen) */}

@@ -7,7 +7,7 @@ import express from 'express';
 import ts from 'typescript';
 import { Type } from '@google/genai';
 import { createMalviTextDiagnostics } from '../src/server/assistant/textDiagnostics.ts';
-import { safeMalviTextFailure } from '../src/shared/malviTextDiagnostics.ts';
+import { readMalviTextResponse, safeMalviTextFailure } from '../src/shared/malviTextDiagnostics.ts';
 import { MALVI_IDENTITY, MALVI_IDENTITY_PROMPT, MALVI_SHARED_BEHAVIOR_POLICY } from '../src/shared/malviIdentity.ts';
 import { MEMORY_TOOL, conversationMemoryContext } from '../src/server/assistant/conversationMemory.ts';
 import { WEB_TOOL } from '../src/server/assistant/webResearch.ts';
@@ -93,6 +93,19 @@ test('customer details use known codes and a validated reference only', () => {
   assert.equal(safeMalviTextFailure({ code: '__proto__' }), null);
   assert.equal(safeMalviTextFailure({ code: 'UNKNOWN' }), null);
   assert.equal(safeMalviTextFailure({ code: 'MALVI_TEXT_TIMEOUT', reference: 'PRIVATE' })?.reference, undefined);
+});
+
+test('the client distinguishes a hosting outage, expired login and malformed reply', async () => {
+  for (const [status, body, type, code] of [
+    [503, '<html>PRIVATE HOST ERROR</html>', 'text/html', 'MALVI_TEXT_SERVICE_OFFLINE'],
+    [401, '{}', 'application/json', 'MALVI_TEXT_SESSION_EXPIRED'],
+    [200, '<html>Static fallback</html>', 'text/html', 'MALVI_TEXT_INVALID_REPLY'],
+    [200, '{', 'application/json', 'MALVI_TEXT_INVALID_REPLY'],
+    [502, '{"code":"MALVI_TEXT_MODEL_UNAVAILABLE"}', 'application/json', 'MALVI_TEXT_MODEL_UNAVAILABLE'],
+  ] as const) {
+    await assert.rejects(readMalviTextResponse(new Response(body, { status, headers: { 'content-type': type } })), { code });
+  }
+  assert.equal((await readMalviTextResponse(Response.json({ success: true, reply: 'Hello' }))).reply, 'Hello');
 });
 
 // Exercise the actual route handler in an isolated Express fixture. Only its

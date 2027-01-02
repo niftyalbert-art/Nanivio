@@ -29,12 +29,11 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { BillingPaymentConfirmation } from './components/billing/BillingPaymentConfirmation';
 import { NanivioWelcome } from './components/landing/NanivioWelcome';
 import { isNanivioJoinLink } from './lib/nanivioOfficial';
-import { WorkspaceRail, readWorkspaceTheme } from './components/common/WorkspaceRail';
+import { WorkspaceRail } from './components/common/WorkspaceRail';
 
 const MainLayout: React.FC = () => {
   const { activeTab, incomingCall, acceptIncomingCall, declineIncomingCall, isAdmin, authUser, refreshBilling, setActiveTab, setPendingBillingAction } = useNanivio();
   const adminWorkspace = isAdmin && activeTab === 'admin';
-  const [midnight, setMidnight] = React.useState(readWorkspaceTheme);
   const [tapFeedback, setTapFeedback] = React.useState(() => {
     try { return localStorage.getItem('nanivio-tap-feedback') === 'on'; } catch { return false; }
   });
@@ -49,16 +48,10 @@ const MainLayout: React.FC = () => {
     const button = event.target.closest('button[data-nv-tap], .nv-atlas button, button.nv-rail-link, button.nv-atlas-dock-key, button.nv-answer-control, button.chat-send-button');
     if (button instanceof HTMLButtonElement && !button.disabled && button.getAttribute('aria-disabled') !== 'true') navigator.vibrate?.(8);
   };
-  const toggleTheme = () => {
-    const next = !midnight;
-    setMidnight(next);
-    try { localStorage.setItem('nanivio-workspace-theme', next ? 'midnight' : 'light'); } catch { /* session-only when storage is unavailable */ }
-  };
-
   return (
     <MalviLiveAssistantProvider>
-    <div onClickCapture={onWorkspaceTap} data-nv-premium={midnight ? 'midnight' : 'light'} data-nv-layout={adminWorkspace ? 'admin' : 'member'} className={`nanivio-app nv-theme-dark ${activeTab === 'chat' ? 'chat-app-shell h-[100dvh] max-h-[100dvh]' : 'min-h-[100dvh]'} flex flex-col selection:bg-blue-200 selection:text-slate-900 w-full max-w-full overflow-x-hidden relative`}>
-      {!adminWorkspace && <WorkspaceRail midnight={midnight} toggleTheme={toggleTheme} tapFeedback={tapFeedback} toggleTapFeedback={toggleTapFeedback} />}
+    <div onClickCapture={onWorkspaceTap} data-nv-premium="light" data-nv-layout={adminWorkspace ? 'admin' : 'member'} className={`nanivio-app nv-theme-dark ${activeTab === 'chat' ? 'chat-app-shell h-[100dvh] max-h-[100dvh]' : 'min-h-[100dvh]'} flex flex-col selection:bg-blue-200 selection:text-slate-900 w-full max-w-full overflow-x-hidden relative`}>
+      {!adminWorkspace && <WorkspaceRail tapFeedback={tapFeedback} toggleTapFeedback={toggleTapFeedback} />}
       {!adminWorkspace && <Navbar compact={activeTab==='chat'} />}
 
       {/* Real-time Incoming Call Banner Overlay */}
@@ -85,7 +78,7 @@ const MainLayout: React.FC = () => {
           {activeTab === 'services' && <ServicesView />}
           {activeTab === 'billing' && <UniversalBillingHub />}
           {activeTab === 'account' && <AccountView />}
-          {activeTab === 'admin' && <AdminControlCenter midnight={midnight} toggleTheme={toggleTheme} />}
+          {activeTab === 'admin' && <AdminControlCenter />}
           {activeTab === 'malvi' && <MalviView />}
         </ErrorBoundary>
       </main>
@@ -94,7 +87,7 @@ const MainLayout: React.FC = () => {
       {!adminWorkspace && <MalviFloatingWidget />}
 
       {/* Bottom Unified Navigation Bar */}
-      {!adminWorkspace && <BottomNavigationBar midnight={midnight} toggleTheme={toggleTheme} tapFeedback={tapFeedback} toggleTapFeedback={toggleTapFeedback} />}
+      {!adminWorkspace && <BottomNavigationBar tapFeedback={tapFeedback} toggleTapFeedback={toggleTapFeedback} />}
 
       {/* Global Modals */}
       <ChatToastNotification />

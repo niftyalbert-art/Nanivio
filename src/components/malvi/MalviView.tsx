@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { safeMalviTextFailure, type MalviTextPublicFailure } from '../../shared/malviTextDiagnostics';
+import { readMalviTextResponse, safeMalviTextFailure, type MalviTextPublicFailure } from '../../shared/malviTextDiagnostics';
 import {
   Send,
   Mic,
@@ -588,6 +588,12 @@ const MalviAccountWorkspace: React.FC<{ ownerId: string | null }> = ({ ownerId }
     setIsProcessing(true);
     setAvatarState('thinking');
 
+    const accountSignal = accountAbortRef.current?.signal;
+    const deadline = new AbortController();
+    const cancelRequest = () => deadline.abort();
+    if (accountSignal?.aborted) cancelRequest();
+    else accountSignal?.addEventListener('abort', cancelRequest, { once: true });
+    const timer = window.setTimeout(cancelRequest, 65_000);
     try {
       const memoryPayload = getMalviMemorySnapshot ? getMalviMemorySnapshot() : undefined;
       // This is only the current signed-in account's owner-scoped v2 chat state.
@@ -601,7 +607,7 @@ const MalviAccountWorkspace: React.FC<{ ownerId: string | null }> = ({ ownerId }
 
       const res = await fetch('/api/malvi/chat', {
         method: 'POST',
-        signal: accountAbortRef.current?.signal,
+        signal: deadline.signal,
         headers: { 'Content-Type': 'application/json', ...(authClient.getToken() ? { Authorization: `Bearer ${authClient.getToken()}` } : {}) },
         body: JSON.stringify({
           message: text,
@@ -618,10 +624,10 @@ const MalviAccountWorkspace: React.FC<{ ownerId: string | null }> = ({ ownerId }
         }),
       });
 
-      const data = await res.json();
+      const data = await readMalviTextResponse(res);
       if (!isCurrentOwner()) return;
 
-      if (data.success && data.reply) {
+      {
         const malviReply: MalviChatMessage = {
           id: `malvi_${Date.now()}`,
           sender: 'malvi',
@@ -667,17 +673,21 @@ const MalviAccountWorkspace: React.FC<{ ownerId: string | null }> = ({ ownerId }
         if (voiceSpeechEnabled) {
           speakText(data.reply);
         }
-      } else {
-        throw Object.assign(new Error('Malvi text request failed'), safeMalviTextFailure(data) || {});
       }
     } catch (error: any) {
-      if (!isCurrentOwner() || error?.name === 'AbortError') return;
+      if (!isCurrentOwner() || accountSignal?.aborted) return;
       // A failed request is not an assistant answer and must never be spoken
       // or written to conversation history as a fabricated response.
-      setFailedMessage({text,mode,id:userMessage.id,diagnostic:safeMalviTextFailure(error)});
+      const diagnostic = safeMalviTextFailure(error) || safeMalviTextFailure({
+        code: deadline.signal.aborted ? 'MALVI_TEXT_TIMEOUT'
+          : error instanceof TypeError ? 'MALVI_TEXT_CONNECTION_FAILED' : 'MALVI_TEXT_FAILED',
+      });
+      setFailedMessage({text,mode,id:userMessage.id,diagnostic});
       setAvatarState('idle');
     } finally {
-      setIsProcessing(false);
+      window.clearTimeout(timer);
+      accountSignal?.removeEventListener('abort', cancelRequest);
+      if (isCurrentOwner()) setIsProcessing(false);
     }
   };
 
@@ -1328,17 +1338,17 @@ const MalviAccountWorkspace: React.FC<{ ownerId: string | null }> = ({ ownerId }
             )}
 
             {failedMessage && (
-              <div role="alert" className="rounded-xl border border-amber-200/30 bg-amber-100/5 p-3 text-sm text-amber-100">
+              <div role="alert" className="rounded-xl border border-blue-300 bg-white p-3 text-sm text-[#0a1f5c] shadow-sm">
                 <p>Malvi couldn’t answer this message. Your message is still available to retry.</p>
                 {failedMessage.diagnostic && (
-                  <div className="mt-2 break-words text-xs" aria-label="Malvi support details">
+                  <div className="mt-2 break-words text-sm" aria-label="Malvi support details">
                     <p>{failedMessage.diagnostic.message}</p>
                     <p>Support code: {failedMessage.diagnostic.code}</p>
                     {failedMessage.diagnostic.reference && <p>Reference: {failedMessage.diagnostic.reference}</p>}
                   </div>
                 )}
                 <button type="button" disabled={isProcessing}
-                  className="mt-2 min-h-10 rounded-lg border border-amber-200/40 px-3 font-medium disabled:opacity-50"
+                  className="mt-2 min-h-11 rounded-lg border border-blue-600 px-3 font-semibold text-[#0a3fc0] disabled:opacity-50"
                   onClick={() => {
                     if (!isCurrentOwner()) return;
                     setMessages(previous=>previous.filter(message=>message.id!==failedMessage.id));
