@@ -1180,9 +1180,11 @@ export const ChatView: React.FC = () => {
                         ) : msg.mediaType === 'image' && msg.mediaUrl ? (
                           /* Photo Attachment Bubble */
                           <div className="rounded-2xl overflow-hidden border border-slate-700/80 bg-slate-950 max-w-xs shadow-md">
-                            <div
+                            <button
+                              type="button"
+                              aria-label="Open attached photo"
                               onClick={() => setLightboxImage(msg.mediaUrl || null)}
-                              className="relative cursor-pointer group/img"
+                              className="relative block min-h-11 w-full cursor-pointer group/img"
                             >
                               <img
                                 src={msg.mediaUrl}
@@ -1193,7 +1195,7 @@ export const ChatView: React.FC = () => {
                               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center text-white">
                                 <Maximize2 className="w-5 h-5" />
                               </div>
-                            </div>
+                            </button>
                             {msg.mediaCaption && (
                               <p className="p-2.5 text-xs text-slate-200">{msg.mediaCaption}</p>
                             )}

@@ -1,12 +1,8 @@
 import React from 'react';
 import {
   AlertTriangle,
-  Home,
-  MessageCircle,
-  PhoneCall,
-  Sparkles,
+  Globe2,
   User,
-  Users,
 } from 'lucide-react';
 import { useNanivio } from '../context/NanivioContext';
 import { SUPPORTED_LANGUAGES } from '../types';
@@ -40,13 +36,8 @@ export const Navbar: React.FC<{compact?:boolean}> = ({compact=false}) => {
     </header>
   );
 
-  const links = [
-    { id: 'home', label: 'Home', icon: Home },
-    { id: 'chat', label: 'Messages', icon: MessageCircle },
-    { id: 'calls', label: 'Calls', icon: PhoneCall },
-    { id: 'contacts', label: 'Contacts', icon: Users },
-    ...(adminFeatures.malviAiAssistantEnabled ? [{ id: 'malvi', label: 'Malvi', icon: Sparkles }] : []),
-  ] as const;
+  const labels = { home: 'Overview', chat: 'Messages', calls: 'Calls', contacts: 'Contacts', nvnumber: 'NV Number',
+    services: 'Services', billing: 'Billing', account: 'Account', admin: 'Operations', ride: 'Rides', malvi: 'Malvi' };
   const firstName = currentUser?.name?.trim().split(/\s+/)[0] || 'Account';
   return (
     <header className="nv-glass-header sticky top-0 z-40 shrink-0 border-b border-white/10 bg-[#0b1026]/80 backdrop-blur-xl">
@@ -61,49 +52,35 @@ export const Navbar: React.FC<{compact?:boolean}> = ({compact=false}) => {
           <button type="button" onClick={() => setActiveTab('home')} className="navbar-brand flex shrink-0 items-center" aria-label="Nanivio home">
             <NanivioLogo size="md" showTagline={false} />
           </button>
-          <nav className="nv-pill-nav hidden items-center gap-1 md:flex" aria-label="Main">
-            {links.map(({ id, label, icon: Icon }) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setActiveTab(id)}
-                aria-current={activeTab === id ? 'page' : undefined}
-              aria-label={label}
-              title={label}
-                className={`nv-pill-link ${activeTab === id ? 'is-active' : ''}`}
-              >
-                <Icon size={16} strokeWidth={1.9} aria-hidden="true" />
-                <span className="hidden lg:inline">{label}</span>
-              </button>
-            ))}
-          </nav>
+          <div className="nv-toolbar-location hidden lg:flex items-center gap-3 min-w-0">
+            <span>Workspace</span><span aria-hidden="true">/</span><strong>{labels[activeTab]}</strong>
+          </div>
           <div className="navbar-actions flex shrink-0 items-center gap-2">
             <span className="navbar-install"><PWAInstallButton compact={true} /></span>
             <button
               id="btn-select-my-language"
               type="button"
               onClick={() => setIsLanguageModalOpen(true)}
-              className="flex min-h-10 items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-2.5 text-xs font-semibold text-white hover:border-cyan-300/50"
+              className="nv-toolbar-key"
               aria-label={`Language: ${currentLangObj.name}`}
             >
-              <span aria-hidden="true">{currentLangObj.flag}</span>
+              <Globe2 size={17} aria-hidden="true" />
               <span className="hidden sm:inline">{currentLangObj.name}</span>
             </button>
-            <div className="flex min-h-10 items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-2.5">
-              <LangpretationIcon size={18} glow={globalLangpretationEnabled} />
-              <span className="hidden text-xs font-semibold text-slate-200 lg:inline">Langpretation</span>
-              <button
+            <button
                 id="toggle-global-langpretation"
                 type="button"
                 role="switch"
                 aria-checked={globalLangpretationEnabled}
                 aria-label="Langpretation"
                 onClick={() => setGlobalLangpretationEnabled(!globalLangpretationEnabled)}
-                className={`relative inline-flex h-5 w-9 shrink-0 rounded-full border-2 border-transparent transition-colors ${globalLangpretationEnabled ? 'bg-gradient-to-r from-cyan-400 to-fuchsia-500' : 'bg-slate-600'}`}
+                className="nv-toolbar-key nv-toolbar-interpretation"
+                data-nv-tap
               >
-                <span className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow transition ${globalLangpretationEnabled ? 'translate-x-4' : 'translate-x-0'}`} />
-              </button>
-            </div>
+                <LangpretationIcon size={18} glow={false} />
+                <span className="hidden md:inline">Langpretation</span>
+                <span className="nv-toolbar-switch" aria-hidden="true"><span /></span>
+            </button>
             <button
               type="button"
               onClick={() => setActiveTab('account')}
@@ -111,7 +88,8 @@ export const Navbar: React.FC<{compact?:boolean}> = ({compact=false}) => {
               aria-label="My account"
             >
               <span className="nv-profile-chip-avatar">
-                {currentUser?.avatar ? <img src={currentUser.avatar} alt="" /> : (currentUser?.initials || <User className="h-4 w-4" />)}
+                <span>{currentUser?.initials || <User className="h-4 w-4" />}</span>
+                {currentUser?.avatar && <img src={currentUser.avatar} alt="" onError={(event) => { event.currentTarget.hidden = true; }} />}
               </span>
               <span className="nv-profile-chip-name hidden xl:inline">{firstName}</span>
             </button>

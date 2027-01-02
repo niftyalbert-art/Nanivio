@@ -43,8 +43,17 @@ import { AdminMalviOverview } from './AdminMalviOverview';
 import { AdminCommunicationPolicy } from './AdminCommunicationPolicy';
 import { AdminDeletionRequests } from './AdminDeletionRequests';
 import { AdminOfficialProfile } from './AdminOfficialProfile';
+import { WorkspaceThemeButton, type WorkspaceThemeProps } from '../common/WorkspaceRail';
 
-export const AdminControlCenter: React.FC = () => {
+const operationsSections = {
+  launcher: 'Overview', langpretation: 'Langpretation', 'rides-maps': 'Ride-hailing and maps',
+  users: 'User directory', experts: 'Expert reviews', businesses: 'Business queue',
+  drivers: 'Driver queue', gateways: 'Payment gateways', audit: 'Audit and security',
+  'account-deletion': 'Account deletion', official: 'Official contact and QR',
+  switches: 'Features and pricing', 'malvi-billing': 'Malvi billing',
+} as const;
+
+export const AdminControlCenter: React.FC<WorkspaceThemeProps> = (theme) => {
   const {
     adminFeatures,
     updateAdminFeature,
@@ -155,35 +164,31 @@ export const AdminControlCenter: React.FC = () => {
   const pendingDriversCount = adminDriversList.filter((d) => d.verificationStatus === 'PENDING').length;
 
   return (
-    <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-6 animate-in fade-in duration-200 w-full max-w-full overflow-x-hidden">
+    <div className="nv-operations mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-9 w-full">
       {/* Admin Header */}
-      <div className="bg-gradient-to-r from-slate-900 via-[#101b2b] to-[#0a1220] border border-amber-500/40 rounded-3xl p-6 shadow-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div className="nv-operations-heading flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shadow-lg">
+          <div className="nv-operations-mark w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center">
             <ShieldCheck className="w-6 h-6" />
           </div>
           <div>
-              <div className="mb-1 font-mono text-[9px] font-bold uppercase tracking-[.2em] text-amber-400">Nanivio / Operations</div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-extrabold text-white">Nanivio Admin &amp; Operations Center</h1>
-              <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold border border-amber-500/30">
+              <div className="nv-section-kicker">Nanivio / Operations</div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Operations Center</h1>
+              <span className="nv-role-badge">
                 Super Admin
               </span>
             </div>
-            <p className="text-xs text-slate-400 mt-0.5">Operations · identity, billing, access and platform controls</p>
+            <p className="nv-muted mt-1 text-sm">Identity, billing, access and platform controls</p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-2 bg-slate-950/80 px-3.5 py-2 rounded-xl border border-slate-800 text-xs font-mono">
-            <ShieldCheck className="w-4 h-4 text-amber-400" />
-            <span className="text-slate-400">Access scope</span>
-            <span className="text-white font-bold">Administrator</span>
-          </div>
+          <WorkspaceThemeButton {...theme} />
           <button
             type="button"
             onClick={() => setActiveTab('home')}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-amber-400/50 bg-amber-400 px-4 py-2 text-xs font-bold text-slate-950 shadow-md shadow-amber-500/15 transition-colors hover:bg-amber-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200"
+            className="nv-operations-return"
           >
             <Home className="h-4 w-4" aria-hidden="true" />
             Return to Nanivio
@@ -191,14 +196,17 @@ export const AdminControlCenter: React.FC = () => {
         </div>
       </div>
 
-      <AdminMalviOverview />
-
-      {/* ------------------------------------------------------------- */}
-      {/* SUB-NAVIGATION TABS */}
-      {/* ------------------------------------------------------------- */}
-      <div className="flex items-center gap-2 border-b border-slate-800 pb-2 overflow-x-auto scrollbar-none touch-pan-x w-full max-w-full">
+      <div className="nv-operations-layout">
+      <label className="nv-operations-jump">
+        <span>Operations section</span>
+        <select value={adminSubTab} onChange={(event) => setAdminSubTab(event.target.value as keyof typeof operationsSections)}>
+          {Object.entries(operationsSections).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
+      </label>
+      <nav className="nv-operations-nav" aria-label="Operations sections">
         <button
           id="tab-admin-launcher"
+          aria-pressed={adminSubTab === 'launcher'}
           onClick={() => setAdminSubTab('launcher')}
           className={`px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 transition-all shrink-0 cursor-pointer ${
             adminSubTab === 'launcher'
@@ -217,6 +225,7 @@ export const AdminControlCenter: React.FC = () => {
 
         <button
           id="tab-admin-langpretation"
+          aria-pressed={adminSubTab === 'langpretation'}
           onClick={() => setAdminSubTab('langpretation')}
           className={`px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 transition-all shrink-0 cursor-pointer ${
             adminSubTab === 'langpretation'
@@ -235,6 +244,7 @@ export const AdminControlCenter: React.FC = () => {
 
         <button
           id="tab-admin-rides-maps"
+          aria-pressed={adminSubTab === 'rides-maps'}
           onClick={() => setAdminSubTab('rides-maps')}
           className={`px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 transition-all shrink-0 cursor-pointer ${
             adminSubTab === 'rides-maps'
@@ -253,6 +263,7 @@ export const AdminControlCenter: React.FC = () => {
 
         <button
           id="tab-admin-users"
+          aria-pressed={adminSubTab === 'users'}
           onClick={() => setAdminSubTab('users')}
           className={`px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 transition-all shrink-0 cursor-pointer ${
             adminSubTab === 'users'
@@ -271,6 +282,7 @@ export const AdminControlCenter: React.FC = () => {
 
         <button
           id="tab-admin-experts"
+          aria-pressed={adminSubTab === 'experts'}
           onClick={() => setAdminSubTab('experts')}
           className={`px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 transition-all shrink-0 cursor-pointer ${
             adminSubTab === 'experts'
@@ -289,6 +301,7 @@ export const AdminControlCenter: React.FC = () => {
 
         <button
           id="tab-admin-businesses"
+          aria-pressed={adminSubTab === 'businesses'}
           onClick={() => setAdminSubTab('businesses')}
           className={`px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 transition-all shrink-0 cursor-pointer ${
             adminSubTab === 'businesses'
@@ -307,6 +320,7 @@ export const AdminControlCenter: React.FC = () => {
 
         <button
           id="tab-admin-drivers"
+          aria-pressed={adminSubTab === 'drivers'}
           onClick={() => setAdminSubTab('drivers')}
           className={`px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 transition-all shrink-0 cursor-pointer ${
             adminSubTab === 'drivers'
@@ -325,6 +339,7 @@ export const AdminControlCenter: React.FC = () => {
 
         <button
           id="tab-admin-gateways"
+          aria-pressed={adminSubTab === 'gateways'}
           onClick={() => setAdminSubTab('gateways')}
           className={`px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 transition-all shrink-0 cursor-pointer ${
             adminSubTab === 'gateways'
@@ -338,6 +353,7 @@ export const AdminControlCenter: React.FC = () => {
 
         <button
           id="tab-admin-audit"
+          aria-pressed={adminSubTab === 'audit'}
           onClick={() => setAdminSubTab('audit')}
           className={`px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 transition-all shrink-0 cursor-pointer ${
             adminSubTab === 'audit'
@@ -371,6 +387,7 @@ export const AdminControlCenter: React.FC = () => {
 
         <button
           id="tab-admin-switches"
+          aria-pressed={adminSubTab === 'switches'}
           onClick={() => setAdminSubTab('switches')}
           className={`px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 transition-all shrink-0 cursor-pointer ${
             adminSubTab === 'switches'
@@ -385,8 +402,7 @@ export const AdminControlCenter: React.FC = () => {
         <button
           id="tab-admin-malvi-billing"
           onClick={() => setAdminSubTab('malvi-billing')}
-          aria-selected={adminSubTab === 'malvi-billing'}
-          role="tab"
+          aria-pressed={adminSubTab === 'malvi-billing'}
           className={`px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 transition-all shrink-0 cursor-pointer ${
             adminSubTab === 'malvi-billing'
               ? 'bg-gradient-to-r from-amber-400 to-lime-300 text-slate-950 shadow-md shadow-amber-500/20'
@@ -396,9 +412,15 @@ export const AdminControlCenter: React.FC = () => {
           <DollarSign className="w-4 h-4" />
           <span>Malvi Billing</span>
         </button>
-      </div>
+      </nav>
 
       {/* Sub-tab Views */}
+      <div className="nv-operations-content min-w-0 space-y-5">
+      <div className="nv-operations-location">
+        <p className="nv-section-kicker">Administration</p>
+        <h2>{operationsSections[adminSubTab]}</h2>
+      </div>
+      {adminSubTab === 'launcher' && <AdminMalviOverview />}
       {adminSubTab === 'launcher' && <AdminFeatureLauncher />}
       {adminSubTab === 'langpretation' && <AdminLangpretationManager />}
       {adminSubTab === 'rides-maps' && <AdminRideHailingMapsManager />}
@@ -1454,6 +1476,8 @@ export const AdminControlCenter: React.FC = () => {
       </div>
     </div>
   )}
+      </div>
+      </div>
 </div>
 );
 };

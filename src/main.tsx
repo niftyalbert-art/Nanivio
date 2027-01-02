@@ -8,6 +8,7 @@ import './styles/reference-depth.css';
 import './styles/nanivio-aurora.css';
 import './styles/nanivio-neon.css';
 import './styles/nanivio-reference-theme.css';
+import './styles/nanivio-premium.css';
 import './i18n';
 import { installStaleChunkReload } from './lib/staleChunkReload';
 
