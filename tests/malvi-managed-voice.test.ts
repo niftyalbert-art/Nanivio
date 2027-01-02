@@ -26,6 +26,11 @@ test('admin voice policy is shared and survives store recreation without a TTL',
   assert.equal(await getManagedMalviVoice(store, { REDIS_URL: 'fixture' }), 'elevenlabs', 'A saved administrator choice still overrides the default');
   await redis.set('nanivio:{assistant}:voice-provider', 'invalid');
   await assert.rejects(getManagedMalviVoice(store, env), /administrator must configure/);
-  await assert.rejects(getManagedMalviVoice(async () => { throw Error('Store unavailable'); }, env), /Store unavailable/);
+  await assert.rejects(getManagedMalviVoice(async () => { throw Error('Private store failure'); }, env), {
+    code: 'REDIS_UNAVAILABLE', message: /Redis connection/,
+  });
+  await assert.rejects(getManagedMalviVoice(
+    async () => redisSessionStore({ get: async () => { throw Error('Private read failure'); } }), env,
+  ), { code: 'REDIS_UNAVAILABLE', message: /No session was started/ });
   assert.equal(await getManagedMalviVoice(store, { MALVI_VOICE_PROVIDER: 'gemini' }), 'gemini');
 });
