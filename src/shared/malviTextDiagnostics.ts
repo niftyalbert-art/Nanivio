@@ -10,6 +10,9 @@ export const MALVI_TEXT_ERRORS = {
   MALVI_TEXT_NOT_CONFIGURED: 'Malvi’s text service needs configuration.',
   MALVI_TEXT_CONTEXT_FAILED: 'Malvi could not prepare this conversation.',
   MALVI_TEXT_FAILED: 'Malvi could not complete this text request.',
+  MALVI_TEXT_SERVICE_OFFLINE: 'The Malvi backend is unavailable right now. Try again when service is restored.',
+  MALVI_TEXT_SESSION_EXPIRED: 'Sign in again to continue using Malvi.',
+  MALVI_TEXT_CONNECTION_FAILED: 'Couldn’t reach Malvi. Check your internet connection and try again.',
 } as const;
 
 export type MalviTextErrorCode = keyof typeof MALVI_TEXT_ERRORS;
@@ -28,4 +31,22 @@ export function safeMalviTextFailure(value: unknown): MalviTextPublicFailure | n
       && /^NVMT-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(reference)
       ? { reference } : {}),
   };
+}
+
+export async function readMalviTextResponse(response: Response) {
+  const data = /\bjson\b/i.test(response.headers.get('content-type') || '')
+    ? await response.json().catch((error: unknown) => {
+        if (error instanceof SyntaxError) return null;
+        throw error;
+      })
+    : null;
+  if (response.ok && data?.success === true && typeof data.reply === 'string' && data.reply.trim()) return data;
+
+  const suppliedFailure = safeMalviTextFailure(data);
+  const code: MalviTextErrorCode = response.status === 401 ? 'MALVI_TEXT_SESSION_EXPIRED'
+    : response.status === 408 || response.status === 504 ? 'MALVI_TEXT_TIMEOUT'
+    : response.status >= 500 || response.status === 404 ? 'MALVI_TEXT_SERVICE_OFFLINE'
+    : response.status === 429 ? 'MALVI_TEXT_CAPACITY'
+    : response.ok ? 'MALVI_TEXT_INVALID_REPLY' : 'MALVI_TEXT_FAILED';
+  throw Object.assign(new Error('Malvi text request failed'), suppliedFailure || { code });
 }

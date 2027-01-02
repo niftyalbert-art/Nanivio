@@ -1,19 +1,22 @@
 import React, { useRef, useState } from 'react';
 import { AudioLines, Clock3, Users, Video, Phone, Trash2, ArrowUpRight, Radio, Check, Award, MessageCircle, Search, X, MessageSquareText } from 'lucide-react';
 import { useNanivio } from '../../context/NanivioContext';
-import { Participant } from '../../types';
+import { CallLogRecord, Participant } from '../../types';
 import { PhoneDialerModal } from './PhoneDialerModal';
 import { lookupNanivioUser, normalizeNanivioNumber } from '../../utils/userLookup';
 import { aggregateRecentCommunications } from '../../lib/recentCommunication';
 
-type CallsSection = 'keypad' | 'history' | 'contacts' | 'groups' | 'specialists';
+type CallsSection = 'keypad' | 'history' | 'recent' | 'contacts' | 'groups' | 'specialists';
+const directions = ['all', 'missed', 'outgoing', 'incoming'] as const;
 
 export const CommunicationSpaceView: React.FC = () => {
   const {
     currentUser, authUser, callLogs, clearCallLogs, contacts, experts, start1on1Call, startGroupCall,
     adminFeatures, startDirectChatWithUser, setActiveTab, conversations, messages, setActiveConversationId,
   } = useNanivio();
-  const [section, setSection] = useState<CallsSection>('keypad');
+  const [section, setSection] = useState<CallsSection>('history');
+  const [direction, setDirection] = useState<(typeof directions)[number]>('all');
+  const history = callLogs.filter(log => direction === 'all' || log.direction === direction).sort((a, b) => b.timestamp - a.timestamp);
   const [selected, setSelected] = useState<string[]>([]);
   const [groupGuests, setGroupGuests] = useState<Participant[]>([]);
   const [groupLookup, setGroupLookup] = useState('');
@@ -30,7 +33,7 @@ export const CommunicationSpaceView: React.FC = () => {
     selfIds: [currentUser?.id, authUser?.id],
     selfNumbers: [currentUser?.nvId, currentUser?.nanivioNumber, authUser?.nvId],
   });
-  const startRecentCall = (record: (typeof recentCommunications)[number], type: 'audio' | 'video') => {
+  const startRecentCall = (record: Pick<CallLogRecord, 'participantId' | 'participantNvId' | 'participantName' | 'participantAvatar'>, type: 'audio' | 'video') => {
     const id = record.participantId || record.participantNvId;
     if (!id || (type === 'audio' ? !audioEnabled : !videoEnabled)) return;
     start1on1Call({
@@ -62,8 +65,9 @@ export const CommunicationSpaceView: React.FC = () => {
     ? new Date(timestamp).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
     : '';
   const nav = [
+    { id: 'history' as const, label: 'History', icon: Clock3 },
     { id: 'keypad' as const, label: 'Keypad', icon: Phone },
-    { id: 'history' as const, label: 'Recent', icon: Clock3 },
+    { id: 'recent' as const, label: 'Recent', icon: MessageCircle },
     { id: 'contacts' as const, label: 'Contacts', icon: Users },
     { id: 'groups' as const, label: 'Groups', icon: Users },
     { id: 'specialists' as const, label: 'Specialists', icon: Award },
@@ -148,7 +152,7 @@ export const CommunicationSpaceView: React.FC = () => {
   return (
     <div className="nv-calls-page">
       <header className="nv-calls-heading">
-        <div className="nv-calls-title"><span className="nv-call-mark"><Radio size={18} /></span><div><h1>Say hello.</h1></div></div>
+        <div className="nv-calls-title"><span className="nv-call-mark"><Phone size={18} /></span><div><h1>Calls</h1></div></div>
         <div className="nv-calls-line"><span>YOUR LINE</span><strong>{currentUser?.nvId || currentUser?.nanivioNumber || 'Not assigned'}</strong></div>
       </header>
       <nav className="nv-call-tabs" aria-label="Calls">
@@ -159,6 +163,24 @@ export const CommunicationSpaceView: React.FC = () => {
         <PhoneDialerModal isOpen onClose={() => {}} presentation="inline" />
       </section>}
       {section === 'history' && <section className="nv-calls-content">
+        <div className="nv-content-heading"><h2>Calls History</h2>{callLogs.length > 0 && <button className="nv-danger-quiet" onClick={clearCallLogs}><Trash2 size={15} /> Clear history</button>}</div>
+        <div role="group" aria-label="Filter call history" className="mb-3 flex flex-wrap gap-1">
+          {directions.map(filter => <button key={filter} type="button" onClick={() => setDirection(filter)} aria-pressed={direction === filter} className={`min-h-11 rounded-full px-3 text-sm font-bold capitalize focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 ${filter === direction ? 'bg-[#0754cc] text-white' : 'bg-[#e7f1ff] text-[#0c3476]'}`}>{filter}</button>)}
+        </div>
+        <div className="divide-y divide-[#dce7f5]">
+          {!history.length && <p className="p-4 text-sm text-[#415579]">No {direction === 'all' ? 'saved' : direction} calls yet.</p>}
+          {history.map(log => (
+            <article key={log.id} className="flex min-h-16 items-center gap-3 py-2.5 text-[#0a214d]">
+              <span className={`grid size-11 shrink-0 place-items-center rounded-full ${log.direction === 'missed' ? 'bg-[#fce4eb] text-[#a1173b]' : 'bg-[#e0edff] text-[#0b4599]'}`}>
+                {log.callType === 'video' ? <Video size={19} aria-hidden="true" /> : <Phone size={19} aria-hidden="true" />}
+              </span>
+              <div className="min-w-0 flex-1"><h3 className="break-words text-sm font-bold">{log.participantName}</h3><p className="text-sm capitalize text-[#415579]">{log.direction} · {formatActivityTime(log.timestamp)}</p></div>
+              <button type="button" aria-label={`Call ${log.participantName} back by ${log.callType}`} disabled={!(log.participantId || log.participantNvId) || (log.callType === 'video' ? !videoEnabled : !audioEnabled)} onClick={() => startRecentCall(log, log.callType)} className="grid size-11 shrink-0 place-items-center rounded-full bg-[#e7f1ff] text-[#0c3476] hover:bg-[#cfe3ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:opacity-50"><Phone size={18} aria-hidden="true" /></button>
+            </article>
+          ))}
+        </div>
+      </section>}
+      {section === 'recent' && <section className="nv-calls-content">
         <div className="nv-content-heading"><div><span className="nv-section-index">YOUR COMMUNICATIONS</span><h2>Recent conversations</h2><p className="nv-recent-note">Call counts reflect saved history. Unread totals count messages.</p></div>{callLogs.length > 0 && <button className="nv-danger-quiet" onClick={clearCallLogs}><Trash2 size={15} /> Clear history</button>}</div>
         {!recentCommunications.length ? <div className="nv-call-empty"><Clock3 size={24} /><strong>No recent communications</strong><p>Calls and direct conversations will appear here when you connect with someone.</p><button onClick={() => setSection('keypad')}>Open keypad <ArrowUpRight size={15} /></button></div> :
           <div className="nv-history-list">{recentCommunications.map((record) => {

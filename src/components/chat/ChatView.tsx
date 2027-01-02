@@ -515,31 +515,31 @@ export const ChatView: React.FC = () => {
       ) : (
         <div className="nv-chat-workspace flex min-h-0 flex-1 flex-col lg:flex-row">
           {/* Left Sidebar: Conversations List */}
-          <div className={`w-full lg:w-[340px] xl:w-[380px] bg-white border border-[#e1eae3] rounded-2xl flex flex-col overflow-hidden shrink-0 ${showMobileChatThread ? 'hidden lg:flex' : 'flex'}`}>
+          <div className={`w-full lg:w-[340px] xl:w-[380px] bg-white border border-[#d1e0f1] rounded-3xl flex flex-col overflow-hidden shrink-0 ${showMobileChatThread ? 'hidden lg:flex' : 'flex'}`}>
             {/* Header, Actions & Search */}
             <div className="p-4 border-b border-[#e8eee9] space-y-3">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <h1 className="text-base font-bold text-white flex items-center gap-2">
+                <h1 className="text-xl font-extrabold text-[#0a214d] flex items-center gap-2">
                   <ChatCategoryMenu activeCategory="conversations" connectionStatus={streamState.status} connectionLabel={streamConnectionLabel} onSelect={setActiveTab} />
-                  <span>Chats &amp; Groups</span>
+                  <span>Chat</span>
                 </h1>
                 <div className="flex items-center justify-end gap-1.5">
                   <button
                     id="btn-new-group-modal"
                     onClick={() => setIsCreateGroupOpen(true)}
-                    className="text-[11px] font-medium px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1 transition-colors"
+                    className="min-h-11 rounded-full bg-[#e7f1ff] px-3 text-sm font-bold text-[#0c3476] hover:bg-[#cfe3ff] flex items-center gap-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
                     title="Create new group chat"
                   >
-                    <Users className="w-3 h-3 text-emerald-400" />
-                    <span>+ Group</span>
+                    <Users className="size-4" aria-hidden="true" />
+                    <span>Group</span>
                   </button>
                   <button
                     onClick={() => setIsQuickNvBarOpen(true)}
-                    className="text-[11px] font-mono px-2 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/20 flex items-center gap-1 transition-colors"
+                    className="min-h-11 rounded-full bg-[#0754cc] px-3 text-sm font-bold text-white hover:bg-[#073b96] flex items-center gap-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
                     title="Direct chat by Nanivio Number"
                   >
-                    <UserPlus className="w-3 h-3" />
-                    <span>+ NV Chat</span>
+                    <UserPlus className="size-4" aria-hidden="true" />
+                    <span>New chat</span>
                   </button>
                 </div>
               </div>
@@ -585,10 +585,11 @@ export const ChatView: React.FC = () => {
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
-                  placeholder="Search conversations..."
+                  aria-label="Search chats"
+                  placeholder="Search chats..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                  className="min-h-11 w-full rounded-full border border-[#d3e2f4] bg-[#edf5ff] pl-9 pr-3 text-sm text-[#0a214d] placeholder:text-[#415579] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
                 />
               </div>
             </div>

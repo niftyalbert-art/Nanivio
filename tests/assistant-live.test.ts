@@ -9,7 +9,30 @@ import { redisSessionStore, AssistantError, MAX_SESSION_MS } from '../src/server
 import { registerAssistantRoutes } from '../src/server/assistant/routes.ts';
 import { wavToPcm24k } from '../src/server/assistant/pcm.ts';
 import { startLocalMalviWakeWord } from '../src/lib/localMalviWakeWord.ts';
-import { deliverMalviAudio } from '../src/lib/malviLiveClient.ts';
+import { deliverMalviAudio, malviLiveAvailability, type LiveAvatarReadiness } from '../src/lib/malviLiveClient.ts';
+
+test('a failed readiness request cannot strand the manual start controls', () => {
+  assert.equal(malviLiveAvailability(null, true, 'en').canStartAvatar, false);
+  assert.equal(malviLiveAvailability(null, false, 'en').canStartAvatar, true);
+  assert.equal(malviLiveAvailability(null, false, 'en').canStartVoice, true);
+});
+
+test('confirmed setup restrictions still gate only the affected live mode or language', () => {
+  const voiceOnly: LiveAvatarReadiness = {
+    enabled: true, configured: false, voiceAvailable: true, missing: ['AVATAR_ID'],
+    welcomeVoiceConfigured: true, brainConnected: false,
+    speech: { provider: 'gemini', model: 'fixture', configured: true, supportedLanguages: ['en', 'fr'], liveVerified: false },
+  };
+  const ready = { ...voiceOnly, missing: [], configured: true };
+  assert.equal(malviLiveAvailability(ready, false, 'fr').canStartAvatar, true);
+  assert.equal(malviLiveAvailability(voiceOnly, false, 'en').canStartAvatar, false);
+  assert.equal(malviLiveAvailability(voiceOnly, false, 'en').canStartVoice, true);
+  const unsupported = malviLiveAvailability(ready, false, 'ga');
+  assert.equal(unsupported.canStartAvatar, false);
+  assert.equal(unsupported.canStartVoice, false);
+  assert.deepEqual(unsupported.alternateLanguages, ['en', 'fr']);
+  assert.equal(malviLiveAvailability({ ...ready, enabled: false }, false, 'en').canStartVoice, false);
+});
 
 test('real Redis enforces shared LiveAvatar rate, ownership, deadlines and cleanup', async t => {
   let binary: string;

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sendMalviBrainStart } from '../src/lib/malviBrainStart';
+import { MalviBrainStartGate, sendMalviBrainStart } from '../src/lib/malviBrainStart';
 
 const payload = { sessionId: 'owned-session', language: 'fr' };
 function clock() {
@@ -37,4 +37,24 @@ test('a permanently closed connection fails within its bound, rather than leavin
 });
 test('an obsolete session never sends a brain-start command', async () => {
   assert.equal(await sendMalviBrainStart(() => assert.fail('Obsolete session'), payload, () => false), false);
+});
+
+test('a startup disconnect keeps the same reservation until one authenticated send succeeds', async () => {
+  const gate = new MalviBrainStartGate();
+  const timing = clock();
+  let starts = 0;
+  assert.equal(await sendMalviBrainStart(() => {
+    if (timing.now() < 3000) {
+      assert.equal(gate.shouldStop(payload.sessionId), false);
+      return false;
+    }
+    starts++;
+    gate.sent(payload.sessionId);
+    return true;
+  }, payload, () => true, timing), true);
+  assert.equal(starts, 1);
+  assert.equal(gate.shouldStop(payload.sessionId), true);
+  assert.equal(gate.shouldStop('different-session'), false);
+  gate.reset();
+  assert.equal(gate.shouldStop(payload.sessionId), false);
 });

@@ -28,7 +28,7 @@ import { useNanivio } from '../../context/NanivioContext';
 import { SUPPORTED_LANGUAGES, UserSettings } from '../../types';
 import { NANIVIO_FOUNDER, NANIVIO_COMPANY, ECOSYSTEM_PILLARS } from '../../lib/nanivioVision';
 
-export const SettingsModal: React.FC = () => {
+export const SettingsModal: React.FC<{ inline?: boolean }> = ({ inline = false }) => {
   const {
     isSettingsModalOpen,
     setIsSettingsModalOpen,
@@ -64,7 +64,7 @@ export const SettingsModal: React.FC = () => {
     }
   }, [isSettingsModalOpen]);
 
-  if (!isSettingsModalOpen) return null;
+  if (!inline && !isSettingsModalOpen) return null;
 
   const myLangInfo = SUPPORTED_LANGUAGES.find((l) => l.code === myLanguage) || SUPPORTED_LANGUAGES[0];
 
@@ -102,10 +102,10 @@ export const SettingsModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="bg-[#0b1424] border border-slate-700/80 rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div className={inline ? 'nv-profile-preferences' : 'fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/85 backdrop-blur-md animate-in fade-in duration-200'}>
+      <div className={inline ? 'overflow-hidden rounded-[1.65rem] border border-[#d1e0f1] bg-white shadow-[0_10px_28px_#123b8217] [&_[class*=text-xs]]:text-sm! [&_[class*=text-slate-500]]:text-[#415579]! [&_[class*=text-slate-400]]:text-[#415579]! [&_[class*=text-white]]:text-[#081d48]! [&_[class*=bg-slate-900]]:bg-[#f3f8ff]! [&_[class*=bg-slate-950]]:bg-[#eef5ff]! [&_[class*=border-slate-800]]:border-[#dce7f5]! [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-[#0754cc]' : 'bg-[#0b1424] border border-slate-700/80 rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]'}>
         {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/70">
+        {!inline && <div className="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/70">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
               <Settings className="w-5 h-5" />
@@ -121,10 +121,10 @@ export const SettingsModal: React.FC = () => {
           >
             <X className="w-5 h-5" />
           </button>
-        </div>
+        </div>}
 
         {/* Tab Selector */}
-        <div className="bg-slate-950/80 border-b border-slate-800/80 flex items-center overflow-x-auto p-2 gap-1.5 scrollbar-none text-xs">
+        {!inline && <div className="bg-slate-950/80 border-b border-slate-800/80 flex items-center overflow-x-auto p-2 gap-1.5 scrollbar-none text-xs">
           {[
             { id: 'privacy', label: 'Privacy', icon: Lock },
             { id: 'notifications', label: 'Notifications', icon: Bell },
@@ -152,7 +152,7 @@ export const SettingsModal: React.FC = () => {
               </button>
             );
           })}
-        </div>
+        </div>}
 
         {settingsSaveStatus !== 'idle' && (
           <p role={settingsSaveStatus === 'error' ? 'alert' : 'status'}
@@ -200,12 +200,15 @@ export const SettingsModal: React.FC = () => {
                       },
                     })
                   }
-                  className={`w-12 h-6 rounded-full p-0.5 transition-colors duration-200 ease-in-out ${
-                    userSettings.privacy.readReceipts ? 'bg-emerald-500' : 'bg-slate-700'
+                  role="switch"
+                  aria-label="Read receipts"
+                  aria-checked={userSettings.privacy.readReceipts}
+                  className={`relative h-11 w-12 shrink-0 rounded-full before:absolute before:inset-x-0 before:top-2.5 before:h-6 before:rounded-full ${
+                    userSettings.privacy.readReceipts ? 'before:bg-[#0754cc]' : 'before:bg-[#64799a]'
                   }`}
                 >
                   <div
-                    className={`w-5 h-5 rounded-full bg-white transition-transform duration-200 ease-in-out ${
+                    className={`absolute left-0.5 top-3 size-5 rounded-full bg-white motion-safe:transition-transform ${
                       userSettings.privacy.readReceipts ? 'translate-x-6' : 'translate-x-0'
                     }`}
                   />
@@ -397,6 +400,9 @@ export const SettingsModal: React.FC = () => {
                       </div>
                       <button
                         type="button"
+                        role="switch"
+                        aria-label={item.title}
+                        aria-checked={Boolean(val)}
                         onClick={() =>
                           updateUserSettings({
                             notifications: {
@@ -405,12 +411,12 @@ export const SettingsModal: React.FC = () => {
                             },
                           })
                         }
-                        className={`w-12 h-6 rounded-full p-0.5 transition-colors duration-200 ease-in-out ${
-                          val ? 'bg-emerald-500' : 'bg-slate-700'
+                        className={`relative h-11 w-12 shrink-0 rounded-full before:absolute before:inset-x-0 before:top-2.5 before:h-6 before:rounded-full ${
+                          val ? 'before:bg-[#0754cc]' : 'before:bg-[#64799a]'
                         }`}
                       >
                         <div
-                          className={`w-5 h-5 rounded-full bg-white transition-transform duration-200 ease-in-out ${
+                          className={`absolute left-0.5 top-3 size-5 rounded-full bg-white motion-safe:transition-transform ${
                             val ? 'translate-x-6' : 'translate-x-0'
                           }`}
                         />
@@ -969,7 +975,7 @@ export const SettingsModal: React.FC = () => {
         </fieldset>
 
         {/* Footer */}
-        <div className="p-4 border-t border-slate-800 bg-slate-900/80 flex items-center justify-between">
+        {!inline && <div className="p-4 border-t border-slate-800 bg-slate-900/80 flex items-center justify-between">
           <span className="text-xs text-slate-500">Nanivio Secure Client v2.4</span>
           <button
             onClick={() => setIsSettingsModalOpen(false)}
@@ -977,7 +983,7 @@ export const SettingsModal: React.FC = () => {
           >
             Done
           </button>
-        </div>
+        </div>}
       </div>
     </div>
   );

@@ -25,6 +25,21 @@ export interface MalviVoiceOption {
   captionTiming?: 'provider' | 'estimated';
 }
 
+/** Readiness is advisory when a status request fails; session admission always belongs to the API. */
+export function malviLiveAvailability(
+  readiness: LiveAvatarReadiness | null, checking: boolean, language: string,
+) {
+  const languageSupported = !readiness?.speech || readiness.speech.supportedLanguages.includes(language);
+  const alternateLanguages = readiness?.speech?.supportedLanguages ?? [];
+  const canAttempt = !checking && languageSupported;
+  return {
+    languageSupported,
+    alternateLanguages,
+    canStartAvatar: canAttempt && (!readiness || (readiness.enabled && readiness.configured)),
+    canStartVoice: canAttempt && (!readiness || (readiness.enabled && readiness.voiceAvailable === true)),
+  };
+}
+
 export interface MalviReferenceCitation {
   source: string;
   title: string;
@@ -64,7 +79,12 @@ export async function assistantRequest(path: string, body?: unknown, keepalive =
     signal: AbortSignal.timeout(15_000),
   });
   const data = await response.json().catch(() => null);
-  if (!response.ok || !data?.success) throw new Error(data?.error || 'The live avatar connection is unavailable.');
+  if (!response.ok || !data?.success) {
+    if (response.status === 401) throw new Error('Sign in again to use Malvi Live. Support code: AUTH_REQUIRED.');
+    const message = typeof data?.error === 'string' ? data.error : 'The Malvi Live backend is unavailable.';
+    const code = typeof data?.code === 'string' && /^[A-Z][A-Z0-9_]{2,63}$/.test(data.code) ? data.code : null;
+    throw new Error(code ? `${message} Support code: ${code}.` : message);
+  }
   return data;
 }
 

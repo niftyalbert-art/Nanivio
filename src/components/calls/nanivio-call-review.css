@@ -29,16 +29,17 @@
 
 /* Full call-room art direction: a focused video stage, quiet chrome and
    unmistakable Langpretation controls. Functional call tree is unchanged. */
-.nv-call-page {background:radial-gradient(ellipse at 50% 12%,#1b3156 0%,#101a31 42%,#0b1222 100%)!important;color:#f4f6fc!important}
+.nv-call-page {background:radial-gradient(ellipse at 50% 12%,#123d82 0%,#092351 44%,#06152f 100%)!important;color:#f4f6fc!important}
 .nv-call-page > div.relative.w-full {background:#101a2e!important}
 .nv-call-page > div.relative.w-full > div.absolute.top-0 {
   min-height:76px!important;padding:1rem clamp(1rem,3vw,2.5rem)!important;
   background:linear-gradient(180deg,rgba(7,14,27,.96),rgba(7,14,27,.72),transparent)!important
 }
-.nv-call-page .nv-orb {width:54px!important;height:54px!important;border-radius:17px!important;background:#263b61!important;border:1px solid rgba(177,199,241,.24)!important;box-shadow:0 8px 22px rgba(0,0,0,.24)!important}
-.nv-call-page .nv-orb-violet {background:#6657b8!important;border-color:rgba(198,187,255,.38)!important}
-.nv-call-page .nv-orb-end {background:#d94c62!important;border-color:rgba(255,255,255,.2)!important}
-.nv-call-page [id=call-action-langpretation] {width:58px!important;height:58px!important;border-radius:18px!important;background:linear-gradient(145deg,#286b76,#4e55a5)!important;border:1px solid rgba(149,225,231,.55)!important;box-shadow:0 8px 24px rgba(64,160,190,.18)!important}
+.nv-call-page .nv-orb {width:54px!important;height:54px!important;border-radius:50%!important;background:#153f79!important;border:1px solid rgba(177,199,241,.24)!important;box-shadow:0 8px 22px rgba(0,0,0,.24)!important}
+.nv-call-page .nv-orb-violet,.nv-call-page .nv-orb.is-on {background:#0756c6!important;border-color:rgba(198,225,255,.48)!important}
+.nv-call-page .nv-orb-end {background:#c51e43!important;border-color:rgba(255,255,255,.34)!important}
+.nv-call-page [id=call-action-langpretation] {width:58px!important;height:58px!important;border-radius:50%!important;background:#12489a!important;border:1px solid rgba(149,205,255,.55)!important;box-shadow:0 8px 24px rgba(64,160,255,.18)!important}
+.nv-call-page button:focus-visible {outline-color:#9ad5ff!important}
 .nv-call-page .absolute.bottom-2\.5.inset-x-0 > div {
   max-width:590px!important;gap:clamp(.6rem,2vw,1.25rem)!important;padding:1rem 1.25rem!important;
   border:1px solid rgba(181,201,239,.18)!important;border-radius:24px!important;
