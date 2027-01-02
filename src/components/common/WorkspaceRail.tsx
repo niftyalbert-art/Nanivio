@@ -1,19 +1,13 @@
 import React from 'react';
 import { Bot, ContactRound, CreditCard, Fingerprint, House, LayoutGrid, MessageCircle, Phone, Settings, ShieldCheck } from 'lucide-react';
-import { Moon, Sun, Vibrate } from 'lucide-react';
+import { Vibrate } from 'lucide-react';
 import { useNanivio } from '../../context/NanivioContext';
 import type { NavigationTab } from '../../types';
 import { NanivioLogo } from './NanivioLogo';
 
-export type WorkspaceThemeProps = {
-  midnight?: boolean;
-  toggleTheme?: () => void;
-  tapFeedback?: boolean;
-  toggleTapFeedback?: () => void;
-};
-
-export const readWorkspaceTheme = () => {
-  try { return localStorage.getItem('nanivio-workspace-theme') === 'midnight'; } catch { return false; }
+export type WorkspaceFeedbackProps = {
+  tapFeedback: boolean;
+  toggleTapFeedback: () => void;
 };
 
 const sections = [
@@ -33,20 +27,10 @@ const sections = [
   ] },
 ] as const;
 
-export function WorkspaceThemeButton({ midnight, toggleTheme }: WorkspaceThemeProps) {
-  if (!toggleTheme) return null;
-  const Icon = midnight ? Sun : Moon;
-  return (
-    <button type="button" className="nv-appearance-button" onClick={toggleTheme} aria-pressed={midnight} aria-label="Midnight theme">
-      <Icon size={18} aria-hidden="true" /> <span>{midnight ? 'Midnight' : 'Light appearance'}</span>
-    </button>
-  );
-}
-
-export function WorkspaceFeedbackButton({ tapFeedback, toggleTapFeedback }: WorkspaceThemeProps) {
+export function WorkspaceFeedbackButton({ tapFeedback, toggleTapFeedback }: WorkspaceFeedbackProps) {
   const [supported, setSupported] = React.useState(false);
   React.useEffect(() => { setSupported(typeof navigator.vibrate === 'function' && navigator.maxTouchPoints > 0); }, []);
-  if (!toggleTapFeedback || !supported) return null;
+  if (!supported) return null;
   return (
     <button type="button" className="nv-appearance-button" onClick={toggleTapFeedback} aria-pressed={tapFeedback}>
       <Vibrate size={18} aria-hidden="true" /> <span>Tap vibration</span>
@@ -54,7 +38,7 @@ export function WorkspaceFeedbackButton({ tapFeedback, toggleTapFeedback }: Work
   );
 }
 
-export function WorkspaceRail(props: WorkspaceThemeProps) {
+export function WorkspaceRail(props: WorkspaceFeedbackProps) {
   const { activeTab, setActiveTab, conversations, callLogs, isAdmin, adminFeatures } = useNanivio();
   const unread = conversations.reduce((total, item) => total + (item.unreadCount || 0), 0);
   const missed = callLogs.filter(({ direction }) => direction === 'missed').length;
@@ -82,10 +66,7 @@ export function WorkspaceRail(props: WorkspaceThemeProps) {
           </div>
         ))}
       </nav>
-      <div className="grid gap-2">
-        <WorkspaceThemeButton {...props} />
-        <WorkspaceFeedbackButton {...props} />
-      </div>
+      <WorkspaceFeedbackButton {...props} />
     </aside>
   );
 }

@@ -43,7 +43,6 @@ import { AdminMalviOverview } from './AdminMalviOverview';
 import { AdminCommunicationPolicy } from './AdminCommunicationPolicy';
 import { AdminDeletionRequests } from './AdminDeletionRequests';
 import { AdminOfficialProfile } from './AdminOfficialProfile';
-import { WorkspaceThemeButton, type WorkspaceThemeProps } from '../common/WorkspaceRail';
 
 const operationsSections = {
   launcher: 'Overview', langpretation: 'Langpretation', 'rides-maps': 'Ride-hailing and maps',
@@ -53,7 +52,7 @@ const operationsSections = {
   switches: 'Features and pricing', 'malvi-billing': 'Malvi billing',
 } as const;
 
-export const AdminControlCenter: React.FC<WorkspaceThemeProps> = (theme) => {
+export const AdminControlCenter: React.FC = () => {
   const {
     adminFeatures,
     updateAdminFeature,
@@ -184,7 +183,6 @@ export const AdminControlCenter: React.FC<WorkspaceThemeProps> = (theme) => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <WorkspaceThemeButton {...theme} />
           <button
             type="button"
             onClick={() => setActiveTab('home')}

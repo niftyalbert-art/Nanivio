@@ -442,13 +442,10 @@ export const UniversalBillingHub: React.FC = () => {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-xl font-bold text-slate-100 tracking-tight">Universal Billing &amp; Monetization</h1>
-                <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                  Universal Ledger v1.0
-                </span>
+                <h1 className="text-xl font-extrabold text-slate-100 tracking-tight">Wallet &amp; Payments</h1>
               </div>
               <p className="text-xs text-slate-400">
-                Transparent multi-currency balances, automated minute quotas, and instant audit trails
+                Manage service credit, payment methods and subscriptions
               </p>
             </div>
           </div>
@@ -528,6 +525,14 @@ export const UniversalBillingHub: React.FC = () => {
 
         {activeSubTab === 'overview' && (
           <div className="space-y-6">
+            <section aria-label="Service credit balance" className="flex flex-wrap items-end justify-between gap-3 rounded-3xl bg-gradient-to-br from-[#07377e] to-[#0754cc] p-5 text-white shadow-lg shadow-blue-900/15 sm:p-7">
+              <div>
+                <p className="text-sm font-semibold text-blue-100">Your Balance</p>
+                <p className="mt-1 text-3xl font-black tracking-tight text-white">GH₵ {formatBillingAmount(communicationAvailable)}</p>
+                <p className="mt-1 text-sm text-blue-100">Nanivio communication credit</p>
+              </div>
+              <button type="button" onClick={() => setIsPaystackModalOpen(true)} className="min-h-11 rounded-full bg-white px-5 text-sm font-extrabold text-[#083477] hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Top Up</button>
+            </section>
             <CommunicationAccessPanel />
             <PlanResourceUsagePanel />
             {/* Quick Financial Operations Bar */}

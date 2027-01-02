@@ -35,10 +35,9 @@ import { PWAInstallButton } from '../common/PWAInstallButton';
 import { getAccountText } from '../../i18n/authTranslations';
 import { billingNumber, formatBillingAmount, communicationCreditBalance, billingHistoryDisplay } from '../../lib/billingPresentation';
 import { AccountHomeSections } from '../home/AccountHomeSections';
-import { NanivioOfficialCard } from '../common/NanivioOfficialCard';
 import { ProfileDashboard } from './ProfileDashboard';
 
-export const AccountView: React.FC = () => {
+export const AccountView: React.FC<React.PropsWithChildren> = ({ children }) => {
   const {
     currentUser,
     authUser,
@@ -155,7 +154,7 @@ export const AccountView: React.FC = () => {
   };
 
   return (
-    <div className="nanivio-account-page max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-8 w-full max-w-full overflow-x-hidden">
+    <div className="nanivio-account-page mx-auto w-full max-w-full overflow-x-hidden sm:px-4 sm:pt-5">
       {/* Toast Feedback */}
       {actionSuccessMessage && (
         <div className="p-4 rounded-2xl bg-emerald-950/90 border border-emerald-500 text-emerald-200 text-sm font-semibold flex items-center gap-3 shadow-xl animate-in fade-in duration-200">
@@ -165,16 +164,13 @@ export const AccountView: React.FC = () => {
       )}
 
       <ProfileDashboard
-        langpretationLabel={meterReady ? displayMinutes(remainingMinutes) : 'Unavailable'}
-        creditLabel={balanceAvailable ? `GH₵ ${availableServiceValue.toFixed(2)}` : 'Unavailable'}
         planName={sub?.planName || (meterReady ? meter.planName : undefined)}
         planActive={isSubscribed || sub?.status === 'ACTIVE' || sub?.status === 'TRIAL'}
-        renewalAt={sub?.currentPeriodEnd || sub?.nextBillingAt}
-        appLanguageName={appLangInfo.name}
         nvId={nvId}
-      />
+      >
+      <div className="mt-3 space-y-4 pb-4">
       <div className="nv-pd-install"><PWAInstallButton compact={false} /></div>
-      <NanivioOfficialCard />
+      {children}
 
       {/* ------------------------------------------------------------- */}
       {/* SECTION 2: PREMIUM LIVE LANGPRETATION METER READING */}
@@ -473,6 +469,8 @@ export const AccountView: React.FC = () => {
       </div>
 
       <AccountHomeSections />
+      </div>
+      </ProfileDashboard>
 
       {/* ------------------------------------------------------------- */}
       {/* MODAL 1: INCREASE VALUE */}
@@ -547,16 +545,8 @@ export const AccountView: React.FC = () => {
           onClose={() => setIsEditProfileModalOpen(false)}
         />
       )}
-      {isSettingsModalOpen && (
-        <SettingsModal
-          isOpen={isSettingsModalOpen}
-          onClose={() => setIsSettingsModalOpen(false)}
-        />
-      )}
+      {isSettingsModalOpen && <SettingsModal />}
     </div>
   );
 };
-
-
-
 
