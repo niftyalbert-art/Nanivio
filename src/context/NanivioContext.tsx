@@ -2632,12 +2632,14 @@ export const NanivioProvider: React.FC<{ children: React.ReactNode }> = ({ child
         .then(async response => {
           if (!response.ok) throw new Error('Settings unavailable');
           const result = await response.json();
-          if (result?.success !== true || !result.settings || typeof result.settings !== 'object')
+          // null means this account has never saved a setting: the defaults apply.
+          if (result?.success !== true || typeof result.settings !== 'object')
             throw new Error('Settings unavailable');
           if (controller.signal.aborted || owner !== settingsOwner.current) return;
-          confirmedSettings.current = result.settings;
-          desiredSettings.current = result.settings;
-          setUserSettings(result.settings);
+          const loaded = result.settings ?? INITIAL_USER_SETTINGS;
+          confirmedSettings.current = loaded;
+          desiredSettings.current = loaded;
+          setUserSettings(loaded);
           setSettingsSaveStatus('idle');
         })
         .catch(() => {

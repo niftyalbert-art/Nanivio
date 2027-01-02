@@ -657,3 +657,23 @@ html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] :is(
   }
   [data-nv-premium] :is(button,.nv-orb):is(:hover,:active) { scale: none !important; translate: none !important; }
 }
+
+/* Blue panels keep their own ink; the light page theme would otherwise wash them out. */
+html body:not(#nv-aurora):not(#nv-ref):not(#nv-blue) .nanivio-app[data-nv-premium] :is(.nv-blue-panel,.nv-blue-key) {
+  background: linear-gradient(135deg,#0a55c8,#062a6e 55%,#061d50) !important;
+  color: #fff !important;
+  border-color: #1556a0 !important;
+}
+html body:not(#nv-aurora):not(#nv-ref):not(#nv-blue) .nanivio-app[data-nv-premium] :is(.nv-blue-panel,.nv-blue-key) :is(h1,h2,p,span) {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff;
+}
+html body:not(#nv-aurora):not(#nv-ref):not(#nv-blue) .nanivio-app[data-nv-premium] button.nv-blue-button {
+  background: #062453 !important;
+  color: #fff !important;
+}
+
+/* White conversation area, as in the supplied chat page. */
+html body:not(#nv-aurora):not(#nv-ref):not(#nv-blue) .nanivio-app[data-nv-premium] .chat-thread-surface > .overflow-y-auto {
+  background: #f8fbff !important;
+}

@@ -52,21 +52,21 @@ export const NanivioOfficialCard: React.FC<{ className?: string }> = ({ classNam
   return (
     <section
       aria-labelledby="nanivio-official-title"
-      className={`nv-official-card flex flex-col gap-5 rounded-3xl border border-white/10 bg-gradient-to-br from-[#121838]/90 via-[#161a3d]/90 to-[#2a1640]/90 p-5 shadow-[0_0_40px_rgba(139,92,246,.18)] sm:flex-row sm:items-center ${className}`}
+      className={`nv-official-card flex flex-col gap-5 rounded-3xl border border-[#d1e0f1] bg-white p-5 shadow-[0_10px_28px_#123b8217] sm:flex-row sm:items-center ${className}`}
     >
-      <div className="mx-auto shrink-0 rounded-2xl shadow-[0_0_24px_rgba(34,211,238,.35)] sm:mx-0">
+      <div className="mx-auto shrink-0 rounded-2xl shadow-[0_0_18px_#123b8226] sm:mx-0">
         <img src={qrSrc} alt="Nanivio official QR code" className="h-40 w-40 rounded-2xl" />
       </div>
       <div className="min-w-0 flex-1 space-y-3 text-center sm:text-left">
         <div className="flex items-center justify-center gap-2 sm:justify-start">
           <NanivioLogo size="sm" showTagline={false} />
-          <span className="rounded-full border border-cyan-300/40 bg-cyan-400/10 px-2 py-0.5 text-[11px] font-semibold text-cyan-200">Official</span>
+          <span className="rounded-full border border-[#b8cffa] bg-[#e7f0ff] px-2 py-0.5 text-[11px] font-semibold text-[#084aa7]">Official</span>
         </div>
-        <h2 id="nanivio-official-title" className="text-lg font-bold text-white">Scan to join Nanivio</h2>
-        <p className="text-sm text-slate-300">{profile.qrMode === 'join' ? 'Installs the app and opens registration.' : 'Opens Nanivio, where new users can install the app and sign up.'}</p>
-        <div className="text-sm text-slate-200">
+        <h2 id="nanivio-official-title" className="text-lg font-bold text-[#081d48]">Scan to join Nanivio</h2>
+        <p className="text-sm text-[#415579]">{profile.qrMode === 'join' ? 'Installs the app and opens registration.' : 'Opens Nanivio, where new users can install the app and sign up.'}</p>
+        <div className="text-sm text-[#081d48]">
           <p className="font-semibold">{NANIVIO_COMPANY}</p>
-          {address && <p className="mt-0.5 inline-flex items-start gap-1.5 text-slate-300"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-fuchsia-300" />{address}</p>}
+          {address && <p className="mt-0.5 inline-flex items-start gap-1.5 text-[#415579]"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#0754cc]" />{address}</p>}
         </div>
         <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
           <button type="button" onClick={share} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-fuchsia-500 px-4 text-sm font-semibold text-white">
@@ -75,8 +75,8 @@ export const NanivioOfficialCard: React.FC<{ className?: string }> = ({ classNam
           </button>
           {contacts.map(({ label, href, icon: Icon }) => (
             <a key={href} href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noreferrer"
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 text-sm text-slate-100 hover:border-cyan-300/50">
-              <Icon className="h-4 w-4 text-cyan-300" />{label}
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#d1e0f1] bg-[#f3f8ff] px-3 text-sm text-[#081d48] hover:border-[#0754cc]">
+              <Icon className="h-4 w-4 text-[#0754cc]" />{label}
             </a>
           ))}
         </div>

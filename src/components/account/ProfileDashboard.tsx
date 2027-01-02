@@ -118,7 +118,7 @@ export function ProfileDashboard({ planName, planActive, nvId, children }: React
       <div className="grid size-[4.5rem] place-items-center overflow-hidden rounded-full border-[3px] border-[#0561d7] bg-gradient-to-br from-[#80b9f7] to-[#dceeff] text-xl font-black text-[#102f66] sm:size-24">
         {avatar && avatar !== failedAvatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" onError={() => setFailedAvatar(avatar)} className="size-full object-cover" /> : (currentUser.initials || name.slice(0, 2).toUpperCase())}
       </div>
-      <button type="button" aria-label="Edit profile photo" onClick={() => setIsEditProfileModalOpen(true)} className={`absolute -right-2 -bottom-2 grid size-11 place-items-center rounded-full border-[3px] border-white bg-[#062453] text-white ${focus}`}><Camera aria-hidden="true" size={18} /></button>
+      <button type="button" aria-label="Edit profile photo" onClick={() => setIsEditProfileModalOpen(true)} className={`nv-blue-button absolute -right-2 -bottom-2 grid size-11 place-items-center rounded-full border-[3px] border-white bg-[#062453] text-white ${focus}`}><Camera aria-hidden="true" size={18} /></button>
     </div>
   );
 
@@ -184,15 +184,15 @@ export function ProfileDashboard({ planName, planActive, nvId, children }: React
         </div>
       ) : (
         <>
-          <header className="relative isolate flex min-h-36 items-start justify-between gap-1 overflow-hidden rounded-b-[2.5rem] bg-gradient-to-br from-[#064dba] via-[#061d50] to-[#071e51] px-4 pt-6 text-white sm:min-h-44 sm:px-7 sm:pt-9">
+          <header className="nv-blue-panel relative isolate flex min-h-36 items-start justify-between gap-1 overflow-hidden rounded-b-[2.5rem] bg-gradient-to-br from-[#064dba] via-[#061d50] to-[#071e51] px-4 pt-6 text-white sm:min-h-44 sm:px-7 sm:pt-9">
             <GlobeArt className="-right-6 -bottom-14 -z-10 w-48 sm:w-64" paused={globePaused} />
             <div className="flex items-center gap-2">
               <img src="/brand/nanivio-emblem.png" alt="" className="size-12 shrink-0 object-contain sm:size-16" />
               <div><h1 ref={heading} tabIndex={-1} className="text-3xl font-black leading-none tracking-tight text-white sm:text-4xl">Nanivio<span className="sr-only"> Profile</span></h1><p className="mt-1.5 text-sm text-blue-50">{tagline}</p></div>
             </div>
             <div className="grid shrink-0 gap-0.5">
-              <button type="button" aria-label="Notifications" className="grid size-11 place-items-center rounded-full bg-[#062357] text-white hover:bg-[#0b4294] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" onClick={() => open('notifications', 'notifications')}><Bell aria-hidden="true" size={23} /></button>
-              <button type="button" aria-label={globePaused ? 'Resume globe animation' : 'Pause globe animation'} className="grid size-11 place-items-center rounded-full bg-[#062357] text-white hover:bg-[#0b4294] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:hidden" onClick={() => setGlobePaused(value => !value)}>
+              <button type="button" aria-label="Notifications" className="nv-blue-button grid size-11 place-items-center rounded-full bg-[#062357] text-white hover:bg-[#0b4294] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" onClick={() => open('notifications', 'notifications')}><Bell aria-hidden="true" size={23} /></button>
+              <button type="button" aria-label={globePaused ? 'Resume globe animation' : 'Pause globe animation'} className="nv-blue-button grid size-11 place-items-center rounded-full bg-[#062357] text-white hover:bg-[#0b4294] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:hidden" onClick={() => setGlobePaused(value => !value)}>
                 {globePaused ? <Play aria-hidden="true" size={17} /> : <Pause aria-hidden="true" size={17} />}
               </button>
             </div>
@@ -207,11 +207,11 @@ export function ProfileDashboard({ planName, planActive, nvId, children }: React
                 <ChevronRight aria-hidden="true" className="size-5 text-[#083477]" />
               </button>
             </section>
-            <section className="relative isolate flex flex-wrap items-center gap-2 overflow-hidden rounded-[1.4rem] border border-[#1556a0] bg-gradient-to-r from-[#041e4e] via-[#082b65] to-[#053d88] p-3 text-white sm:flex-nowrap sm:gap-3 sm:p-4">
+            <section className="nv-blue-panel relative isolate flex flex-wrap items-center gap-2 overflow-hidden rounded-[1.4rem] border border-[#1556a0] bg-gradient-to-r from-[#041e4e] via-[#082b65] to-[#053d88] p-3 text-white sm:flex-nowrap sm:gap-3 sm:p-4">
               <GlobeArt className="-right-3 -bottom-20 -z-10 w-40 opacity-65 sm:w-52" paused={globePaused} />
               <MessageSquare aria-hidden="true" className="size-6 shrink-0 sm:size-8" strokeWidth={2.5} />
               <div className="min-w-[10rem] flex-1"><h2 className="text-sm font-extrabold text-white sm:text-base">Stay connected with the world</h2><p className="text-sm text-blue-100">Chat, Call and Share on Nanivio</p></div>
-              <button type="button" onClick={plans} className="ml-auto flex min-h-11 shrink-0 items-center gap-1 rounded-full border border-white bg-[#062453] px-3 text-sm font-bold text-white hover:bg-[#104394] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">View Plan <ChevronRight size={16} aria-hidden="true" /></button>
+              <button type="button" onClick={plans} className="nv-blue-button ml-auto flex min-h-11 shrink-0 items-center gap-1 rounded-full border border-white bg-[#062453] px-3 text-sm font-bold text-white hover:bg-[#104394] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">View Plan <ChevronRight size={16} aria-hidden="true" /></button>
             </section>
             <section className={`${card} px-3 pb-3 sm:px-5`} aria-label="Profile options">
               <div className="divide-y divide-[#dce7f5]">{rows.map(row => <div key={row.label}><SettingsRow {...row} /></div>)}</div>
