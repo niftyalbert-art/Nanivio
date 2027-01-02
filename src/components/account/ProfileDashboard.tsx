@@ -1,7 +1,7 @@
 import React, { useId, useRef, useState } from 'react';
 import {
   ArrowLeft, BadgeCheck, Bell, Bot, Camera, ChevronRight, CircleHelp, Crown, Fingerprint,
-  Globe2, Info, LogOut, Mail, MessageSquare, Phone, ShieldCheck, Sparkles, User, Wallet,
+  Globe2, Info, LogOut, Mail, MessageSquare, Pause, Phone, Play, ShieldCheck, Sparkles, User, Wallet,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useNanivio } from '../../context/NanivioContext';
@@ -14,7 +14,7 @@ const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
 const primary = `inline-flex min-h-11 items-center justify-center rounded-full bg-[#0754cc] px-5 py-2 text-center text-sm font-bold text-white hover:bg-[#063d9a] ${focus}`;
 const tagline = 'Connect. Communicate. Belong.';
 
-function GlobeArt({ className }: { className: string }) {
+function GlobeArt({ className, paused }: { className: string; paused: boolean }) {
   const id = useId();
   return (
     <svg aria-hidden="true" viewBox="0 0 240 180" className={`pointer-events-none absolute ${className}`}>
@@ -25,11 +25,16 @@ function GlobeArt({ className }: { className: string }) {
           <stop offset="1" stopColor="#06265e" />
         </radialGradient>
         <clipPath id={`${id}-edge`}><circle cx="126" cy="94" r="78" /></clipPath>
+        <path id={`${id}-land`} d="m45 48 26-13 23 3 13-10 17 8-8 12-19 3-9 19-16 2-7 18 13 11 13-1 11 11 19 6 4 13-15 12-7 21-12-6-9-24-17-12-8-27-13-13Zm101-11 19-15 19 10 38 19 4 17-23 17-12-7-12 14-18-5-4 10 13 13-7 24-12 11-11-10-5-21-15-19 11-13 17 2 9-7-10-9-14 7-2-14 12-10Zm46 81 15-4 14 14-4 14-24 3-9-12Z" />
       </defs>
       <circle cx="126" cy="94" r="81" fill="none" stroke="#45afff" strokeOpacity=".35" strokeWidth="5" />
       <circle cx="126" cy="94" r="78" fill={`url(#${id})`} stroke="#83d7ff" strokeWidth="1.5" />
       <g clipPath={`url(#${id}-edge)`}>
-        <path fill="#acdfff" fillOpacity=".64" d="m45 48 26-13 23 3 13-10 17 8-8 12-19 3-9 19-16 2-7 18 13 11 13-1 11 11 19 6 4 13-15 12-7 21-12-6-9-24-17-12-8-27-13-13Zm101-11 19-15 19 10 38 19 4 17-23 17-12-7-12 14-18-5-4 10 13 13-7 24-12 11-11-10-5-21-15-19 11-13 17 2 9-7-10-9-14 7-2-14 12-10Zm46 81 15-4 14 14-4 14-24 3-9-12Z" />
+        <g fill="#acdfff" fillOpacity=".64" className="motion-safe:animate-[nv-profile-globe-rotation_18s_linear_infinite]" style={{ animationPlayState: paused ? 'paused' : 'running' }}>
+          <use href={`#${id}-land`} x={-180} />
+          <use href={`#${id}-land`} />
+          <use href={`#${id}-land`} x={180} />
+        </g>
         <g fill="none" stroke="#a0e4ff" strokeOpacity=".42">
           <ellipse cx="126" cy="94" rx="36" ry="78" transform="rotate(-19 126 94)" />
           <ellipse cx="126" cy="94" rx="62" ry="78" transform="rotate(-19 126 94)" />
@@ -71,6 +76,7 @@ export function ProfileDashboard({ planName, planActive, nvId, children }: React
   const [page, setPage] = useState<Page | null>(null);
   const [preference, setPreference] = useState<Preference | null>(null);
   const [failedAvatar, setFailedAvatar] = useState<string | null>(null);
+  const [globePaused, setGlobePaused] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const name = authUser?.displayName || currentUser.name || 'Nanivio member';
@@ -179,12 +185,17 @@ export function ProfileDashboard({ planName, planActive, nvId, children }: React
       ) : (
         <>
           <header className="relative isolate flex min-h-36 items-start justify-between gap-1 overflow-hidden rounded-b-[2.5rem] bg-gradient-to-br from-[#064dba] via-[#061d50] to-[#071e51] px-4 pt-6 text-white sm:min-h-44 sm:px-7 sm:pt-9">
-            <GlobeArt className="-right-6 -bottom-14 -z-10 w-48 sm:w-64" />
+            <GlobeArt className="-right-6 -bottom-14 -z-10 w-48 sm:w-64" paused={globePaused} />
             <div className="flex items-center gap-2">
               <img src="/brand/nanivio-emblem.png" alt="" className="size-12 shrink-0 object-contain sm:size-16" />
               <div><h1 ref={heading} tabIndex={-1} className="text-3xl font-black leading-none tracking-tight text-white sm:text-4xl">Nanivio<span className="sr-only"> Profile</span></h1><p className="mt-1.5 text-sm text-blue-50">{tagline}</p></div>
             </div>
-            <button type="button" aria-label="Notifications" className="grid size-11 shrink-0 place-items-center rounded-full bg-[#062357] text-white hover:bg-[#0b4294] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" onClick={() => open('notifications', 'notifications')}><Bell aria-hidden="true" size={23} /></button>
+            <div className="grid shrink-0 gap-0.5">
+              <button type="button" aria-label="Notifications" className="grid size-11 place-items-center rounded-full bg-[#062357] text-white hover:bg-[#0b4294] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" onClick={() => open('notifications', 'notifications')}><Bell aria-hidden="true" size={23} /></button>
+              <button type="button" aria-label={globePaused ? 'Resume globe animation' : 'Pause globe animation'} className="grid size-11 place-items-center rounded-full bg-[#062357] text-white hover:bg-[#0b4294] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:hidden" onClick={() => setGlobePaused(value => !value)}>
+                {globePaused ? <Play aria-hidden="true" size={17} /> : <Pause aria-hidden="true" size={17} />}
+              </button>
+            </div>
           </header>
           <div className="relative -mt-6 space-y-3 px-2.5 sm:space-y-4 sm:px-5">
             <section className={`${card} grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 p-3 sm:gap-6 sm:p-5`} aria-label="Your account">
@@ -197,7 +208,7 @@ export function ProfileDashboard({ planName, planActive, nvId, children }: React
               </button>
             </section>
             <section className="relative isolate flex flex-wrap items-center gap-2 overflow-hidden rounded-[1.4rem] border border-[#1556a0] bg-gradient-to-r from-[#041e4e] via-[#082b65] to-[#053d88] p-3 text-white sm:flex-nowrap sm:gap-3 sm:p-4">
-              <GlobeArt className="-right-3 -bottom-20 -z-10 w-40 opacity-65 sm:w-52" />
+              <GlobeArt className="-right-3 -bottom-20 -z-10 w-40 opacity-65 sm:w-52" paused={globePaused} />
               <MessageSquare aria-hidden="true" className="size-6 shrink-0 sm:size-8" strokeWidth={2.5} />
               <div className="min-w-[10rem] flex-1"><h2 className="text-sm font-extrabold text-white sm:text-base">Stay connected with the world</h2><p className="text-sm text-blue-100">Chat, Call and Share on Nanivio</p></div>
               <button type="button" onClick={plans} className="ml-auto flex min-h-11 shrink-0 items-center gap-1 rounded-full border border-white bg-[#062453] px-3 text-sm font-bold text-white hover:bg-[#104394] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">View Plan <ChevronRight size={16} aria-hidden="true" /></button>
