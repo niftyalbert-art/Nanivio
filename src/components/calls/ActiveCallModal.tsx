@@ -149,7 +149,7 @@ export const ActiveCallModal: React.FC = () => {
   // -------------------------------------------------------------
   if (isRinging) {
     return (
-      <div className="fixed inset-0 z-50 bg-[#040810] text-white flex flex-col justify-between p-6 sm:p-10 select-none animate-in fade-in duration-300 overflow-hidden">
+      <div className="nv-premium-call nv-premium-ringing fixed inset-0 z-50 bg-[#040810] text-white flex flex-col justify-between p-6 sm:p-10 select-none animate-in fade-in duration-300 overflow-hidden">
         {/* Fullscreen Live Camera Background for Video Calls */}
         {isVideo && (
           <div className="absolute inset-0 z-0 bg-slate-950 overflow-hidden">
@@ -384,7 +384,7 @@ export const ActiveCallModal: React.FC = () => {
   // CONNECTED CALL SCREEN (AUDIO & GROUP & IN-CALL LIVE CHAT)
   // -------------------------------------------------------------
   return (
-    <div className="fixed inset-0 z-50 bg-[#070d18] text-white flex flex-col overflow-hidden animate-in fade-in duration-200">
+    <div className="nv-premium-call fixed inset-0 z-50 bg-[#070d18] text-white flex flex-col overflow-hidden animate-in fade-in duration-200">
       {/* Hidden remote WebRTC audio playback element */}
       <audio ref={remoteAudioRef} autoPlay playsInline className="hidden" />
 

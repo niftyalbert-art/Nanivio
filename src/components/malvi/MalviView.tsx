@@ -821,13 +821,14 @@ const MalviAccountWorkspace: React.FC<{ ownerId: string | null }> = ({ ownerId }
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 space-y-4 w-full max-w-full overflow-x-hidden">
       {/* Top Identity Banner */}
-      <div className="bg-[#0b1322] border border-cyan-500/30 rounded-3xl p-4 sm:p-5 shadow-xl relative overflow-hidden flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="nv-malvi-identity bg-[#0b1322] border border-cyan-500/30 rounded-3xl p-4 sm:p-5 shadow-xl relative overflow-hidden flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="absolute top-0 right-0 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="flex w-full min-w-0 items-center gap-3.5 z-10 sm:w-auto">
           <div className="w-11 h-11 shrink-0 rounded-2xl bg-gradient-to-tr from-cyan-500/20 to-emerald-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-300 shadow-md">
             <Sparkles className="w-5 h-5" />
           </div>
           <div className="min-w-0">
+            <p className="nv-section-kicker">Personal AI assistant</p>
             <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white flex flex-wrap items-center gap-2">
               <span>Malvi</span>
               <span className="text-xs px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-bold border border-cyan-500/40">
@@ -1492,4 +1493,3 @@ const MalviAccountWorkspace: React.FC<{ ownerId: string | null }> = ({ ownerId }
     </div>
   );
 };
-

@@ -17,6 +17,8 @@ export const IncomingCallBanner: React.FC<IncomingCallBannerProps> = ({
   onDecline,
 }) => {
   const localVideoRef = useRef<HTMLVideoElement | null>(null);
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const callerHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const [localStream, setLocalStream] = useState<MediaStream | null>(() => agoraClient.getLocalStream());
   const isVideo = callType === 'video';
 
@@ -35,39 +37,42 @@ export const IncomingCallBanner: React.FC<IncomingCallBannerProps> = ({
   }, [localStream]);
 
   const label = isVideo ? 'Incoming video call' : 'Incoming voice call';
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+      callerHeadingRef.current?.focus({ preventScroll: true });
+    }
+    return () => { if (dialog?.open) dialog.close(); };
+  }, []);
 
   return (
-    <div
+    <dialog
+      ref={dialogRef}
       id="incoming-call-fullscreen-container"
-      className="incoming-call-dock pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] select-none"
+      className="nv-answer-screen"
+      aria-label={`${label} from ${caller.name}`}
+      onCancel={(event) => event.preventDefault()}
     >
-      <div
-        role="alertdialog"
-        aria-live="assertive"
-        aria-label={`${label} from ${caller.name}`}
-        className="pointer-events-auto w-full max-w-[26rem] rounded-[26px] border border-[#dce5fb] bg-white/95 p-3.5 text-[#11145f] shadow-[0_18px_48px_rgba(10,40,140,0.28)] backdrop-blur-xl animate-in fade-in slide-in-from-top-4 duration-300"
-      >
-        <div className="flex items-center gap-3">
-          <div className="relative h-14 w-14 shrink-0">
-            <span className="absolute inset-0 rounded-full bg-[#0a6cf2]/25 animate-ping" aria-hidden="true" />
-            <div className="relative h-14 w-14 overflow-hidden rounded-full bg-gradient-to-br from-[#0a6cf2] to-[#6d3ee8] p-[2px]">
-              {caller.avatar ? (
-                <img src={caller.avatar} alt="" className="h-full w-full rounded-full object-cover" referrerPolicy="no-referrer" />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center rounded-full bg-gradient-to-br from-[#0a6cf2] to-[#3f3fe0] text-lg font-black text-white">
-                  {caller.initials || caller.name?.slice(0, 2).toUpperCase() || 'NV'}
-                </div>
-              )}
+      <div className="nv-answer-layout">
+        <header className="nv-answer-header">
+          <span>Nanivio</span>
+          <span>{isVideo ? <Video size={17} aria-hidden="true" /> : <Phone size={17} aria-hidden="true" />}{label}</span>
+        </header>
+        <div className="nv-answer-stage">
+          <div className="nv-answer-portrait">
+            <span className="nv-answer-pulse" aria-hidden="true" />
+            <div className="nv-answer-avatar">
+              <span aria-hidden="true">{caller.initials || caller.name?.slice(0, 2).toUpperCase() || 'NV'}</span>
+              {caller.avatar && <img src={caller.avatar} alt="" className="absolute inset-0 h-full w-full rounded-full object-cover" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.hidden = true; }} />}
             </div>
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-base font-extrabold leading-tight text-[#11145f]">{caller.name}</p>
-            <p className="mt-0.5 flex items-center gap-1.5 text-xs font-semibold text-[#0649ed]">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
-              {label}
-            </p>
-            {caller.nvId && <p className="mt-0.5 truncate font-mono text-[11px] text-slate-500">NV {caller.nvId}</p>}
+            <h1 ref={callerHeadingRef} tabIndex={-1}>{caller.name}</h1>
+            {caller.nvId && <p>NV {caller.nvId}</p>}
           </div>
+        </div>
+        <div className="nv-answer-footer">
           {isVideo && (
             <video
               ref={localVideoRef}
@@ -75,17 +80,16 @@ export const IncomingCallBanner: React.FC<IncomingCallBannerProps> = ({
               playsInline
               muted
               aria-label="Your camera preview"
-              className="h-[72px] w-[54px] shrink-0 rounded-2xl bg-slate-200 object-cover [transform:scaleX(-1)]"
+              className="nv-answer-self"
             />
           )}
-        </div>
-        <div className="mt-3 grid grid-cols-2 gap-2.5">
+          <div className="nv-answer-controls">
           <button
             id="btn-incoming-call-decline"
             type="button"
             onClick={onDecline}
             title="Decline Call"
-            className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-rose-600 text-sm font-bold text-white shadow-[0_8px_20px_rgba(225,29,72,0.35)] transition active:scale-95 hover:bg-rose-500"
+            className="nv-answer-control"
           >
             <PhoneOff className="h-5 w-5" aria-hidden="true" />
             Decline
@@ -95,13 +99,14 @@ export const IncomingCallBanner: React.FC<IncomingCallBannerProps> = ({
             type="button"
             onClick={onAccept}
             title="Accept Call"
-            className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-emerald-500 text-sm font-bold text-white shadow-[0_8px_20px_rgba(16,185,129,0.4)] transition active:scale-95 hover:bg-emerald-400"
+            className="nv-answer-control"
           >
             {isVideo ? <Video className="h-5 w-5" aria-hidden="true" /> : <Phone className="h-5 w-5" aria-hidden="true" />}
             Accept
           </button>
+          </div>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 };
