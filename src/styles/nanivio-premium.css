@@ -136,7 +136,6 @@ html body:not(#nv-aurora):not(#nv-ref) .nanivio-app[data-nv-premium] #nanivio-bo
   html body .nanivio-app[data-nv-premium] > #nanivio-bottom-navigation { display: none !important; }
   html body .nanivio-app[data-nv-premium] > .nv-glass-header :is(.navbar-brand,.nv-pill-nav) { display: none !important; }
   [data-nv-premium] .nv-glass-header .navbar-actions { margin-inline-start: auto; }
-  [data-nv-premium] > :is(.chat-main,.nv-workspace-content) { padding-bottom: 0 !important; }
 }
 
 /* Signed-in Home: a photographic feature, utility shortcuts and product tiles. */
